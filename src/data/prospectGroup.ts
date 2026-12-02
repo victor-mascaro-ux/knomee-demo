@@ -153,7 +153,7 @@ export const TOPIC_TITLE: Record<Topic, string> = {
   giving: 'Wanting to give back',
   status: 'Wanting status',
   posture: 'Confidence with money',
-  advisor: 'Belief an advisor would help',
+  advisor: 'Help from advisor',
   resilience: 'Ability to weather a setback',
   goals: 'Confidence in reaching their goals',
   gap: 'Goal confidence vs. today’s',
