@@ -1896,10 +1896,10 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   height: 16px;
   flex: none;
 }
-/* The DS modal, wide enough for the board, as tall as its content up to
-   the window: the board scrolls under its column heads, the foot stays. */
+/* The DS modal: the five pieces of work across, the open one's tasks
+   below. As tall as its content, up to the window. */
 .adoption-demo .ad-tasks-modal {
-  width: min(1120px, calc(100vw - 40px));
+  width: min(1040px, calc(100vw - 40px));
   max-height: calc(100vh - 40px);
   display: flex;
   flex-direction: column;
@@ -1914,93 +1914,135 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
 .adoption-demo .ad-tasks-body {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 0;
+  overflow: auto;
 }
 .adoption-demo .ad-tasks-intro {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-size: 14px;
   color: var(--grey-text);
 }
-.adoption-demo .ad-plan-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-left: auto;
-  font-size: 12.5px;
-}
-.adoption-demo .ad-plan-key .ad-plan-task {
-  width: 24px;
-  height: 16px;
-  margin: 0;
-  padding: 0;
-  cursor: default;
-}
 
-/* The board: a row per team, a column per part of the story. */
-.adoption-demo .ad-plan-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  margin: 0 -24px;
-  padding: 0 24px 14px;
+/* The five pieces, in order, an arrow between each. */
+.adoption-demo .ad-work {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
 }
-.adoption-demo .ad-plan {
-  width: 100%;
-  min-width: 860px;
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
-}
-.adoption-demo .ad-plan thead > tr > * {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 0 8px 10px;
-  border-bottom: 1px solid var(--line);
+.adoption-demo .ad-work-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: #fff;
-  text-align: left;
-  vertical-align: bottom;
-}
-.adoption-demo .ad-plan thead td {
-  width: 160px;
-}
-.adoption-demo .ad-plan thead th b {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 700;
   color: var(--k-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.adoption-demo .ad-plan thead th span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 400;
+.adoption-demo .ad-work-tile:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid #c9bdd6;
+  border-right: 2px solid #c9bdd6;
+  transform: translateY(-50%) rotate(45deg);
+}
+.adoption-demo .ad-work-tile:hover {
+  border-color: var(--k-grape);
+}
+.adoption-demo .ad-work-tile:focus-visible {
+  outline: 2px solid var(--k-grape);
+  outline-offset: 2px;
+}
+.adoption-demo .ad-work-tile.is-on {
+  border-color: var(--k-plum);
+  background: var(--k-plum-wash);
+  box-shadow: 0 0 0 1px var(--k-plum);
+}
+.adoption-demo .ad-work-n {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--k-plum-wash);
+  color: var(--k-plum);
+  font-size: 13px;
+  font-weight: 700;
+}
+.adoption-demo .ad-work-tile.is-on .ad-work-n {
+  background: var(--k-plum);
+  color: #fff;
+}
+.adoption-demo .ad-work-tile b {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.adoption-demo .ad-work-out {
+  font-size: 12.5px;
+  line-height: 1.4;
   color: var(--grey-text);
 }
-.adoption-demo .ad-plan tbody > tr > * {
-  padding: 9px 8px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
+.adoption-demo .ad-work-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 6px;
 }
-.adoption-demo .ad-plan tbody th {
-  padding-left: 0;
+.adoption-demo .ad-work-who .ad-plan-owner {
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #3b3f46;
 }
-.adoption-demo .ad-plan tbody tr:last-child > * {
-  border-bottom: 0;
-}
-/* What runs under every step sits apart, on the page's wash. */
-.adoption-demo .ad-plan thead > tr > .is-all,
-.adoption-demo .ad-plan .is-all {
-  background: var(--k-plum-wash);
+.adoption-demo .ad-work-who .ad-plan-owner::before {
+  width: 7px;
+  height: 7px;
 }
 
-/* A team: its colour, its name, what it covers. */
+/* The open piece: its tasks, a row per team, and the open task in full. */
+.adoption-demo .ad-work-panel {
+  min-height: 210px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--k-plum-wash);
+}
+.adoption-demo .ad-work-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.adoption-demo .ad-work-row + .ad-work-row {
+  margin-top: 12px;
+}
+.adoption-demo .ad-work-row > .ad-plan-owner {
+  flex: none;
+  width: 150px;
+  padding-top: 6px;
+}
+.adoption-demo .ad-work-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adoption-demo .ad-work-detail {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e3d8ee;
+}
+
+/* A team: its colour and its name. */
 .adoption-demo .ad-plan-owner {
   display: inline-flex;
   align-items: center;
@@ -2035,36 +2077,20 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
 .adoption-demo .ad-plan-owner.is-firm {
   --owner: var(--k-lime);
 }
-.adoption-demo .ad-plan-role {
-  display: block;
-  margin: 3px 0 0 16px;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.35;
-  color: var(--grey-text);
-}
 
-/* A task: one short card. Open decisions are dashed; the open one is
-   filled. */
+/* A task: a short card. Open decisions are dashed; the open one is filled. */
 .adoption-demo .ad-plan-task {
-  display: block;
-  width: 100%;
-  margin: 0 0 5px;
-  padding: 5px 9px;
+  padding: 6px 11px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(36, 4, 70, 0.06);
   color: var(--k-ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
-  text-align: left;
   cursor: pointer;
-}
-.adoption-demo .ad-plan-task:last-child {
-  margin-bottom: 0;
 }
 .adoption-demo .ad-plan-task:hover {
   border-color: var(--k-grape);
@@ -2074,8 +2100,8 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   outline-offset: 2px;
 }
 .adoption-demo .ad-plan-task.is-decide {
-  border: 1px dashed #b39ac9;
-  background: transparent;
+  border: 1px dashed #a78bc2;
+  background: rgba(255, 255, 255, 0.6);
   box-shadow: none;
 }
 .adoption-demo .ad-plan-task.is-on {
@@ -2084,22 +2110,10 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   color: #fff;
 }
 
-/* The foot: the open task, in full. */
-.adoption-demo .ad-plan-detail {
-  flex: none;
-  min-height: 104px;
-  margin: 0 -24px;
-  padding: 14px 24px 18px;
-  border-top: 1px solid var(--line);
-  background: #fff;
-}
+/* The open task, in full. */
 .adoption-demo .ad-plan-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 72px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--grey-text);
 }
 .adoption-demo .ad-plan-head {
@@ -2120,7 +2134,7 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
 }
 .adoption-demo .ad-plan-tag {
   padding: 2px 8px;
-  border: 1px dashed #b39ac9;
+  border: 1px dashed #a78bc2;
   border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 600;
