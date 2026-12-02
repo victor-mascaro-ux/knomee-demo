@@ -1003,6 +1003,8 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   overflow: auto;
   display: flex;
   flex-direction: column;
+  /* Room under the last message before the message box, as Slack leaves. */
+  padding-bottom: 20px;
 }
 .adoption-demo .sk-msgs > :first-child {
   margin-top: auto;

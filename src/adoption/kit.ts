@@ -48,6 +48,7 @@ export interface InviteModalProps {
   onShared?: (how: 'link' | 'qr') => void
   /** The Email tab's contents for a kind, or null for none. */
   emailPanel?: (kind: 'prospect' | 'client') => ReactNode
+  initialChannel?: 'link' | 'qr' | 'email'
 }
 
 export interface ProspectsScreenProps {

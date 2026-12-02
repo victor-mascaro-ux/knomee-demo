@@ -219,7 +219,7 @@ export default function AdoptionDemo({
      person lands in his table. Closed with neither, nothing went, and on
      the first invite the tip comes back. */
   const shared = useRef(false)
-  const openInvite = useCallback(() => {
+  const openInviteOn = useCallback((channel: 'link' | 'email') => {
     shared.current = false
     setSt((s) => {
       const next = s.rows.some((r) => r.id === 'sarah')
@@ -230,12 +230,13 @@ export default function AdoptionDemo({
           tip: false,
           modal: 'invite',
           invite: next
-            ? { name: 'Sam Patel', email: 'sam.patel@example.com', next: true }
-            : { name: 'Sarah Mitchell', email: 'sara.mitchell@email.com', next: false },
+            ? { name: 'Sam Patel', email: 'sam.patel@example.com', next: true, channel }
+            : { name: 'Sarah Mitchell', email: 'sara.mitchell@email.com', next: false, channel },
         },
       }
     })
   }, [])
+  const openInvite = useCallback(() => openInviteOn('link'), [openInviteOn])
   const closeInvite = () => {
     const out = shared.current
     shared.current = false
@@ -322,9 +323,9 @@ export default function AdoptionDemo({
     setAskAnswer(ASK[i])
     const ask = { ...ui.ask, answer: i }
     if (i === 0) {
-      /* See the email: the invite, with its email, opens in its place. */
+      /* See the email: the Invite window opens in its place, on its Email. */
       setSt((s) => ({ ...s, ui: { ...s.ui, ask, modal: null } }))
-      openInvite()
+      openInviteOn('email')
     } else if (i === 1) {
       /* Talk it through: the Knomee team hears from him. */
       setSt((s) => ({
@@ -535,6 +536,7 @@ export default function AdoptionDemo({
             <kit.InviteModal
               key={`invite-${st.idx}-${st.visit}`}
               initialKind="prospect"
+              initialChannel={ui.invite.channel}
               onShared={() => {
                 shared.current = true
               }}

@@ -134,6 +134,9 @@ export interface InviteTarget {
   email: string
   /** Sarah is in the book already, so this is the next one. */
   next: boolean
+  /** The Invite window's tab it opens on: Email when Alex asked to see the
+      email first (Day 4's question); Link otherwise. */
+  channel?: 'link' | 'email'
 }
 
 /** What is on screen at a step, beyond the book itself. */
