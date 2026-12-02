@@ -93,14 +93,14 @@ function funnelOf(
       at: 'started',
       lost: beforeStart,
       headline: `${beforeStart} opened your link but never started.`,
-      action: 'Try a warmer invite.',
+      action: 'Make the invite warmer: say what they get at the end, their own Financial ID, and that it takes a few minutes.',
     }
   } else if (midway > 0) {
     leak = {
       at: 'completed',
       lost: midway,
       headline: `${midway} stopped part-way through.`,
-      action: 'Nudge the Incomplete Profiles below.',
+      action: 'Resend the link to the Incomplete Profiles below: it takes them back to where they stopped.',
     }
   }
   return { steps, leak }
@@ -178,6 +178,16 @@ export interface GroupProfile {
   threads: Thread[]
   /** Every rule that fired, best first, shown or not. */
   fired: Thread[]
+}
+
+/* The opening question for each family: what to ask someone whose money is
+   for this. */
+const ASK: Record<Exclude<PurposeFamily, 'Unstated'>, string> = {
+  Protector: 'ask who depends on them and what they’d want covered if something happened',
+  Experiencer: 'ask what they want to do in the next few years: trips, a home, time off',
+  Liberator: 'ask which choices they want money to buy: working less, moving, retiring early',
+  Contributor: 'ask which people or causes they want to support',
+  Achiever: 'ask which milestone would mean they’ve made it',
 }
 
 /* What each Model B family wants money for, in the words a person would use. */
@@ -322,11 +332,11 @@ export const INSIGHT_RULES: InsightRule[] = [
         action:
           scope === 'book'
             ? twoCamps
-              ? 'Write one invite per camp.'
-              : `Lead your invite with ${WANTS[a.f]}.`
+              ? `Write two invites, one about ${WANTS[a.f]} and one about ${WANTS[b.f]}. One message for both speaks to neither.`
+              : `Put ${WANTS[a.f]} in your invite’s subject line and first sentence: it’s what most of them said money is for.`
             : twoCamps
-              ? 'Have an opener for each camp.'
-              : `Talk about ${WANTS[a.f]} first.`,
+              ? `Have an opener for each camp. For ${WANTS[a.f]}, ${ASK[a.f]}. For ${WANTS[b.f]}, ${ASK[b.f]}.`
+              : `Open on ${WANTS[a.f]}: ${ASK[a.f]}.`,
       }
     },
   },
@@ -348,7 +358,10 @@ export const INSIGHT_RULES: InsightRule[] = [
           { count: n - k, tone: 'mist', label: 'didn’t' },
         ]),
         detail: `${k} picked giving`,
-        action: scope === 'book' ? 'Mention giving in your invite.' : 'Ask what they’d like to give to.',
+        action:
+          scope === 'book'
+            ? 'Say in your invite that you’ll help them plan what they give, not only what they keep.'
+            : 'Ask which people or causes they want to support, and show how giving fits their plan without touching their own security.',
       }
     },
   },
@@ -370,7 +383,7 @@ export const INSIGHT_RULES: InsightRule[] = [
           { count: n - k, tone: 'mist', label: 'didn’t' },
         ]),
         detail: `${k} picked status`,
-        action: 'Show progress they can measure.',
+        action: 'Set milestones they can see (a net worth, a paid-off loan, a date) and report each one back. Progress they can point to is what moves them.',
       }
     },
   },
@@ -412,10 +425,10 @@ export const INSIGHT_RULES: InsightRule[] = [
         detail: counts(split),
         action:
           uneasy * 2 >= n
-            ? 'Educate before you pitch.'
+            ? 'Teach the basics before any pitch: a budget, an emergency fund, a plan for debt. They need solid ground first.'
             : notYet * 2 >= n && uneasy > 0
-              ? 'Lead with stability, not growth.'
-              : 'Skip reassurance; talk next steps.',
+              ? 'Open with their money as it is today (savings, debts, insurance) before any plan. Seeing it laid out eases the worry.'
+              : 'Skip the reassurance and bring a plan: concrete next steps, with dates, for the first meeting.',
       }
     },
   },
@@ -441,7 +454,10 @@ export const INSIGHT_RULES: InsightRule[] = [
           headline: doubt === n ? 'None believe an advisor would help' : `${says(doubt, n, 'doubts', 'doubt')} an advisor would help`,
           split,
           detail: counts(split),
-          action: doubt * 2 >= n ? 'Build trust before asking to meet.' : 'Share an insight before asking to meet.',
+          action:
+            doubt * 2 >= n
+              ? 'Don’t ask to meet yet. Send useful content and one insight from their Financial ID, and let them come to you.'
+              : 'Before asking to meet, send one thing from their Financial ID they didn’t know about themselves. It shows what an advisor sees.',
         }
       if (sure / n >= 0.6)
         return {
@@ -450,7 +466,7 @@ export const INSIGHT_RULES: InsightRule[] = [
           headline: doubt === 0 ? (sure === n ? 'All believe an advisor would help' : 'Nobody doubts an advisor would help') : `${share(sure, n).text} are sure an advisor would help`,
           split,
           detail: counts(split),
-          action: 'Ask for the meeting.',
+          action: 'Ask for the meeting now and propose a time: they already believe an advisor helps.',
         }
       return null
     },
@@ -470,14 +486,17 @@ export const INSIGHT_RULES: InsightRule[] = [
         { count: n - shaky, tone: 'mist', label: 'could' },
       ])
       if (shaky === 0)
-        return { share: 1, tone: POSITIVE, headline: 'All could weather a setback', split, detail: counts(split), action: 'Talk growth, not protection.' }
+        return { share: 1, tone: POSITIVE, headline: 'All could weather a setback', split, detail: counts(split), action: 'Skip the safety talk, they feel covered, and go straight to growing toward their goals.' }
       if (!enough(shaky, n, 0.2)) return null
       return {
         share: shaky / n,
         headline: shaky === n ? 'All doubt they’d weather a setback' : `${share(shaky, n).text} couldn’t weather a setback`,
         split,
         detail: counts(split),
-        action: shaky * 2 >= n ? 'Start with an emergency fund.' : 'Offer a protection check.',
+        action:
+          shaky * 2 >= n
+            ? 'Start with an emergency fund, three to six months of expenses, before any other goal.'
+            : 'Check their emergency savings and insurance before talking goals, so one setback can’t undo the plan.',
       }
     },
   },
@@ -500,7 +519,7 @@ export const INSIGHT_RULES: InsightRule[] = [
         headline: low === n ? 'All doubt they’ll reach their goals' : `${says(low, n, 'doubts', 'doubt')} they’ll reach their goals`,
         split,
         detail: counts(split),
-        action: 'Start with one goal they can hit soon.',
+        action: 'Agree on one goal they can reach this year and check in on it. A first win makes the bigger goals feel possible.',
       }
     },
   },
@@ -525,7 +544,7 @@ export const INSIGHT_RULES: InsightRule[] = [
           { count: n - k, tone: 'mist', label: 'others' },
         ]),
         detail: `${k} of ${n}`,
-        action: 'Show the path from today to the goal.',
+        action: 'Map the steps from where they are today to the goal they believe in, so that belief carries over to today.',
       }
     },
   },
@@ -548,7 +567,7 @@ export const INSIGHT_RULES: InsightRule[] = [
           { count: n - k, tone: 'mist', label: 'others' },
         ]),
         detail: `${k} of ${n}`,
-        action: 'Give them permission to spend on joy.',
+        action: 'Show how much they can spend on joy and still stay on track. They need permission, not more saving.',
       }
     },
   },
@@ -571,7 +590,7 @@ export const INSIGHT_RULES: InsightRule[] = [
         headline: `${says(low, n, 'rarely spends', 'rarely spend')} on what brings joy`,
         split,
         detail: counts(split),
-        action: 'Talk about joy, not just security.',
+        action: 'Ask what they’d love to spend on and put it in the plan. Money that is only ever saved feels like a chore.',
       }
     },
   },
@@ -595,7 +614,7 @@ export const INSIGHT_RULES: InsightRule[] = [
         headline: `${says(low, n, 'second-guesses', 'second-guess')} their money moves`,
         split,
         detail: counts(split),
-        action: 'Hand them a simple plan to follow.',
+        action: 'Give them a plan with simple rules (how much to save, when to invest, what to leave alone), so each decision is already made.',
       }
     },
   },
@@ -622,7 +641,7 @@ export const INSIGHT_RULES: InsightRule[] = [
           { count: n - k, tone: 'mist', label: 'others' },
         ]),
         detail: `${k} of ${n}`,
-        action: 'Offer one concrete first step.',
+        action: 'Turn their picture of the future into one first step with a date, and book a short call to check it’s done.',
       }
     },
   },
@@ -643,7 +662,7 @@ export const INSIGHT_RULES: InsightRule[] = [
           { count: n - k, tone: 'mist', label: 'clear' },
         ]),
         detail: `${k} of ${n}`,
-        action: 'Start with a Future You session.',
+        action: 'Before any numbers, ask them to describe a good day ten years from now. That picture is what the plan aims at.',
       }
     },
   },
@@ -664,7 +683,7 @@ export const INSIGHT_RULES: InsightRule[] = [
           { count: n - k, tone: 'mist', label: 'others' },
         ]),
         detail: `${k} of ${n}`,
-        action: 'Help them name the goal first.',
+        action: 'Ask what they’re working toward, then check their plan actually points there.',
       }
     },
   },
@@ -703,11 +722,11 @@ interface Trait {
 const answeredLow = (p: Prospect, i: number) => typeof p.confidence?.[i] === 'number' && (p.confidence[i] as number) < LOW
 
 const FAMILY_TRAIT: Record<Fam, { phrase: string; who: string; action: string }> = {
-  Protector: { phrase: 'want security and family', who: 'who want security and family', action: 'Open with protecting their family.' },
-  Experiencer: { phrase: 'want to enjoy life now', who: 'who want to enjoy life now', action: 'Open with what they want to enjoy.' },
-  Liberator: { phrase: 'want freedom and choice', who: 'who want freedom and choice', action: 'Open with the choices money gives them.' },
-  Contributor: { phrase: 'want to give back', who: 'who want to give back', action: 'Open with what they’d give to.' },
-  Achiever: { phrase: 'want status', who: 'who want status', action: 'Show progress they can measure.' },
+  Protector: { phrase: 'want security and family', who: 'who want security and family', action: 'Ask who depends on them and what they’d want covered if something happened. Protecting those people is what their money is for.' },
+  Experiencer: { phrase: 'want to enjoy life now', who: 'who want to enjoy life now', action: 'Ask what they want to do in the next few years and show how the plan pays for it. Enjoying life is what their money is for.' },
+  Liberator: { phrase: 'want freedom and choice', who: 'who want freedom and choice', action: 'Ask which choices they want money to buy (working less, moving, retiring early) and plan toward the nearest one.' },
+  Contributor: { phrase: 'want to give back', who: 'who want to give back', action: 'Ask which people or causes they want to support, and show how giving fits the plan.' },
+  Achiever: { phrase: 'want status', who: 'who want status', action: 'Set milestones they can see and report each one back. Progress they can point to is what moves them.' },
 }
 
 const TRAITS: Trait[] = [
@@ -731,13 +750,13 @@ const TRAITS: Trait[] = [
         'Open with what already protects their family (savings, insurance, a will) before any plan. Seeing it laid out eases the worry.',
     },
   },
-  { id: 'doubt', topics: ['advisor'], test: (p) => answeredLow(p, ADVISOR), phrase: 'doubt an advisor would help', action: 'Send an insight before asking to meet.' },
-  { id: 'shaky', topics: ['resilience', 'gap'], test: (p) => answeredLow(p, RESILIENCE), phrase: 'couldn’t weather a setback', action: 'Offer a protection check first.' },
-  { id: 'goals', topics: ['goals', 'gap'], test: (p) => answeredLow(p, GOALS), phrase: 'doubt they’ll reach their goals', action: 'Set one goal they can hit soon.' },
-  { id: 'joy', topics: ['joy', 'permission'], test: (p) => answeredLow(p, JOY_SPEND), phrase: 'rarely spend on joy', action: 'Ask what they’d enjoy spending on.' },
-  { id: 'regret', topics: ['regret'], test: (p) => answeredLow(p, NO_REGRET), phrase: 'second-guess their money moves', action: 'Hand them a simple plan.' },
-  { id: 'fog', topics: ['vision'], test: (p) => (p.clarity ?? 100) < 40, phrase: 'can’t picture their future yet', action: 'Start with a Future You session.' },
-  { id: 'stuck', topics: ['vision'], test: (p) => (p.clarity ?? 0) >= 70 && (p.intent ?? 100) < 50, phrase: 'see the future but haven’t started', action: 'Offer one concrete first step.' },
+  { id: 'doubt', topics: ['advisor'], test: (p) => answeredLow(p, ADVISOR), phrase: 'doubt an advisor would help', action: 'Before asking to meet, send one thing from their Financial ID they didn’t know about themselves. It shows what an advisor sees.' },
+  { id: 'shaky', topics: ['resilience', 'gap'], test: (p) => answeredLow(p, RESILIENCE), phrase: 'couldn’t weather a setback', action: 'Check their emergency savings and insurance first, so one setback can’t undo the plan.' },
+  { id: 'goals', topics: ['goals', 'gap'], test: (p) => answeredLow(p, GOALS), phrase: 'doubt they’ll reach their goals', action: 'Agree on one goal they can reach this year and check in on it. A first win makes the bigger goals feel possible.' },
+  { id: 'joy', topics: ['joy', 'permission'], test: (p) => answeredLow(p, JOY_SPEND), phrase: 'rarely spend on joy', action: 'Ask what they’d love to spend on and put it in the plan. Money that is only ever saved feels like a chore.' },
+  { id: 'regret', topics: ['regret'], test: (p) => answeredLow(p, NO_REGRET), phrase: 'second-guess their money moves', action: 'Give them a plan with simple rules (how much to save, when to invest, what to leave alone), so each decision is already made.' },
+  { id: 'fog', topics: ['vision'], test: (p) => (p.clarity ?? 100) < 40, phrase: 'can’t picture their future yet', action: 'Before any numbers, ask them to describe a good day ten years from now. That picture is what the plan aims at.' },
+  { id: 'stuck', topics: ['vision'], test: (p) => (p.clarity ?? 0) >= 70 && (p.intent ?? 100) < 50, phrase: 'see the future but haven’t started', action: 'Turn their picture of the future into one first step with a date, and book a short call to check it’s done.' },
 ]
 
 /** Who a card is about, and how to name them in a sentence. Null for good
@@ -1025,7 +1044,7 @@ export function knomeeComparison(rows: Prospect[] = prospects): Comparison | nul
     joy,
     confidence,
     finding,
-    action: under ? `Want more of them? Lead your invite with ${WANTS[under.f]}.` : null,
+    action: under ? `Want more of them? Put ${WANTS[under.f]} in your invite’s subject line and first sentence.` : null,
     basis: `Everyone on Knomee: ${model.n} Financial Joy${confidenceN ? ` and ${confidenceN} Confidence` : ''} respondents, anonymized, ${evidenceMeta.period}.`,
   }
 }
