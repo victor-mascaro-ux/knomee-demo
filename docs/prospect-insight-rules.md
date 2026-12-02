@@ -116,3 +116,30 @@ and the action under it say what was found. One title per topic
 | vision | Clarity about their future |
 
 Each rule's `headline` still says its finding; the card doesn't show it.
+
+## The (?) modal: "From Answers to Actions"
+
+The (?) beside Who you're reaching opens a picture of this page, not a copy
+of it. It has three parts:
+
+- **The flow:** their answers, then a split, then your next step.
+- **Why these four:** the four charts on screen now, in the card's 2×2. The
+  purpose card is tagged *Always first*; the others are tagged *Strongest*.
+- **Can also show:** the other titles above, as chips.
+
+Keep it to that. A list of rules was "a long boring list that no one will
+read" (2026-12-02).
+
+## The Nudge banner (above the funnel)
+
+This is the adoption demo's Day 2 banner, brought into the product. It names
+one prospect from the standing book who started and stopped halfway (an
+Incomplete Profile marked `Started`; today that is Anna Abbot):
+
+> **Anna Abbot stopped halfway.** Nudge Anna to finish while it's fresh.
+
+- **Nudge** opens Resend Invite Link for them.
+- Once it is sent, the banner reads *nudged today* and the button goes.
+- When the banner has a Nudge, the card opens on it.
+- The adoption demo keeps its own banners; this one shows for the standing
+  book only.

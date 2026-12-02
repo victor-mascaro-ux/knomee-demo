@@ -212,7 +212,9 @@ const featuredProspects: Prospect[] = [
     clarity: null,
     receptivity: null,
     signUp: '06/05/2025',
-    signUpLabel: 'Last invited:',
+    /* Opened the link and stopped halfway: the one Actionable Insights'
+       Nudge banner names. */
+    signUpLabel: 'Started',
     topAction: 'Complete Knomee Prospect flow.',
     tier: 'incomplete',
   },
