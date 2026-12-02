@@ -46,7 +46,7 @@ Only what Knomee asks prospects:
 | gap | gap | goal belief 75+ and condition or resilience 50 or less (Model D *Confidence Gap*) | 15% | 0.85 | "1 in 5 believes in their goals but feels shaky today" | "Show the path from today to the goal." |
 | permission | permission | condition and resilience 75+, joy spend 50 or less (Model D *Permission Gap*) | 15% | 0.8 | "1 in 5 could enjoy their money but hold back" | "Give them permission to spend on joy." |
 | joy | joy | joy spend low | 25% | 0.7 | "1 in 4 rarely spends on what brings joy" | "Talk about joy, not just security." |
-| regret | regret | no-regret low (Model D *Decision Fatigue*, read at halfway) | 20% | 0.75 | "4 of 5 second-guess their money moves" | "Hand them a simple plan to follow." |
+| regret | regret | no-regret low (Model D *Decision Fatigue*, read at halfway) | 20% | 0.75 | "Most second-guess their money moves" | "Hand them a simple plan to follow." |
 | stuck | vision | Clarity 70+ and Intent under 50 (Model C *Vivid but Stuck*) | 15% | 0.9 | "1 in 5 sees the future but hasn't started" | "Offer one concrete first step." |
 | fog | vision | Clarity under 40 | 15% | 0.75 | "1 in 5 can't picture their future yet" | "Start with a Future You session." |
 | mapless | vision | Intent 70+ and Clarity under 50 (Model C *Moving Without a Map*) | 15% | 0.75 | "1 in 5 are moving without a clear goal" | "Help them name the goal first." |
@@ -88,20 +88,28 @@ says what the people the card is about have in common that the rest don't.
    can't picture the future, sees it but hasn't started.
 3. **The trait that stands out most wins.** It must cover half the group or
    more, at least 2 people, and be 10+ points above the whole.
-   - *9 of the 12 who doubt an advisor would help couldn't weather a setback.*
-     Offer a protection check first.
+   - *Most of those who doubt an advisor would help couldn't weather a
+     setback.* Offer a protection check first.
 4. **Two camps, nothing standing out:** say where the camps differ, if by 25+
    points.
-   - *6 of the 14 who want security and family are uneasy, against 2 of the
-     13 who want to enjoy life now.*
+   - *Those who want security and family are uneasy far more often than
+     those who want to enjoy life now.* Open with what already protects
+     their family (savings, insurance, a will) before any plan. Seeing it
+     laid out eases the worry.
 5. **No repeats.** No trait is used twice, and no link is made twice from
    either end. "The uneasy doubt advisors" and "the doubters are uneasy" are
    the same link.
 6. **Nothing stands out** (good news, or the group is everyone): the line is
    the card's finding and its own action.
 
+The line says how many in words (all, most, half), never in counts: the pie
+above it has the numbers.
+
 The action always comes from the trait, so it addresses what those people
-share.
+share. It says what to do concretely, never a slogan ("Start with where they
+stand today" was too generic). A trait can carry a sharper action for one
+group: the uneasy who want security and family open with what already
+protects their family.
 
 ## Not included, and why
 
