@@ -15,8 +15,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
 import { BoltIcon, KnomeeMark, PeopleIcon } from './icons'
-import { prospects } from '../data/prospects'
+import { prospects, type Prospect } from '../data/prospects'
 import {
+  bookFunnel,
   groupProfile,
   invitationFunnel,
   knomeeComparison,
@@ -111,19 +112,33 @@ function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
 export default function ProspectGroupInsights({
   focus,
   convertedNow = 0,
+  rows,
 }: {
   /** The tier the bar above is focused on: its people, its label. */
   focus: { tierId: 'tier1' | 'tier2' | 'tier3'; label: string } | null
   /** Prospects converted to clients this session, on top of the book's own. */
   convertedNow?: number
+  /** Another book (the adoption demo's, which changes step by step): its
+      funnel and its readings from its own rows. The standing book's when
+      not passed. */
+  rows?: Prospect[]
 }) {
-  const { steps, leak } = useMemo(() => invitationFunnel(convertedNow), [convertedNow])
+  const book = rows ?? prospects
+  const { steps, leak } = useMemo(
+    () => (rows ? bookFunnel(rows) : invitationFunnel(convertedNow)),
+    [rows, convertedNow],
+  )
   const tierId = focus?.tierId
   const group = useMemo(
-    () => groupProfile(tierId ? prospects.filter((p) => p.tier === tierId) : prospects, tierId ? 'tier' : 'book'),
-    [tierId],
+    () => groupProfile(tierId ? book.filter((p) => p.tier === tierId) : book, tierId ? 'tier' : 'book'),
+    [book, tierId],
   )
-  const cmp = useMemo(() => knomeeComparison(), [])
+  /* Setting a book beside everyone on Knomee says something only once it
+     has a few finished people in it: under five, no comparison. */
+  const cmp = useMemo(
+    () => (book.filter((p) => p.kq !== null).length >= 5 ? knomeeComparison(book) : null),
+    [book],
+  )
 
   return (
     <CollapsibleCard
@@ -175,7 +190,9 @@ export default function ProspectGroupInsights({
       </section>
 
       {/* 2 · Who they are, from their own answers. Keyed by tier, so the
-          cards arrive again when the tier bar changes them. */}
+          cards arrive again when the tier bar changes them. A book too small
+          for any reading has no section. */}
+      {group.threads.length > 0 && (
       <section className="gi-sec">
         <div className="gi-head">
           <h3 className="gi-title has-icon">
@@ -208,6 +225,7 @@ export default function ProspectGroupInsights({
           ))}
         </div>
       </section>
+      )}
 
       {/* 3 · Am I reaching the people I meant to? There is no stated target
           to score against, so the book is set beside everyone who takes the
