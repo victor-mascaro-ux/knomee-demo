@@ -363,12 +363,14 @@ function ProspectInsights({
   convertedNow,
   rows,
   leakAction,
+  nudge,
 }: {
   tier: TierKey | null
   convertedNow?: number
   /** Another book's rows (the adoption demo's); the standing book's when not passed. */
   rows?: Prospect[]
   leakAction?: ReactNode
+  nudge?: { name: string; sent: boolean; onNudge: () => void }
 }) {
   const meta = tier ? TIER_META.find((m) => m.key === tier)! : null
   return (
@@ -377,6 +379,7 @@ function ProspectInsights({
       convertedNow={convertedNow}
       rows={rows}
       leakAction={leakAction}
+      nudge={nudge}
     />
   )
 }
@@ -752,6 +755,7 @@ function ProspectsScreen({
   afterMetrics,
   insights,
   leakAction,
+  nudged,
 }: {
   hidden?: Set<string>
   onConvert: (p: Prospect) => void
@@ -776,7 +780,14 @@ function ProspectsScreen({
   /** A control at the end of the insights' leak banner (the adoption demo's
       Nudge). Nothing there when not passed. */
   leakAction?: ReactNode
+  /** Emails resent to this session: the insights' Nudge banner reads Nudged. */
+  nudged?: Set<string>
 }) {
+  /* Who stopped halfway, for the Nudge banner on top of the insights: the
+     standing book's only (the adoption demo nudges in its own story). */
+  const stalled = rows
+    ? undefined
+    : prospects.find((p) => p.tier === 'incomplete' && p.signUpLabel === 'Started' && !hidden?.has(p.email))
   const allNames = (rows ?? prospects).map((p) => p.name)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const toggle = (name: string) =>
@@ -801,7 +812,21 @@ function ProspectsScreen({
         stats={stats}
       />
       {afterMetrics}
-      {insights ?? <ProspectInsights tier={tier} convertedNow={hidden?.size} rows={rows} leakAction={leakAction} />}
+      {insights ?? (
+        <ProspectInsights
+          tier={tier}
+          convertedNow={hidden?.size}
+          rows={rows}
+          leakAction={leakAction}
+          nudge={
+            stalled && {
+              name: stalled.name,
+              sent: nudged?.has(stalled.email) ?? false,
+              onNudge: () => onResend(stalled),
+            }
+          }
+        />
+      )}
       <Toolbar downloadActive={selected.size > 0} onDownload={onDownload} onInvite={onInvite} />
       <ProspectsTable
         onConvert={onConvert}
@@ -3542,11 +3567,14 @@ function ResendModal({
   prospect,
   brand,
   onClose,
+  onSent,
 }: {
   prospect: Prospect
   /** The demo's brand: the email's logo, its button's colour, its firm. */
   brand: ClientBrand | null
   onClose: () => void
+  /** It went: Actionable Insights' Nudge banner then reads Nudged today. */
+  onSent?: () => void
 }) {
   const [email, setEmail] = useState(prospect.email)
   const link = 'knomee.com/kIIKLERH034847'
@@ -3601,6 +3629,7 @@ function ResendModal({
     sent.flash()
     setFlagged(false)
     setToBad(false)
+    onSent?.()
   }
 
   const bandStyle = useViewportBand(true)
@@ -4451,6 +4480,8 @@ export default function App() {
   const [inviteKind, setInviteKind] = useState<InviteKind | null>(null)
   /* The prospect whose invite is being sent again, from their row's menu. */
   const [resendTo, setResendTo] = useState<Prospect | null>(null)
+  /* Who was resent the link this session (the insights' Nudge). */
+  const [nudged, setNudged] = useState<Set<string>>(() => new Set())
 
   /* A household is not something an advisor sets up and then fills: it exists
      because there is a second person in it. So the app starts with Emily in no
@@ -5599,6 +5630,7 @@ export default function App() {
           ) : (
             <ProspectsScreen
               hidden={convertedEmails}
+              nudged={nudged}
               onConvert={setConvertTarget}
               onResend={setResendTo}
               onDownload={() => showToast('CSV downloaded')}
@@ -5682,7 +5714,14 @@ export default function App() {
         />
       )}
       {inviteKind && <InviteModal initialKind={inviteKind} onClose={() => setInviteKind(null)} />}
-      {resendTo && <ResendModal prospect={resendTo} brand={brand} onClose={() => setResendTo(null)} />}
+      {resendTo && (
+        <ResendModal
+          prospect={resendTo}
+          brand={brand}
+          onClose={() => setResendTo(null)}
+          onSent={() => setNudged((s) => new Set(s).add(resendTo.email))}
+        />
+      )}
       <Confetti ref={confettiRef} />
       {/* Under a client's brand the product is still knomee's, and the credit
           says so from every screen rather than only from the tab row of the

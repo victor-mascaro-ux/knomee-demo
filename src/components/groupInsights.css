@@ -489,13 +489,140 @@
 .gi-rules-modal .modal-footer .btn {
   flex: 1;
 }
-.gi-rules-steps {
-  margin: 0;
-  padding-left: 20px;
+/* From Answers to Actions: three steps across, each a picture in a disc
+   over two short lines, a chevron between them. */
+.gi-rules-body {
+  gap: 22px;
+}
+.gi-flow {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.gi-flow li {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.gi-flow li + li::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: -10px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--k-lilac);
+  border-right: 2px solid var(--k-lilac);
+  transform: rotate(45deg);
+}
+.gi-flow-disc {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--k-plum-050);
+  display: grid;
+  place-items: center;
+}
+.gi-flow b {
   font-size: 15px;
-  line-height: 1.5;
-  color: #201a2e;
+  font-weight: 600;
+  color: var(--k-plum-ink);
+}
+.gi-flow span:not(.gi-flow-disc) {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--grey-text);
+}
+/* The four on screen now: the card's own 2×2, each with why it is there. */
+.gi-four {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gi-four li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--k-plum-ink);
+}
+.gi-four li.is-lead {
+  border-color: transparent;
+  background: var(--k-plum-050);
+}
+.gi-four-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--k-plum-050);
+  color: var(--k-grape);
+  font-size: 12px;
+  font-weight: 600;
+}
+.gi-four li.is-lead .gi-four-tag {
+  background: var(--k-grape);
+  color: #fff;
+}
+.gi-rules-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--grey-text);
+}
+/* The rest it can show: quiet chips. */
+.gi-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gi-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--grey-text);
+}
+
+/* ── The Nudge banner on top (the adoption demo's Day 2 banner) ── */
+.gi-callout.gi-nudge {
+  margin: 0 0 18px;
+}
+.gi-card .collapse.open .gi-callout.gi-nudge {
+  animation-delay: 0.05s;
+}
+.gi-nudge-btn {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--k-plum);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--k-plum);
+  font: 600 13px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.gi-nudge-btn:hover {
+  background: var(--k-plum-wash);
+}
+.gi-nudge-btn svg {
+  width: 14px;
+  height: 14px;
 }
