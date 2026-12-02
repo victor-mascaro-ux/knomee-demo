@@ -5765,6 +5765,61 @@ button.name-link-btn:hover .name-text {
   cursor: default;
   user-select: all;
 }
+/* Rewrite Invite: the words, edited in place, and the link they go with, in
+   one box; Copy Invite in the foot takes both. */
+.warmer-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--k-plum-ink, #201a2e);
+}
+.warmer-box {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.warmer-box:focus-within {
+  border-color: var(--k-grape);
+}
+.warmer-text {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 12px 14px;
+  resize: none;
+  overflow: hidden;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #201a2e;
+  background: #fff;
+}
+.warmer-text:focus {
+  outline: none;
+}
+.warmer-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--pearl);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #201a2e;
+}
+.warmer-link svg {
+  flex: none;
+  color: var(--grey-text);
+}
+.warmer-modal .modal-footer .btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
 .invite-qr-box {
   position: relative;
   width: 168px;

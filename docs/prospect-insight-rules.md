@@ -2,8 +2,9 @@
 
 The cards under **Who you're reaching** in Actionable Insights are generated
 by rules, never typed. Every rule runs on the prospects in view: the whole
-book, or the tier picked in the tier bar. Many rules can fire; **four cards
-show**.
+book, or the tier picked in the tier bar. Many rules can fire; **two cards
+show, always the same two: Confidence with money and Belief an advisor would
+help** (the user's call, 2026-12-02).
 
 Code: `INSIGHT_RULES` and `pickInsights()` in `src/data/prospectGroup.ts`.
 Change the code and this page together.
@@ -40,7 +41,7 @@ Only what Knomee asks prospects:
 | giving | giving | picked *Philanthropy and giving* | 15% | 0.7 | "1 in 3 wants money to give back" | Book: "Mention giving in your invite." Tier: "Ask what they'd like to give to." |
 | status | status | picked *Status* | 10% | 0.7 | "1 in 8 wants money for status" | "Show progress they can measure." |
 | posture | posture | always, if 2+ answered | — | 0.9 | "87% aren't confident with money yet" · ✓ "Nobody is uneasy about money" | "Lead with stability, not growth." / "Educate before you pitch." / ✓ "Skip reassurance; talk next steps." |
-| advisor | advisor | advisor value low | 20% | 1.0 | "1 in 3 doubts an advisor would help" · ✓ "Nobody doubts an advisor would help" (60%+ high) | "Share an insight before asking to meet." / half+: "Build trust before asking to meet." / ✓ "Ask for the meeting." |
+| advisor | advisor | always, if 2+ answered | — | 1.0 | "1 in 3 doubts an advisor would help" (20%+ low) · ✓ "Nobody doubts an advisor would help" (60%+ high) · else "Most are unsure an advisor would help" | "Share an insight before asking to meet." / half+: "Build trust before asking to meet." / ✓ "Ask for the meeting." / unsure: "Send one finding, then ask to meet." |
 | resilience | resilience | resilience low | 20% | 0.8 | "1 in 4 couldn't weather a setback" · ✓ "All could weather a setback" | "Offer a protection check." / half+: "Start with an emergency fund." / ✓ "Talk growth, not protection." |
 | goals | goals | goal belief low | 20% | 0.8 | "1 in 5 doubts they'll reach their goals" | "Start with one goal they can hit soon." |
 | gap | gap | goal belief 75+ and condition or resilience 50 or less (Model D *Confidence Gap*) | 15% | 0.85 | "1 in 5 believes in their goals but feels shaky today" | "Show the path from today to the goal." |
@@ -58,22 +59,19 @@ under its own median, so a median cut would fire every time.
 the whole book. Invitations go out before anyone has a tier, so a tier gets
 advice for the conversation instead.
 
-## Which four show (the selection rule)
+## Which two show (the selection rule)
 
-1. **Score** every rule that fired:
-   share of the group it's about × its weight × 0.8 if it's good news.
-2. **The purpose card always leads.** It answers "who are they?"
-3. **One card per topic.** The three vision rules share a topic, so only the
-   strongest shows.
-4. **No repeats.** Giving and status don't show when the purpose card already
-   names that family.
-5. **The other three slots** go to the highest scores. Ties go to the higher
-   weight, then to the rule listed first.
-6. If fewer than four fire, fewer show.
+Always **Confidence with money**, then **Belief an advisor would help**
+(`SHOWN_TOPICS`). Both rules fire whenever two or more people answered, so
+both cards show; a topic nobody answered shows no card.
 
-**Weights** say how directly a finding moves the advisor's next step. Belief
-in an advisor (1.0) decides whether to ask for a meeting. Joy spend (0.7)
-shapes the conversation but not whether to have one.
+- Confidence with money says **where the first conversation starts**: the
+  basics, their money as it is today, or a plan.
+- Belief an advisor would help says **when to ask for the meeting**: now, or
+  after showing what an advisor sees.
+
+Every other rule still runs and is ranked in `fired` (share × weight × 0.8 for
+good news), but none is shown.
 
 ## The insight line (under each pie)
 
@@ -119,16 +117,17 @@ Each rule's `headline` still says its finding; the card doesn't show it.
 
 ## The (?) modal: "How These Charts Work"
 
-The modal has three parts:
+The modal has two parts:
 
-- **Why these four:** each chart on screen, with the reason it is there. The
-  purpose chart reads "Always first: it says who they are". Each of the others
-  shows its own finding in the advisor's numbers, such as "87% aren't
-  confident with money yet". One line below says the rest are what's true for
-  the most of your prospects, one chart per topic.
+- **Why these two:** each chart with the decision it settles. Confidence
+  with money: "Where to start: the basics, their money as it is today, or a
+  plan." Belief an advisor would help: "When to ask for the meeting: now, or
+  after you've shown what you see."
 - **For one tier:** click Ready Now, Considering or Nurture in Top Line
   Metrics, and the charts show only that tier's prospects.
-- **The other N it can show:** chips.
+
+When four charts showed (PR #743), it listed each chart's finding and chips
+for the rest; both went with the two fixed charts.
 
 Three earlier versions were rejected:
 
@@ -154,3 +153,22 @@ Incomplete Profile marked `Started`; today that is Anna Abbot):
 - The person's row in the table then reads *Nudged today* in Top Action.
 - The adoption demo keeps its own banners; this one shows for the standing
   book only.
+
+## Rewrite Invite (the leak banner's button)
+
+The leak banner under the funnel has an action when people opened the link
+but never started:
+
+> **14 opened your link but never started.** Make the invite warmer: say what
+> they get at the end, their own Financial ID, and that it takes a few
+> minutes. · **Rewrite Invite**
+
+- **Rewrite Invite** opens a modal with the warmer words, already written,
+  edited in place, and the link under them in the same box.
+- **Copy Invite** copies the words and the link together; the button says
+  Copied and the toast says "Invite copied".
+- The people who never started are not in the table (they only clicked), so
+  there is no one to email: the advisor shares the new words wherever they
+  share the link.
+- Standing book only; the adoption demo passes its own leak action.
+- On a phone a banner's button goes under its words.
