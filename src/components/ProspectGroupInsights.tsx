@@ -22,6 +22,10 @@ import { BoltIcon, CloseIcon, KnomeeMark, PeopleIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import useFloatTip from './useFloatTip'
 import { prospects, type Prospect } from '../data/prospects'
+import { confidenceSegments } from '../data/clients'
+import moodWorried from '../assets/moods/worried.svg'
+import moodNeutral from '../assets/moods/neutral.svg'
+import moodGreat from '../assets/moods/great.svg'
 import {
   bookFunnel,
   groupProfile,
@@ -121,6 +125,16 @@ const TONE_FILL: Record<SplitPart['tone'], string> = {
   teal: 'var(--k-aqua)',
   mist: 'var(--k-pearl)',
 }
+
+/* A split that runs from bad to good wears the Client Confidence pie's mood
+   ramp: its colour and its face, worst (Frustrated) to best (Delighted). A
+   three-part split takes the ends and the middle. */
+const MOOD: Record<NonNullable<SplitPart['mood']>, { color: string; art: string }> = {
+  1: { color: confidenceSegments[0].color, art: moodWorried },
+  3: { color: confidenceSegments[2].color, art: moodNeutral },
+  5: { color: confidenceSegments[4].color, art: moodGreat },
+}
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /* One answer, side by side: the advisor's prospects over everyone on Knomee. */
 function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
@@ -385,7 +399,16 @@ export default function ProspectGroupInsights({
               <span className="gi-thread-head">{TOPIC_TITLE[t.topic]}</span>
               <PieChart
                 label={`${TOPIC_TITLE[t.topic]}: ${t.split.map((p) => `${p.count} ${p.label}`).join(', ')}`}
-                slices={t.split.map((p) => ({ label: p.label, value: p.count, color: TONE_FILL[p.tone] }))}
+                slices={t.split.map((p) =>
+                  p.mood
+                    ? {
+                        label: sentence(p.label),
+                        value: p.count,
+                        color: MOOD[p.mood].color,
+                        icon: <img className="pie-face" src={MOOD[p.mood].art} alt="" />,
+                      }
+                    : { label: p.label, value: p.count, color: TONE_FILL[p.tone] },
+                )}
               />
               {/* The insight line: what to do about this card's finding. */}
               <p className="gi-thread-insight">

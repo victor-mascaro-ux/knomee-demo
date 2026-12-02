@@ -125,6 +125,10 @@ export interface SplitPart {
   count: number
   tone: Tone
   label: string
+  /** Where the part sits on the mood ramp (1 worst, 3 middle, 5 best), for a
+      split that runs from bad to good: its pie slice then takes the mood's
+      colour and face, as the Client Confidence pie does. */
+  mood?: 1 | 3 | 5
 }
 
 /** One card's subject. At most one card per topic is shown. */
@@ -404,9 +408,9 @@ export const INSIGHT_RULES: InsightRule[] = [
       const sure = count(ps, (x) => x === 'Assured')
       const notYet = uneasy + building
       const split = splitOf([
-        { count: uneasy, tone: 'plum', label: 'uneasy' },
-        { count: building, tone: 'grape', label: 'building' },
-        { count: sure, tone: 'teal', label: 'confident' },
+        { count: uneasy, tone: 'plum', label: 'uneasy', mood: 1 },
+        { count: building, tone: 'grape', label: 'building', mood: 3 },
+        { count: sure, tone: 'teal', label: 'confident', mood: 5 },
       ])
       const good = uneasy === 0 || sure * 2 >= n
       return {
@@ -445,9 +449,9 @@ export const INSIGHT_RULES: InsightRule[] = [
       const doubt = count(xs, (v) => v < LOW)
       const sure = count(xs, (v) => v >= HIGH)
       const split = splitOf([
-        { count: doubt, tone: 'plum', label: 'doubt it' },
-        { count: n - doubt - sure, tone: 'mist', label: 'unsure' },
-        { count: sure, tone: 'teal', label: 'sure' },
+        { count: doubt, tone: 'plum', label: 'doubt it', mood: 1 },
+        { count: n - doubt - sure, tone: 'mist', label: 'unsure', mood: 3 },
+        { count: sure, tone: 'teal', label: 'sure', mood: 5 },
       ])
       if (doubt === n || enough(doubt, n, 0.2))
         return {
