@@ -1,7 +1,7 @@
-/* What it takes to run this flow in the real dashboard (buildTasks.ts), as a
- * board: a row per team, a column per part of the story, left to right in
- * the order the flow needs them. Each task is a short card; clicking one
- * opens what it involves at the foot, with links to the steps where it
+/* What it takes to run this flow in the real dashboard (buildTasks.ts), as
+ * five pieces of work in order: each a title, what it gets you, and who
+ * does it. The open piece shows its tasks below as short cards, a row per
+ * team; a card opens what it involves, with links to the steps where it
  * shows (one closes the modal and goes to that step of the demo). Open
  * decisions are dashed. The design system's modal: coloured header, a
  * centred card.
@@ -12,12 +12,14 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { CloseIcon } from '../components/icons'
-import { ACTS, OWNERS, STEP_SHORT, TASKS, actOf, type Task } from './buildTasks'
+import { OWNERS, STEP_SHORT, STREAMS, TASKS, type StreamId, type Task } from './buildTasks'
 import { useLeave } from './motion'
 import { stepIndex } from './steps'
 
+const ownersOf = (tasks: Task[]) => OWNERS.filter((o) => tasks.some((t) => t.owner === o.id))
+
 function Detail({ task, onStep }: { task: Task | null; onStep: (i: number) => void }) {
-  if (!task) return <p className="ad-plan-hint">Click a task to see what it involves and where it shows in the demo.</p>
+  if (!task) return <p className="ad-plan-hint">Click a task to see what it involves.</p>
   const owner = OWNERS.find((o) => o.id === task.owner)
   return (
     <div className="ad-plan-open" key={task.owner + task.title}>
@@ -43,6 +45,7 @@ function Detail({ task, onStep }: { task: Task | null; onStep: (i: number) => vo
 }
 
 export default function TasksModal({ onClose, onGoto }: { onClose: () => void; onGoto: (i: number) => void }) {
+  const [stream, setStream] = useState<StreamId>(STREAMS[0].id)
   const [open, setOpen] = useState<Task | null>(null)
   const [leaving, leave] = useLeave()
   const close = () => leave(onClose)
@@ -60,6 +63,7 @@ export default function TasksModal({ onClose, onGoto }: { onClose: () => void; o
     if (e.key === 'Escape') close()
     e.stopPropagation()
   }
+  const tasks = TASKS.filter((t) => t.stream === stream)
 
   return (
     <div className={`modal-backdrop ad-tasks-backdrop${leaving ? ' ad-leaving' : ''}`} onClick={close} onKeyDown={onKey}>
@@ -81,55 +85,61 @@ export default function TasksModal({ onClose, onGoto }: { onClose: () => void; o
           </button>
         </div>
         <div className="modal-body ad-tasks-body">
-          <p className="ad-tasks-intro">
-            Who does what, in the order the flow needs it.
-            <span className="ad-plan-key">
-              <span className="ad-plan-task is-decide" aria-hidden="true" />
-              Still to decide
-            </span>
-          </p>
-          <div className="ad-plan-scroll">
-            <table className="ad-plan">
-              <thead>
-                <tr>
-                  <td />
-                  {ACTS.map((a) => (
-                    <th key={a.id} scope="col" className={a.id === 'all' ? 'is-all' : undefined}>
-                      <b>{a.label}</b>
-                      <span>{a.when}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {OWNERS.map((o) => (
-                  <tr key={o.id}>
-                    <th scope="row">
-                      <span className={`ad-plan-owner is-${o.id}`}>{o.label}</span>
-                      <span className="ad-plan-role">{o.role}</span>
-                    </th>
-                    {ACTS.map((a) => (
-                      <td key={a.id} className={a.id === 'all' ? 'is-all' : undefined}>
-                        {TASKS.filter((t) => t.owner === o.id && actOf(t) === a.id).map((t) => (
-                          <button
-                            key={t.title}
-                            type="button"
-                            className={`ad-plan-task${t.decide ? ' is-decide' : ''}${open === t ? ' is-on' : ''}`}
-                            aria-pressed={open === t}
-                            onClick={() => setOpen(open === t ? null : t)}
-                          >
-                            {t.short}
-                          </button>
-                        ))}
-                      </td>
+          <p className="ad-tasks-intro">Five pieces of work, in order.</p>
+          <div className="ad-work" role="tablist" aria-label="The work">
+            {STREAMS.map((s, i) => {
+              const on = s.id === stream
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  className={`ad-work-tile${on ? ' is-on' : ''}`}
+                  onClick={() => {
+                    setStream(s.id)
+                    setOpen(null)
+                  }}
+                >
+                  <span className="ad-work-n">{i + 1}</span>
+                  <b>{s.title}</b>
+                  <span className="ad-work-out">{s.outcome}</span>
+                  <span className="ad-work-who">
+                    {ownersOf(TASKS.filter((t) => t.stream === s.id)).map((o) => (
+                      <span key={o.id} className={`ad-plan-owner is-${o.id}`}>
+                        {o.label}
+                      </span>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  </span>
+                </button>
+              )
+            })}
           </div>
-          <div className="ad-plan-detail" aria-live="polite">
-            <Detail task={open} onStep={goStep} />
+          <div className="ad-work-panel" role="tabpanel" key={stream}>
+            {ownersOf(tasks).map((o) => (
+              <div key={o.id} className="ad-work-row">
+                <span className={`ad-plan-owner is-${o.id}`}>{o.label}</span>
+                <span className="ad-work-tasks">
+                  {tasks
+                    .filter((t) => t.owner === o.id)
+                    .sort((a, b) => Number(!!b.decide) - Number(!!a.decide))
+                    .map((t) => (
+                      <button
+                        key={t.title}
+                        type="button"
+                        className={`ad-plan-task${t.decide ? ' is-decide' : ''}${open === t ? ' is-on' : ''}`}
+                        aria-pressed={open === t}
+                        onClick={() => setOpen(open === t ? null : t)}
+                      >
+                        {t.short}
+                      </button>
+                    ))}
+                </span>
+              </div>
+            ))}
+            <div className="ad-work-detail" aria-live="polite">
+              <Detail task={open} onStep={goStep} />
+            </div>
           </div>
         </div>
       </div>

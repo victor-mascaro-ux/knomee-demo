@@ -1041,11 +1041,11 @@ input, textarea { transition: border-color .2s ease, box-shadow .2s ease, backgr
         { when: 'When he logs in', label: 'One question in his dashboard', kind: 'Knomee dashboard', product: true },
         { when: 'Then', label: 'Depending on his answer: the email, a heads-up to the Knomee team, or a box to tell us more', kind: 'Knomee dashboard', product: true }],
       why: '', tryIt: 'Pick an answer.' },
-    { id: 'if-day7', day: 'Day 7', title: 'A week, no invite: Gayathri calls', branch: true, clicks: 0, mins: 0, effort: 'none',
+    { id: 'if-day7', day: 'Day 7', title: 'A week, no invite: a Success Manager calls', branch: true, clicks: 0, mins: 0, effort: 'none',
       what: 'A week since Alex logged in, and still no invites.',
       touches: [
         { when: 'Monday 9 am', label: 'Alert in #acme-pilot', kind: 'Alert to Knomee team', team: true },
-        { when: 'That day', label: 'Gayathri calls Alex', kind: 'Knomee team', team: true }],
+        { when: 'That day', label: 'A Success Manager calls Alex', kind: 'Knomee team', team: true }],
       why: '', tryIt: 'Click the notification.' },
     { id: 'sarah-explores', day: 'Day 2', intro: { big: '2 days later', pill: 'Day 2 · Wednesday', text: 'Sarah started her check-in, then got busy.' }, title: 'Sarah stops halfway', clicks: 0, mins: 0, effort: '1 click, optional',
       what: 'Sarah started the check-in, then got busy.',
@@ -1670,8 +1670,8 @@ input, textarea { transition: border-color .2s ease, box-shadow .2s ease, backgr
       ['When he logs in', 'His dashboard asks what would help him send his first invite.'],
       ['Then', 'Depending on his answer, he sees the email, the Knomee team hears from him, or he tells us more.']] },
     { lane: 'side', col: 4, head: 'Monday', pill: 'Day 7 · if a week goes by', steps: [4], items: [
-      ['9 am', 'Gayathri gets an alert in #acme-pilot.'],
-      ['That day', 'She calls Alex.']] },
+      ['9 am', 'A Success Manager gets an alert in #acme-pilot.'],
+      ['That day', 'They call Alex.']] },
     { lane: 'main', col: 1, head: 'Wednesday', pill: 'Day 2', steps: [5], items: [
       ['Afternoon', 'Sarah starts her check-in, then gets busy.'],
       ['Right away', 'Alex can nudge her himself. If he doesn’t, Knomee sends her a reminder the next morning.']] },
@@ -1766,7 +1766,7 @@ input, textarea { transition: border-color .2s ease, box-shadow .2s ease, backgr
       '<div><dt>First login</dt><dd>Mon, Nov 30</dd></div><div><dt>Invites sent</dt><dd>0</dd></div>' +
       '<div><dt>Reminder email</dt><dd>Opened Wed</dd></div><div><dt>' + (help ? 'His answer today' : 'His answer on Friday') + '</dt><dd>' + esc(S.askAnswer || 'No answer yet') + '</dd></div></dl>' +
       '<div class="sk-btns"><span class="pri">Call Alex</span><span>Open in Intercom</span></div></div></div>';
-    var alert = '<span class="sk-at">@Gayathri</span> ' + (help ? '<b>Alex Advisor</b> asked to talk it through before his first invite. Reach out today?' : '<b>Alex Advisor</b> hasn’t invited anyone in a week. Give him a call?');
+    var alert = '<span class="sk-at">@success-manager</span> ' + (help ? '<b>Alex Advisor</b> asked to talk it through before his first invite. Reach out today?' : '<b>Alex Advisor</b> hasn’t invited anyone in a week. Give him a call?');
     var nav = [['home', 'Home', true], ['dms', 'DMs'], ['bell', 'Activity'], ['files', 'Files'], ['todo', 'To-dos'], ['tools', 'Agents<br>&amp; tools']].map(function (n) {
       return '<span class="n' + (n[2] ? ' on' : '') + '"><span class="t">' + ski(n[0]) + '</span>' + n[1] + '</span>';
     }).join('');
@@ -1796,9 +1796,9 @@ input, textarea { transition: border-color .2s ease, box-shadow .2s ease, backgr
       '<div class="sk-search">' + ski('search') + 'Search knomee</div>' +
       '<div class="sk-top-r">' + ski('help') + ski('min') + ski('max') + ski('close') + '</div></div>' +
       '<div class="sk-body"><div class="sk-rail"><span class="sk-ws">' + KMARK + '</span>' + ski('plus') + '</div>' +
-      '<div class="sk-win"><nav class="sk-nav">' + nav + '<span class="grow"></span><span class="circ">' + ski('plus') + '</span><span class="circ">' + ski('moon') + '</span><span class="sk-me">G</span></nav>' + side + main + '</div></div>';
+      '<div class="sk-win"><nav class="sk-nav">' + nav + '<span class="grow"></span><span class="circ">' + ski('plus') + '</span><span class="circ">' + ski('moon') + '</span><span class="sk-me">S</span></nav>' + side + main + '</div></div>';
     if (S.ui.notif) h += '<button class="notif" type="button" data-action="notif-open"><span class="notif-hd"><span class="ws">' + KMARK + '</span>knomee<span class="x">···</span></span>' +
-      '<span class="notif-bd"><span class="notif-av">' + KMARK + '</span><span><b>Knomee in #acme-pilot</b><span>@Gayathri ' + (help ? 'Alex Advisor asked to talk it through before his first invite.' : 'Alex Advisor hasn’t invited anyone in a week. Give him a call?') + '</span></span></span></button>';
+      '<span class="notif-bd"><span class="notif-av">' + KMARK + '</span><span><b>Knomee in #acme-pilot</b><span>@success-manager ' + (help ? 'Alex Advisor asked to talk it through before his first invite.' : 'Alex Advisor hasn’t invited anyone in a week. Give him a call?') + '</span></span></span></button>';
     L.innerHTML = h + '</div>';
   }
   var autoTimer = null;

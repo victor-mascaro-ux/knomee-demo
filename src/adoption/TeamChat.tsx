@@ -1,5 +1,5 @@
 /* The Knomee team's own chat workspace, dark, open on #acme-pilot: where the
-   alert about Alex lands, for Gayathri to act on. Drawn here as a picture of
+   alert about Alex lands, for Knomee's Success Manager to act on. Drawn here as a picture of
    a chat app (plain outline icons, no vendor's marks), with a desktop
    notification that opens the alert. Only the notification does anything. */
 
@@ -225,7 +225,7 @@ export default function TeamChat({
               <span className="circ">
                 <Ski k="moon" />
               </span>
-              <span className="sk-me">G</span>
+              <span className="sk-me">S</span>
             </nav>
             <aside className="sk-side" aria-hidden>
               <div className="sk-side-h">
@@ -375,7 +375,7 @@ export default function TeamChat({
                       </div>
                     }
                   >
-                    <span className="sk-at">@Gayathri</span>{' '}
+                    <span className="sk-at">@success-manager</span>{' '}
                     {help ? (
                       <>
                         <b>Alex Advisor</b> asked to talk it through before his first invite. Reach out today?
@@ -454,7 +454,7 @@ export default function TeamChat({
             </span>
             <span>
               <b>Knomee in #acme-pilot</b>
-              <span>@Gayathri {alertText}</span>
+              <span>@success-manager {alertText}</span>
             </span>
           </span>
         </button>
