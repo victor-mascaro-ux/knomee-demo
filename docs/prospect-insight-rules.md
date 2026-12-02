@@ -69,8 +69,11 @@ slice being pointed at, a little apart; at rest the pie is the three mood
 slices (the user found the always-on shades "polluted"). A
 segmented toggle above the pie (Confidence with money · Belief an advisor
 would help) swaps which leads; the insight line is the leading answer's
-action. The pointed-at slice's legend row lists its shades' counts ("3
-unsure · 11 doubt it").
+action. Labels say their question ("Uneasy with money", "Think an advisor
+would help"); the pointed-at slice's legend row asks the other question once,
+then counts its answers ("Advisor would help? 1 yes · 3 unsure · 10 no", or
+"With money: 3 confident · 8 building · 1 uneasy"). Bare "Uneasy" and "1
+sure" left the user asking what they meant.
 Data: `crossSplit()` (rows that answered both). The demo book is set so every
 slice holds all three shades in both views (three rows' advisor answer set by
 hand in prospects.ts).

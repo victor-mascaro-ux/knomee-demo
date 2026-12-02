@@ -131,9 +131,18 @@ const MOOD: Record<NonNullable<SplitPart['mood']>, { color: string; art: string 
    swaps which answer leads. */
 type Lead = 'posture' | 'advisor'
 const LEVELS: Level[] = [1, 3, 5]
+/* Each label says its question, so a slice reads on its own: "Uneasy" alone
+   left the reader asking "uneasy about what?". */
 const LEVEL_LABEL: Record<Lead, Record<Level, string>> = {
-  posture: { 1: 'Uneasy', 3: 'Building', 5: 'Confident' },
-  advisor: { 1: 'Doubt it', 3: 'Unsure', 5: 'Sure' },
+  posture: { 1: 'Uneasy with money', 3: 'Building confidence', 5: 'Confident with money' },
+  advisor: { 1: 'Doubt an advisor would help', 3: 'Unsure an advisor would help', 5: 'Think an advisor would help' },
+}
+/* The slice's split, under its label: the other question, asked once, then
+   its answers in a word ("Advisor would help? 1 yes · 3 unsure · 10 no"). */
+const SPLIT_QUESTION: Record<Lead, string> = { posture: 'With money:', advisor: 'Advisor would help?' }
+const SPLIT_WORD: Record<Lead, Record<Level, string>> = {
+  posture: { 1: 'uneasy', 3: 'building', 5: 'confident' },
+  advisor: { 1: 'no', 3: 'unsure', 5: 'yes' },
 }
 /* Each mood's shades, by the other answer (best, middle, worst): even steps
    toward white, 0.055 apart in OKLab, so red, yellow and green step alike. A
@@ -482,12 +491,13 @@ export default function ProspectGroupInsights({
                     parts,
                     sub: (
                       <>
+                        <span className="pie-sub-q">{SPLIT_QUESTION[other]}</span>
                         {parts
                           .filter((x) => x.value > 0)
                           .map((x) => (
                             <span key={x.sub}>
                               <i className="pie-swatch" style={{ background: x.color }} aria-hidden />
-                              {x.value} {LEVEL_LABEL[other][x.sub].toLowerCase()}
+                              {x.value} {SPLIT_WORD[other][x.sub]}
                             </span>
                           ))}
                       </>
