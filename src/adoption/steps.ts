@@ -56,9 +56,9 @@ export const STEPS: Step[] = [
   {
     id: 'if-day7',
     day: 'Day 7',
-    title: 'A week, no invite: Gayathri calls',
+    title: 'A week, no invite: a Success Manager calls',
     branch: true,
-    what: 'A week since the advisor logged in, and still no invites. Gayathri from Knomee calls them.',
+    what: 'A week since the advisor logged in, and still no invites. A Success Manager from Knomee calls them.',
   },
   {
     id: 'sarah-explores',
