@@ -251,7 +251,8 @@ type TierKey = (typeof TIER_META)[number]['key']
 
 
 // The pulse: KQ, the count, and the tier bar. Focusing a tier narrows the
-// Actionable Insights card under it to that tier's people and its "why".
+// Actionable Insights card under it to that tier's people and its "why", and
+// the table to that tier's group.
 function ProspectsMetrics({
   tier,
   onPickTier,
@@ -366,6 +367,7 @@ function ProspectInsights({
   rows,
   leakAction,
   onRewriteInvite,
+  readyNow,
   nudge,
 }: {
   tier: TierKey | null
@@ -374,6 +376,7 @@ function ProspectInsights({
   rows?: Prospect[]
   leakAction?: ReactNode
   onRewriteInvite?: () => void
+  readyNow?: { count: number; showing: boolean; onShow: () => void }
   nudge?: { name: string; sent: boolean; onNudge: () => void }
 }) {
   const meta = tier ? TIER_META.find((m) => m.key === tier)! : null
@@ -384,6 +387,7 @@ function ProspectInsights({
       rows={rows}
       leakAction={leakAction}
       onRewriteInvite={onRewriteInvite}
+      readyNow={readyNow}
       nudge={nudge}
     />
   )
@@ -654,6 +658,7 @@ function ProspectsTable({
   rows: book = prospects,
   rowClassName,
   renderAction,
+  onlyTier,
 }: {
   onConvert: (p: Prospect) => void
   onResend: (p: Prospect) => void
@@ -669,6 +674,8 @@ function ProspectsTable({
   rows?: Prospect[]
   rowClassName?: (p: Prospect) => string | undefined
   renderAction?: (p: Prospect) => ReactNode
+  /** The tier the tier bar is focused on: only its group is listed. */
+  onlyTier?: Tier
 }) {
   // KQ Score sort. null = book order. 'desc' (caret down): normal tier order,
   // strongest prospect first within each tier. 'asc' (caret up): the whole
@@ -708,6 +715,7 @@ function ProspectsTable({
         />
         <tbody>
           {orderedGroups.map((group) => {
+            if (onlyTier && group.id !== onlyTier) return null
             const rows = book.filter((p) => p.tier === group.id && !hidden?.has(p.email))
             if (rows.length === 0) return null
             const isCollapsed = collapsed.has(group.id)
@@ -765,11 +773,14 @@ function Toolbar({
   onDownload,
   onInvite,
   className,
+  filter,
 }: {
   downloadActive: boolean
   onDownload: () => void
   onInvite: () => void
   className?: string
+  /** The table is narrowed to one tier: it says which, and clears it. */
+  filter?: { label: string; onClear: () => void }
 }) {
   return (
     <div className={className ? `toolbar ${className}` : 'toolbar'}>
@@ -777,6 +788,14 @@ function Toolbar({
         <SearchIcon />
         <input type="text" placeholder="Search name" />
       </div>
+      {filter && (
+        <span className="toolbar-filter">
+          {filter.label} only
+          <button className="cmd-clear" type="button" onClick={filter.onClear}>
+            Clear Filter ✕
+          </button>
+        </span>
+      )}
       <div className="toolbar-actions">
         <button
           className={`btn btn-download ${downloadActive ? 'active' : ''}`}
@@ -857,6 +876,20 @@ function ProspectsScreen({
   const [tier, setTier] = useState<TierKey | null>(null)
   /* The insights' Rewrite Invite: a warmer invite to share with the link. */
   const [warmer, setWarmer] = useState(false)
+  const focused = tier ? TIER_META.find((m) => m.key === tier)! : null
+  /* The Ready Now banner: who completed and is ready to meet. Its button
+     focuses Tier 1, which narrows the table to them, and brings the table
+     into view; pressed again, it shows everyone. Standing book only. */
+  const readyCount = (rows ?? prospects).filter((p) => p.tier === 'tier1' && !hidden?.has(p.email)).length
+  const showReady = () => {
+    const on = tier === 'Tier 1'
+    setTier(on ? null : 'Tier 1')
+    if (on) return
+    window.requestAnimationFrame(() => {
+      const bar = document.querySelector<HTMLElement>('.toolbar')
+      if (bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' })
+    })
+  }
   return (
     <>
       <h1 className="page-title">My Prospects</h1>
@@ -874,6 +907,9 @@ function ProspectsScreen({
           rows={rows}
           leakAction={leakAction}
           onRewriteInvite={rows ? undefined : () => setWarmer(true)}
+          readyNow={
+            !rows && readyCount > 0 ? { count: readyCount, showing: tier === 'Tier 1', onShow: showReady } : undefined
+          }
           nudge={
             stalled && {
               name: stalled.name,
@@ -883,8 +919,14 @@ function ProspectsScreen({
           }
         />
       )}
-      <Toolbar downloadActive={selected.size > 0} onDownload={onDownload} onInvite={onInvite} />
+      <Toolbar
+        downloadActive={selected.size > 0}
+        onDownload={onDownload}
+        onInvite={onInvite}
+        filter={focused ? { label: focused.name, onClear: () => setTier(null) } : undefined}
+      />
       <ProspectsTable
+        onlyTier={focused?.tierId}
         onConvert={onConvert}
         onResend={onResend}
         onOpenProfile={onOpenProfile}

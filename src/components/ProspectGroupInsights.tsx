@@ -18,7 +18,7 @@ import { createPortal } from 'react-dom'
 import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
-import { BoltIcon, CloseIcon, KnomeeMark, PeopleIcon } from './icons'
+import { BoltIcon, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import useFloatTip from './useFloatTip'
 import { prospects, type Prospect } from '../data/prospects'
@@ -228,6 +228,7 @@ export default function ProspectGroupInsights({
   rows,
   leakAction,
   onRewriteInvite,
+  readyNow,
   nudge,
 }: {
   /** The tier the bar above is focused on: its people, its label. */
@@ -243,6 +244,10 @@ export default function ProspectGroupInsights({
   /** Opens a warmer invite to share, when the leak is people who opened the
       link and never started (the standing book's Rewrite Invite). */
   onRewriteInvite?: () => void
+  /** Who completed and hasn't become a client: start with the Ready Now. The
+      count of Tier 1, whether the table shows only them, and the button that
+      shows them (or everyone again). */
+  readyNow?: { count: number; showing: boolean; onShow: () => void }
   /** Someone who stopped halfway: the banner on top, and its Nudge. */
   nudge?: { name: string; sent: boolean; onNudge: () => void }
 }) {
@@ -263,6 +268,10 @@ export default function ProspectGroupInsights({
     [book],
   )
   const [rulesOpen, setRulesOpen] = useState(false)
+  /* Completed but not a client yet: still prospects, so not a drop, but
+     where the advisor's next meetings are. */
+  const waiting =
+    (steps.find((x) => x.key === 'completed')?.count ?? 0) - (steps.find((x) => x.key === 'converted')?.count ?? 0)
   const leakControl =
     leakAction ??
     (leak?.at === 'started' && onRewriteInvite ? (
@@ -359,6 +368,25 @@ export default function ProspectGroupInsights({
               </span>
             </p>
           ))}
+        {/* The last step: who finished and isn't a client yet. Not a drop,
+            they're the table's prospects; the button narrows the table to the
+            Ready Now. It stays lit while it filters, as its own doing. */}
+        {readyNow && waiting > 0 && (
+          <p className="gi-callout has-action gi-ready">
+            <span className="gi-callout-msg">
+              <KnomeeMark size={18} color="var(--k-grape)" />
+              <span>
+                <b>{waiting} completed but haven’t become clients.</b> Start with your {readyNow.count} Ready Now.
+              </span>
+            </span>
+            <span className="gi-callout-act">
+              <button className="gi-nudge-btn" type="button" aria-pressed={readyNow.showing} onClick={readyNow.onShow}>
+                <FunnelIcon />
+                {readyNow.showing ? 'Show Everyone' : 'Show Ready Now'}
+              </button>
+            </span>
+          </p>
+        )}
         {focus && <p className="gi-note">Not filtered by tier.</p>}
       </section>
 
