@@ -172,3 +172,21 @@ but never started:
   share the link.
 - Standing book only; the adoption demo passes its own leak action.
 - On a phone a banner's button goes under its words.
+
+## The Ready Now banner (the last step)
+
+Completed → Converted has the widest gap, but it is not tagged Biggest drop:
+the people in it are still prospects in the table, not lost. It gets its own
+banner, last under the funnel:
+
+> **39 completed but haven't become clients.** Start with your 13 Ready Now.
+> · **Show Ready Now**
+
+- 39 is Completed minus Converted; 13 is Tier 1 in the table.
+- **Show Ready Now** focuses Tier 1 in the tier bar, which narrows the table
+  to the Ready Now group (and the charts to them), and scrolls to the table.
+  The button then reads **Show Everyone**; the toolbar says "Ready Now only ·
+  Clear Filter ✕". The banner keeps full strength while the funnel dims.
+- Since this change any tier focused in the tier bar narrows the table too.
+- Biggest drop stays on the invite step, and the "14 opened your link"
+  banner keeps its Rewrite Invite (the user's call, 2026-12-02).

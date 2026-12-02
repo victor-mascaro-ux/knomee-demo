@@ -224,7 +224,7 @@
 }
 .gi-sec.is-lensed .gi-funnel,
 .gi-sec.is-lensed .gi-compare,
-.gi-sec.is-lensed .gi-callout {
+.gi-sec.is-lensed .gi-callout:not(.gi-ready) {
   opacity: 0.5;
 }
 .gi-note {

@@ -795,6 +795,18 @@ html.cx-desktop .cx-page.is-bare:has(.cx-tabbar, .jf-foot, .af-foot) ~ .powered-
   margin: 0 0 var(--tight-gap);
   gap: var(--grid-gutter);
 }
+/* The tier the table is narrowed to, beside the search; its auto margin
+   keeps the actions at the right (the search keeps its column width). */
+.toolbar-filter {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--plum);
+  white-space: nowrap;
+}
 
 /* The search box runs to the end of the Name column below it: the 44px
    checkbox column, plus Name's 23.75% of the table, plus the table wrap's 1px
