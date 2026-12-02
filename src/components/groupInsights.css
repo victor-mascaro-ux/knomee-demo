@@ -472,10 +472,34 @@
   .gi-step:not(:last-child)::after {
     display: none;
   }
+  /* A banner's button goes under its words, lined up with them (past the
+     18px mark and its 10px gap), so the words keep the width. */
+  .gi-callout.has-action {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gi-callout-act {
+    padding-left: 28px;
+  }
 }
 @media (max-width: 860px) {
   .gi-threads {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* On a phone the pie and its legend don't fit side by side (168px each and
+   a 30px gap): the legend goes under the pie, the card's full width. */
+@media (max-width: 560px) {
+  .gi-thread .pie-chart {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .gi-thread .pie {
+    align-self: center;
+  }
+  .gi-thread .pie-legend {
+    min-width: 0;
   }
 }
 
@@ -521,28 +545,9 @@
   line-height: 1.45;
   color: var(--k-plum-ink);
 }
-.gi-rules-note {
-  margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--grey-text);
-}
-/* The rest it can show: quiet chips. */
-.gi-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.gi-chip {
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--grey-text);
-}
-
-/* ── The Nudge banner under the funnel (the adoption demo's Day 2
-   banner): the leak's callout spacing, 12px above each. ── */
+/* ── The banners' buttons under the funnel: the Nudge (the adoption demo's
+   Day 2 banner) and the leak's Rewrite Invite. The leak's callout spacing,
+   12px above each. ── */
 .gi-nudge-btn {
   height: 32px;
   display: inline-flex;

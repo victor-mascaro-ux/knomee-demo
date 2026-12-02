@@ -364,6 +364,7 @@ function ProspectInsights({
   convertedNow,
   rows,
   leakAction,
+  onRewriteInvite,
   nudge,
 }: {
   tier: TierKey | null
@@ -371,6 +372,7 @@ function ProspectInsights({
   /** Another book's rows (the adoption demo's); the standing book's when not passed. */
   rows?: Prospect[]
   leakAction?: ReactNode
+  onRewriteInvite?: () => void
   nudge?: { name: string; sent: boolean; onNudge: () => void }
 }) {
   const meta = tier ? TIER_META.find((m) => m.key === tier)! : null
@@ -380,6 +382,7 @@ function ProspectInsights({
       convertedNow={convertedNow}
       rows={rows}
       leakAction={leakAction}
+      onRewriteInvite={onRewriteInvite}
       nudge={nudge}
     />
   )
@@ -880,6 +883,8 @@ function ProspectsScreen({
   /* The tier bar's focus, held here: it is picked in one card and narrows the
      other. */
   const [tier, setTier] = useState<TierKey | null>(null)
+  /* The insights' Rewrite Invite: a warmer invite to share with the link. */
+  const [warmer, setWarmer] = useState(false)
   return (
     <>
       <h1 className="page-title">My Prospects</h1>
@@ -896,6 +901,7 @@ function ProspectsScreen({
           convertedNow={hidden?.size}
           rows={rows}
           leakAction={leakAction}
+          onRewriteInvite={rows ? undefined : () => setWarmer(true)}
           nudge={
             stalled && {
               name: stalled.name,
@@ -922,6 +928,7 @@ function ProspectsScreen({
           (nudged?.size ? (p: Prospect) => (nudged.has(p.email) ? <NudgedToday /> : undefined) : undefined)
         }
       />
+      {warmer && <WarmerInviteModal onClose={() => setWarmer(false)} />}
     </>
   )
 }
@@ -3645,6 +3652,87 @@ function InviteModal({
             )}
             {channel === 'email' && emailBody}
           </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* Rewrite Invite, from the insights' banner on people who opened the link
+   and never started: the words to share with the link, saying what they get
+   at the end (their own Financial ID) and that it takes a few minutes. Edited
+   in place; Copy Invite takes the words and the link together. */
+const WARMER_INVITE =
+  'I’d love you to try Knomee before we talk. It takes a few minutes, and at the end you get your own Financial ID: a clear picture of what your money is for and where you stand. It’s yours to keep, whatever you decide.'
+
+function WarmerInviteModal({ onClose }: { onClose: () => void }) {
+  const link = 'knomee.com/kIIKLERH034847'
+  const [text, setText] = useState(WARMER_INVITE)
+  const area = useRef<HTMLTextAreaElement>(null)
+  /* The box takes its words' height. */
+  useLayoutEffect(() => {
+    const el = area.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [text])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const bandStyle = useViewportBand(true)
+  return (
+    <div className="modal-backdrop" style={bandStyle} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="warmer-title">
+      <div className="modal invite-modal warmer-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="modal-title" id="warmer-title">
+            Rewrite Invite
+          </h2>
+          <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
+            <CloseIcon />
+          </button>
+        </div>
+        <div className="modal-body invite-body">
+          <label className="warmer-label" htmlFor="warmer-text">
+            Share this with your link
+          </label>
+          <div className="warmer-box">
+            <textarea
+              id="warmer-text"
+              ref={area}
+              className="warmer-text"
+              rows={4}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <span className="warmer-link">
+              <LinkGlyph />
+              {link}
+            </span>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <FeedbackButton
+            className="btn btn-primary"
+            onClick={() => {
+              try {
+                navigator.clipboard?.writeText(`${text.trim()}\n\n${link}`).catch(() => {})
+              } catch {
+                /* ignore: the button and the toast still confirm */
+              }
+            }}
+            done={
+              <>
+                <DoneGlyph /> Copied
+              </>
+            }
+            announce="Invite copied"
+          >
+            <CopyGlyph /> Copy Invite
+          </FeedbackButton>
         </div>
       </div>
     </div>

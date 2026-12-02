@@ -113,8 +113,9 @@ function funnelOf(
    the Goals adventure's Intent).
 
    Every insight is a RULE in INSIGHT_RULES below: what it reads, when it
-   fires, how strongly, and the card it makes. Many can fire; four are shown.
-   Which four is the selection rule, pickInsights(). The full catalogue, in
+   fires, how strongly, and the card it makes. Many can fire; two are shown,
+   always the same two: Confidence with money and Belief an advisor would help
+   (pickInsights()). The full catalogue, in
    words, is docs/prospect-insight-rules.md: change both together. */
 
 export type Tone = 'plum' | 'grape' | 'bolt' | 'ocean' | 'teal' | 'mist'
@@ -172,7 +173,8 @@ export interface Thread {
 
 export interface GroupProfile {
   size: number
-  /** The cards shown, in order: at most four. */
+  /** The cards shown, in order: Confidence with money, then Belief an
+      advisor would help. */
   threads: Thread[]
   /** Every rule that fired, best first, shown or not. */
   fired: Thread[]
@@ -466,7 +468,16 @@ export const INSIGHT_RULES: InsightRule[] = [
           detail: counts(split),
           action: 'Ask for the meeting now and propose a time: they already believe an advisor helps.',
         }
-      return null
+      /* Neither side leads: most haven't made up their mind. */
+      const unsure = n - doubt - sure
+      return {
+        share: unsure / n,
+        headline:
+          unsure * 2 > n ? `${says(unsure, n, 'is', 'are')} unsure an advisor would help` : `${share(sure, n).text} are sure an advisor would help`,
+        split,
+        detail: counts(split),
+        action: 'Send one finding from their Financial ID, then ask to meet. Seeing what you see makes up their mind.',
+      }
     },
   },
   {
@@ -687,17 +698,16 @@ export const INSIGHT_RULES: InsightRule[] = [
   },
 ]
 
-/** How many cards the row has room for. */
-export const SHOWN = 4
+/** The charts shown, always these two, in this order: how they feel about
+    money says where the first conversation starts; whether they believe an
+    advisor would help says when to ask for the meeting. */
+export const SHOWN_TOPICS: Topic[] = ['posture', 'advisor']
 
-/** The selection rule. Every rule runs on the rows in view; each that fires
-    scores its share of the group times its weight (times POSITIVE for good
-    news). Then:
-    1. The purpose card always leads: it answers "who are they?".
-    2. One card per topic: the higher score wins its topic.
-    3. The rest of the slots go to the highest scores; a tie goes to the
-       higher weight, then to the rule listed first.
-    4. Fewer than four fire, fewer show. */
+/** The selection rule. Every rule runs on the rows in view (the rest are
+    kept in `fired`, ranked: each scores its share of the group times its
+    weight, times POSITIVE for good news). The cards shown are SHOWN_TOPICS',
+    in that order: a topic's highest score wins it. A topic nobody answered
+    shows no card. */
 export function pickInsights(rows: Prospect[], scope: Scope): { threads: Thread[]; fired: Thread[] } {
   const named = new Set<string>()
   type Ranked = Thread & { weight: number; order: number }
@@ -710,13 +720,9 @@ export function pickInsights(rows: Prospect[], scope: Scope): { threads: Thread[
     fired.push({ ...card, key: rule.id, topic: rule.topic, score: s * rule.weight * tone, weight: rule.weight, order })
   })
   const ranked = [...fired].sort((a, b) => b.score - a.score || b.weight - a.weight || a.order - b.order)
-  const lead = ranked.find((t) => t.topic === 'purpose')
-  const picked: Ranked[] = lead ? [lead] : []
-  for (const t of ranked) {
-    if (picked.length >= SHOWN) break
-    if (picked.some((p) => p.topic === t.topic)) continue
-    picked.push(t)
-  }
+  const picked = SHOWN_TOPICS.map((topic) => ranked.find((t) => t.topic === topic)).filter(
+    (t): t is Ranked => t != null,
+  )
   const strip = ({ weight: _w, order: _o, ...t }: Ranked) => t
   return { threads: picked.map(strip), fired: ranked.map(strip) }
 }

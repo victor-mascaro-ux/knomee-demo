@@ -32,7 +32,22 @@ import {
   type Thread,
   type Topic,
 } from '../data/prospectGroup'
+
+/* What each chart is for: the decision it settles. */
+const WHY: Partial<Record<Topic, string>> = {
+  posture: 'Where to start: the basics, their money as it is today, or a plan.',
+  advisor: 'When to ask for the meeting: now, or after you’ve shown what you see.',
+}
 import './groupInsights.css'
+
+/* A pencil, in the Nudge bell's line: the banner's buttons are one set. */
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z" />
+    </svg>
+  )
+}
 
 function HelpTip({ text }: { text: string }) {
   return (
@@ -116,10 +131,8 @@ function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
   )
 }
 
-/* How these charts work, opened by the (?) beside Who you're reaching: why
-   each of the four on screen is there, in the advisor's own numbers (the
-   finding each one is about, and how many it is true for); how to see them
-   for one tier; and the rest it can show. A DS modal (README): plum header, white body, one
+/* How these charts work, opened by the (?) beside Who you're reaching: what
+   each of the two settles, and how to see them for one tier. A DS modal (README): plum header, white body, one
    full-width pill to close, portalled to <body> and placed by
    useViewportBand. */
 function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => void }) {
@@ -140,8 +153,6 @@ function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => vo
       body.style.overflow = prev[1]
     }
   }, [onClose])
-  const shown = threads.map((t) => t.topic)
-  const rest = (Object.keys(TOPIC_TITLE) as Topic[]).filter((t) => !shown.includes(t))
   return createPortal(
     <div className="modal-backdrop" style={bandStyle} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="gi-rules-title">
       <div className="modal explain-modal gi-rules-modal" onClick={(e) => e.stopPropagation()}>
@@ -155,18 +166,15 @@ function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => vo
         </div>
         <div className="modal-body explain-body gi-rules-body">
           <section className="ex-sec">
-            <h3 className="ex-h">Why these four</h3>
+            <h3 className="ex-h">Why these two</h3>
             <ul className="gi-why">
               {threads.map((t) => (
                 <li key={t.key}>
                   <b>{TOPIC_TITLE[t.topic]}</b>
-                  <span>{t.topic === 'purpose' ? 'Always first: it says who they are.' : `${t.headline}.`}</span>
+                  <span>{WHY[t.topic] ?? `${t.headline}.`}</span>
                 </li>
               ))}
             </ul>
-            <p className="gi-rules-note">
-              After the first, you see what’s true for the most of your prospects, one chart per topic.
-            </p>
           </section>
           <section className="ex-sec">
             <h3 className="ex-h">For one tier</h3>
@@ -175,18 +183,6 @@ function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => vo
               prospects.
             </p>
           </section>
-          {rest.length > 0 && (
-            <section className="ex-sec">
-              <h3 className="ex-h">The other {rest.length} it can show</h3>
-              <div className="gi-chips">
-                {rest.map((t) => (
-                  <span className="gi-chip" key={t}>
-                    {TOPIC_TITLE[t]}
-                  </span>
-                ))}
-              </div>
-            </section>
-          )}
         </div>
         <div className="modal-footer">
           <button className="btn btn-primary" type="button" onClick={onClose}>
@@ -204,6 +200,7 @@ export default function ProspectGroupInsights({
   convertedNow = 0,
   rows,
   leakAction,
+  onRewriteInvite,
   nudge,
 }: {
   /** The tier the bar above is focused on: its people, its label. */
@@ -216,6 +213,9 @@ export default function ProspectGroupInsights({
   rows?: Prospect[]
   /** A control at the end of the leak's banner (the adoption demo's Nudge). */
   leakAction?: ReactNode
+  /** Opens a warmer invite to share, when the leak is people who opened the
+      link and never started (the standing book's Rewrite Invite). */
+  onRewriteInvite?: () => void
   /** Someone who stopped halfway: the banner on top, and its Nudge. */
   nudge?: { name: string; sent: boolean; onNudge: () => void }
 }) {
@@ -236,6 +236,14 @@ export default function ProspectGroupInsights({
     [book],
   )
   const [rulesOpen, setRulesOpen] = useState(false)
+  const leakControl =
+    leakAction ??
+    (leak?.at === 'started' && onRewriteInvite ? (
+      <button className="gi-nudge-btn" type="button" onClick={onRewriteInvite}>
+        <PencilIcon />
+        Rewrite Invite
+      </button>
+    ) : null)
 
   return (
     <CollapsibleCard
@@ -305,7 +313,7 @@ export default function ProspectGroupInsights({
           </p>
         )}
         {leak &&
-          (leakAction ? (
+          (leakControl ? (
             /* With a control at its end: the mark and the words are one group,
                the mark on the first line; the group and the control are
                centred on each other. */
@@ -316,7 +324,7 @@ export default function ProspectGroupInsights({
                   <b>{leak.headline}</b> {leak.action}
                 </span>
               </span>
-              <span className="gi-callout-act">{leakAction}</span>
+              <span className="gi-callout-act">{leakControl}</span>
             </p>
           ) : (
             <p className="gi-callout">
