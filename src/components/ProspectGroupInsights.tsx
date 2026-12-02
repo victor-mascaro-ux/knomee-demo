@@ -134,8 +134,9 @@ const LEVEL_LABEL: Record<Lead, Record<Level, string>> = {
   posture: { 1: 'Uneasy', 3: 'Building', 5: 'Confident' },
   advisor: { 1: 'Doubt it', 3: 'Unsure', 5: 'Sure' },
 }
-/* How much of the slice's colour each shade keeps, over white. */
-const SHADE: Record<Level, number> = { 5: 1, 3: 0.55, 1: 0.28 }
+/* How much of the slice's colour each shade keeps, over white: close to the
+   slice's own colour, so a slice reads as one answer first. */
+const SHADE: Record<Level, number> = { 5: 1, 3: 0.75, 1: 0.5 }
 function shade(hex: string, keep: number) {
   const ch = (i: number) => {
     const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)

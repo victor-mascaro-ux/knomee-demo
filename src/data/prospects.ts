@@ -89,7 +89,7 @@ const featuredProspects: Prospect[] = [
       'Family legacy is their stated #1 life goal; lead with generational wealth',
     tier: 'tier1',
     joy: ['Supporting my family', 'Independence', 'Security'],
-    confidence: [80, 78, 85, 70, 80, 75],
+    confidence: [80, 78, 85, 70, 80, 44],
   },
   {
     name: 'Barbara Dean',
@@ -430,6 +430,17 @@ function drawConfidence(rand: () => number, kq: number): number[] {
   return Array.from({ length: 6 }, () => clamp(centre + (rand() * 2 - 1) * 9))
 }
 
+/* "Would an advisor help?" (the sixth answer) set by hand for a few drawn
+   rows, so the crossed pie in Who you're reaching shows every mix: an uneasy
+   one who's sure, a confident one who's unsure. Jorday Ray, confident and
+   doubting it, is set in the row above. */
+const ADVISOR_ANSWER: Record<string, number> = { 'Alexander Bauer': 72, 'Lily Ferreira': 58 }
+
+function withAdvisorAnswer(name: string, conf: number[]): number[] {
+  const a = ADVISOR_ANSWER[name]
+  return a === undefined ? conf : conf.map((v, i) => (i === 5 ? a : v))
+}
+
 function withAnswers(rows: Prospect[]): Prospect[] {
   const tilt = mulberry32(ANSWER_SEEDS.tilt)
   const joyRand = mulberry32(ANSWER_SEEDS.joy)
@@ -462,7 +473,7 @@ function withAnswers(rows: Prospect[]): Prospect[] {
       clarity,
       intent,
       joy: drawJoy(joyRand, lean),
-      confidence: drawConfidence(confRand, p.kq),
+      confidence: withAdvisorAnswer(p.name, drawConfidence(confRand, p.kq)),
     }
   })
 }
