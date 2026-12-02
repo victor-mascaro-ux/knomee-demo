@@ -20,6 +20,7 @@ import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
 import { BoltIcon, CloseIcon, KnomeeMark, PeopleIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
+import useFloatTip from './useFloatTip'
 import { prospects, type Prospect } from '../data/prospects'
 import {
   bookFunnel,
@@ -46,6 +47,18 @@ function PencilIcon() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z" />
     </svg>
+  )
+}
+
+/* A step's share of the step before it. The pill says the percent; its tip
+   says the people ("54 of 68 who clicked"), above the pill, on <body>, so it
+   never covers the step's Biggest drop tag or the card's edge clips it. */
+function StepPill({ rate, tip }: { rate: number; tip: string }) {
+  const t = useFloatTip(tip)
+  return (
+    <span className="gi-step-pill" tabIndex={0} aria-label={tip} {...t.host}>
+      {rate}%{t.tip}
+    </span>
   )
 }
 
@@ -277,10 +290,8 @@ export default function ProspectGroupInsights({
                 </span>
                 {leak?.at === s.key && <span className="gi-leak-tag">Biggest drop</span>}
               </span>
-              {s.rate != null && (
-                <span className="gi-step-pill tt tt-end" data-tip={`${s.rate}% ${s.of}`}>
-                  {s.rate}%
-                </span>
+              {s.rate != null && i > 0 && (
+                <StepPill rate={s.rate} tip={`${s.count} of ${steps[i - 1].count} ${s.of}`} />
               )}
             </li>
           ))}

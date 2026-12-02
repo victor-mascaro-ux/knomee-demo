@@ -140,9 +140,8 @@
   border-radius: 999px;
   white-space: nowrap;
 }
-/* Its own layer: the hover scale makes the pill a stacking context, which
-   kept its tooltip under the next step and its arrow. The bubble hangs from
-   the pill's right edge (tt-end), so it stays inside its step. */
+/* Its own layer, over the step's arrow. Its tip (the counts) floats above it
+   on <body> (useFloatTip). */
 .gi-step .gi-step-pill {
   position: absolute;
   z-index: 3;
