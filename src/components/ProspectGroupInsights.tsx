@@ -171,7 +171,7 @@ export default function ProspectGroupInsights({
                 {leak?.at === s.key && <span className="gi-leak-tag">Biggest drop</span>}
               </span>
               {s.rate != null && (
-                <span className="gi-step-pill tt" data-tip={`${s.rate}% ${s.of}`}>
+                <span className="gi-step-pill tt tt-end" data-tip={`${s.rate}% ${s.of}`}>
                   {s.rate}%
                 </span>
               )}
@@ -205,6 +205,7 @@ export default function ProspectGroupInsights({
                 </>
               )}
             </span>
+            <HelpTip text="Each card is a rule run on your prospects’ own answers, and shows when it covers 2 or more people. Four show: what their money is for first, then the strongest (share × weight), one per topic. The line under each pie is what that group has most in common, against the rest." />
           </h3>
           <span className="gi-sub">
             {group.size} {group.size === 1 ? 'prospect' : 'prospects'}
@@ -220,7 +221,13 @@ export default function ProspectGroupInsights({
                 label={`${TOPIC_TITLE[t.topic]}: ${t.split.map((p) => `${p.count} ${p.label}`).join(', ')}`}
                 slices={t.split.map((p) => ({ label: p.label, value: p.count, color: TONE_FILL[p.tone] }))}
               />
-              <span className="gi-thread-do">{t.action}</span>
+              {/* The insight line: what this group shares, and what to do. */}
+              <p className="gi-thread-insight">
+                <KnomeeMark size={16} color="var(--k-grape)" />
+                <span>
+                  <b>{t.lead}</b> {t.action}
+                </span>
+              </p>
             </div>
           ))}
         </div>
