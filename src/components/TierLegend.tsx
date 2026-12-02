@@ -17,6 +17,7 @@ export default function TierLegend({
   const [place, setPlace] = useState<({ left: number } | 'right')[] | 'flow'>([])
   const [height, setHeight] = useState(0)
   const itemsKey = items.map((i) => i.key).join('|')
+  const measureNow = useRef<() => void>(() => undefined)
 
   useLayoutEffect(() => {
     const b = bar.current
@@ -47,17 +48,28 @@ export default function TierLegend({
       setPlace((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
       setHeight(clash ? 0 : Math.max(0, ...labels.map((x) => x.offsetHeight)))
     }
+    measureNow.current = measure
     measure()
     /* The observer is delivered with a frame, so a tab that is not painting
-       misses it; the window's own resize is the belt to its braces. */
+       misses it; the window's own resize is the belt to its braces. Each
+       segment is watched too: when the counts change, the bar keeps its
+       width but its segments move. */
     const ro = new ResizeObserver(measure)
     ro.observe(b)
+    for (const seg of b.children) ro.observe(seg)
     window.addEventListener('resize', measure)
     return () => {
       ro.disconnect()
       window.removeEventListener('resize', measure)
     }
   }, [bar, itemsKey])
+
+  /* And after every render, before paint: new counts redraw the bar in the
+     same pass, so its labels follow it there. Unchanged places are not set
+     again. */
+  useLayoutEffect(() => {
+    measureNow.current()
+  })
 
   return (
     <div

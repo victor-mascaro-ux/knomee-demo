@@ -33,14 +33,14 @@ import type { InviteEmail } from '../data/inviteEmails'
 import ProspectProfileScreen from '../screens/ProspectProfileScreen'
 import ComposeModal, { ComposePanel, type Sent } from './ComposeModal'
 import CrmWindow from './CrmWindow'
-import { NudgeCell, NudgeInsights } from './dashboard'
-import { freshUi, invitedRow, jordanDone, jordanInvited, rowsFor, sarahInvited, statsOf, type DemoRow, type Ui } from './engine'
+import { NudgeButton, NudgeCell, NudgeInsights } from './dashboard'
+import { freshUi, invitedRow, rowsFor, sarahInvited, statsOf, type DemoRow, type NudgeTarget, type Ui } from './engine'
 import { AnchoredTip, Ask, Banner, Beacon, Launcher, Post, Survey } from './intercom'
 import type { DemoKit } from './kit'
 import MailWindow from './MailWindow'
 import { useLeave, useRipples } from './motion'
 import NotesPanel from './NotesPanel'
-import { ALEX, ASK, NOTE_TEXT, NUDGE, REMINDER, STEPS, firstName, stepIndex } from './steps'
+import { ALEX, ASK, NOTE_TEXT, NUDGE, NUDGE_INVITED, REMINDER, STEPS, firstName, stepIndex } from './steps'
 import TeamChat from './TeamChat'
 import './adoption.css'
 
@@ -68,6 +68,14 @@ const NUDGE_EMAIL: InviteEmail = {
   stage: 'Adoption demo',
   name: 'Nudge',
   ...NUDGE,
+}
+
+/** Week 3's nudge for someone invited who has not started. */
+const NUDGE_INVITED_EMAIL: InviteEmail = {
+  id: 'adoption-nudge-invited',
+  stage: 'Adoption demo',
+  name: 'Nudge (not started)',
+  ...NUDGE_INVITED,
 }
 
 interface StepState {
@@ -257,15 +265,31 @@ export default function AdoptionDemo({
     })
   }
 
-  /* ── Day 2: Sarah stopped halfway ── Alex can nudge her himself; if he
-     does, Knomee's own reminder is off. */
-  const openNudge = () => setSt((s) => ({ ...s, ui: { ...s.ui, modal: 'nudge' } }))
+  /* ── Nudges ── Day 2: Sarah stopped halfway; Alex can nudge her himself,
+     and if he does, Knomee's own reminder is off. Week 3: whoever is
+     incomplete (Priya started, Sam only invited) has a Nudge too. */
+  const nudgeTarget = (r: DemoRow): NudgeTarget => ({
+    id: r.id,
+    name: r.name,
+    email: r.email,
+    started: r.signUpLabel !== 'Invited',
+  })
+  const openNudge = (r: DemoRow) => setSt((s) => ({ ...s, ui: { ...s.ui, modal: 'nudge', nudgeTo: nudgeTarget(r) } }))
   const nudgeSent = (out: Sent) => {
-    setSt((s) => ({
-      ...s,
-      ui: { ...s.ui, modal: null, nudge: { sent: true, draft: { subject: out.subject, body: out.body } } },
-    }))
+    setSt((s) => {
+      const id = s.ui.nudgeTo?.id
+      return {
+        ...s,
+        ui: {
+          ...s.ui,
+          modal: null,
+          nudged: id && !s.ui.nudged.includes(id) ? [...s.ui.nudged, id] : s.ui.nudged,
+          nudge: s.ui.nudge && { sent: true, draft: { subject: out.subject, body: out.body } },
+        },
+      }
+    })
   }
+  const closeNudge = () => setSt((s) => ({ ...s, ui: { ...s.ui, modal: null } }))
 
   /* ── Day 3: Sarah's playbook ── Her name opens her page on its Prospect
      Playbook tab; its breadcrumb brings Alex back. */
@@ -291,34 +315,32 @@ export default function AdoptionDemo({
   const setSurvey = (patch: Partial<NonNullable<Ui['survey']>>) =>
     setSt((s) => (s.ui.survey ? { ...s, ui: { ...s.ui, survey: { ...s.ui.survey, ...patch } } } : s))
 
-  /* ── Week 3: the CRM sends, Knomee feeds ── Connecting it brings Jordan,
-     a first meeting booked in the CRM, into the table (the CRM sent his
-     check-in), and opens his record there; a moment later the check-in is
-     finished, on his record and in his row. */
+  /* ── Week 3: the CRM sends, Knomee feeds ── Connecting it opens Sarah's
+     record there (the CRM booked her first meeting and sent her check-in);
+     a moment later Knomee's results land on it, with a link to her
+     playbook. */
   const [postLeaving, leavePost] = useLeave()
   const connectCrm = () =>
-    leavePost(
-      laterOnThisStep((s) => ({
-        ...s,
-        rows: [...s.rows.map((r) => ({ ...r, isNew: false, fresh: false })), { ...jordanInvited(), fresh: true }],
-        ui: { ...s.ui, post: false, modal: 'crm', crm: { finished: false } },
-      })),
-    )
+    leavePost(laterOnThisStep((s) => ({ ...s, ui: { ...s.ui, post: false, modal: 'crm', crm: { finished: false } } })))
   const crmOpen = st.ui.modal === 'crm' && !!st.ui.crm && !st.ui.crm.finished
   useEffect(() => {
     if (!crmOpen) return
     const t = window.setTimeout(
-      laterOnThisStep((s) => ({
-        ...s,
-        rows: s.rows.map((r) => (r.id === 'jordan' ? { ...jordanDone(), fresh: true } : r)),
-        ui: { ...s.ui, crm: { finished: true } },
-      })),
+      laterOnThisStep((s) => ({ ...s, ui: { ...s.ui, crm: { finished: true } } })),
       1600,
     )
     return () => window.clearTimeout(t)
   }, [crmOpen]) // eslint-disable-line react-hooks/exhaustive-deps
   const [crmLeaving, leaveCrm] = useLeave()
   const closeCrm = () => leaveCrm(setUiLater({ modal: null }))
+  const crmPlaybook = () =>
+    leaveCrm(
+      laterOnThisStep((s) => ({
+        ...s,
+        rows: s.rows.map((r) => ({ ...r, isNew: false, fresh: false })),
+        ui: { ...s.ui, modal: null, drawer: true, rowTip: false },
+      })),
+    )
 
   /* ── Day 2 if no invite: Knomee's reminder, open in Alex's inbox ── Its
      button starts an invite. */
@@ -390,6 +412,9 @@ export default function AdoptionDemo({
   const freshRows = useMemo(() => new Set(rows.filter((r) => r.fresh).map((r) => r.name)), [rows])
   const noop = () => undefined
   const tipOn = ui.tip && !ui.modal
+  const sarah = rows.find((r) => r.id === 'sarah')
+  /* Who the insights' banner means by "stopped part-way through". */
+  const stalled = rows.find((r) => r.tier === 'incomplete' && r.signUpLabel === 'Started')
 
   /* Clicks on anything in the app that isn't part of the story stop here. */
   const guard = (e: ReactMouseEvent) => {
@@ -463,12 +488,22 @@ export default function AdoptionDemo({
                         onResend={noop}
                         onDownload={noop}
                         onOpenProfile={openPlaybook}
-                        renderAction={(p) =>
-                          ui.nudge && p.name === 'Sarah Mitchell' && p.tier === 'incomplete' ? (
-                            <NudgeCell text={p.topAction} sent={ui.nudge.sent} onNudge={openNudge} />
+                        renderAction={(p) => {
+                          const r = rows.find((x) => x.name === p.name)
+                          return ui.canNudge && r && r.tier === 'incomplete' ? (
+                            <NudgeCell text={p.topAction} sent={ui.nudged.includes(r.id)} onNudge={() => openNudge(r)} />
+                          ) : undefined
+                        }}
+                        insights={
+                          ui.nudge && sarah ? (
+                            <NudgeInsights sent={ui.nudged.includes('sarah')} onNudge={() => openNudge(sarah)} />
                           ) : undefined
                         }
-                        insights={ui.nudge ? <NudgeInsights sent={ui.nudge.sent} onNudge={openNudge} /> : undefined}
+                        leakAction={
+                          ui.canNudge && stalled ? (
+                            <NudgeButton sent={ui.nudged.includes(stalled.id)} onNudge={() => openNudge(stalled)} />
+                          ) : undefined
+                        }
                       />
                     )}
                   </main>
@@ -575,17 +610,17 @@ export default function AdoptionDemo({
               onClose={closeInvite}
             />
           )}
-          {ui.modal === 'nudge' && (
+          {ui.modal === 'nudge' && ui.nudgeTo && (
             <ComposeModal
-              key={`nudge-${st.idx}-${st.visit}`}
+              key={`nudge-${ui.nudgeTo.id}-${st.idx}-${st.visit}`}
               Compose={kit.InviteCompose}
-              title="Nudge Sarah"
-              sample={NUDGE_EMAIL}
-              to="sara.mitchell@email.com"
-              known={{ 'Advisor Name': ALEX.name, 'Firm Name': ALEX.firm, 'First Name': 'Sarah' }}
+              title={`Nudge ${firstName(ui.nudgeTo.name)}`}
+              sample={ui.nudgeTo.started ? NUDGE_EMAIL : NUDGE_INVITED_EMAIL}
+              to={ui.nudgeTo.email}
+              known={{ 'Advisor Name': ALEX.name, 'Firm Name': ALEX.firm, 'First Name': firstName(ui.nudgeTo.name) }}
               brand={ACME}
               onSent={nudgeSent}
-              onClose={() => setSt((s) => ({ ...s, ui: { ...s.ui, modal: null } }))}
+              onClose={closeNudge}
             />
           )}
           {ui.view === 'chat' && (
@@ -603,7 +638,13 @@ export default function AdoptionDemo({
           {ui.modal === 'crm' && ui.crm && (
             <>
               <div className={`ad-scrim${crmLeaving ? ' leaving' : ''}`} onClick={closeCrm} />
-              <CrmWindow finished={ui.crm.finished} leaving={crmLeaving} onClose={closeCrm} />
+              <CrmWindow
+                contact={sarah ?? rows[0]}
+                finished={ui.crm.finished}
+                leaving={crmLeaving}
+                onClose={closeCrm}
+                onOpenPlaybook={crmPlaybook}
+              />
             </>
           )}
           {ui.modal === 'mail' && (

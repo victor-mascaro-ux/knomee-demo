@@ -11,7 +11,7 @@
 
    My Clients and My Candidates keep the shared ActionableInsights card. */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
 import { BoltIcon, KnomeeMark, PeopleIcon } from './icons'
@@ -113,6 +113,7 @@ export default function ProspectGroupInsights({
   focus,
   convertedNow = 0,
   rows,
+  leakAction,
 }: {
   /** The tier the bar above is focused on: its people, its label. */
   focus: { tierId: 'tier1' | 'tier2' | 'tier3'; label: string } | null
@@ -122,6 +123,8 @@ export default function ProspectGroupInsights({
       funnel and its readings from its own rows. The standing book's when
       not passed. */
   rows?: Prospect[]
+  /** A control at the end of the leak's banner (the adoption demo's Nudge). */
+  leakAction?: ReactNode
 }) {
   const book = rows ?? prospects
   const { steps, leak } = useMemo(
@@ -147,7 +150,9 @@ export default function ProspectGroupInsights({
       title="Actionable Insights"
       hint={<HelpTip text="Your prospects as a group. Each person is in the table below." />}
       bodyClassName="cmd-body gi-body"
-      defaultOpen={false}
+      /* Folded unless its banner has something to do (the adoption demo's
+         Nudge): then it opens on it. */
+      defaultOpen={leakAction != null && leak != null}
     >
       {/* 1 · The funnel. It always counts everyone: a tier only exists once
           someone completes, so the bar above cannot narrow it. Each step's
@@ -178,14 +183,28 @@ export default function ProspectGroupInsights({
             </li>
           ))}
         </ol>
-        {leak && (
-          <p className="gi-callout">
-            <KnomeeMark size={18} color="var(--k-grape)" />
-            <span>
-              <b>{leak.headline}</b> {leak.action}
-            </span>
-          </p>
-        )}
+        {leak &&
+          (leakAction ? (
+            /* With a control at its end: the mark and the words are one group,
+               the mark on the first line; the group and the control are
+               centred on each other. */
+            <p className="gi-callout has-action">
+              <span className="gi-callout-msg">
+                <KnomeeMark size={18} color="var(--k-grape)" />
+                <span>
+                  <b>{leak.headline}</b> {leak.action}
+                </span>
+              </span>
+              <span className="gi-callout-act">{leakAction}</span>
+            </p>
+          ) : (
+            <p className="gi-callout">
+              <KnomeeMark size={18} color="var(--k-grape)" />
+              <span>
+                <b>{leak.headline}</b> {leak.action}
+              </span>
+            </p>
+          ))}
         {focus && <p className="gi-note">Not filtered by tier.</p>}
       </section>
 

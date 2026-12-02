@@ -5,7 +5,7 @@
 
 import { prospects, type Prospect } from '../data/prospects'
 import type { BookStats } from './kit'
-import { CRM_CONTACT, type StepId } from './steps'
+import type { StepId } from './steps'
 
 /** A row of Alex's book. `fresh` rows have just arrived and flash once. */
 export interface DemoRow extends Prospect {
@@ -58,31 +58,6 @@ function sarahDone(isNew: boolean): DemoRow {
 /** Someone Alex invites later: invited today, nothing answered yet. */
 export function invitedRow(id: string, name: string, email: string, date: string): DemoRow {
   return { id, name, email, ...unscored, signUpLabel: 'Invited', signUp: date, topAction: 'Invited' }
-}
-
-/** Week 3: Jordan Lee, a first meeting booked in Alex's CRM, which sent the
-    check-in; then the check-in finished. */
-export function jordanInvited(): DemoRow {
-  return {
-    ...invitedRow('jordan', CRM_CONTACT.name, CRM_CONTACT.email, '12/14/2026'),
-    topAction: 'Sent from your CRM',
-    isNew: true,
-  }
-}
-export function jordanDone(): DemoRow {
-  return {
-    id: 'jordan',
-    name: CRM_CONTACT.name,
-    email: CRM_CONTACT.email,
-    kq: CRM_CONTACT.kq,
-    intent: 76,
-    clarity: 64,
-    receptivity: 71,
-    signUp: '12/14/2026',
-    topAction: 'Ask what retiring at 60 takes',
-    tier: 'tier2',
-    isNew: true,
-  }
 }
 
 const DANIEL: DemoRow = {
@@ -164,6 +139,15 @@ export interface InviteTarget {
   channel?: 'link' | 'email'
 }
 
+/** The person a nudge goes to: someone who started and stopped, or someone
+    invited who has not started. */
+export interface NudgeTarget {
+  id: string
+  name: string
+  email: string
+  started: boolean
+}
+
 /** What is on screen at a step, beyond the book itself. */
 export interface Ui {
   /** Intercom's welcome banner (Day 0). */
@@ -171,7 +155,7 @@ export interface Ui {
   /** Intercom's tip beside the Invite button. */
   tip: boolean
   /** The dashboard's modal: the invite, Alex's reminder email (Day 2), the
-      one question (Day 4), or his CRM's record of Jordan (Week 3). */
+      one question (Day 4), a nudge, or his CRM's record of Sarah (Week 3). */
   modal: 'invite' | 'mail' | 'ask' | 'nudge' | 'crm' | null
   invite: InviteTarget | null
   /** What arrives on its own, a moment after the step opens. */
@@ -190,6 +174,11 @@ export interface Ui {
   /** Day 2: Sarah stopped halfway. Alex can nudge her himself; what he sent
       replaces Knomee's own reminder in the notes. */
   nudge: { sent: boolean; draft: { subject: string; body: string } | null } | null
+  /** Incomplete rows carry a Nudge (Day 2, Week 3): whom the open one goes
+      to, and who has been nudged on this visit. */
+  canNudge: boolean
+  nudgeTo: NudgeTarget | null
+  nudged: string[]
   /** Day 3: Intercom's tip on Sarah's name, now that she has finished. */
   rowTip: boolean
   /** Sarah's page is open, on her Prospect Playbook. */
@@ -198,7 +187,7 @@ export interface Ui {
   survey: { answer: number; details: string; sent: boolean } | null
   /** Week 3: Intercom's post asking Alex to connect his CRM. */
   post: boolean
-  /** His CRM, once connected: whether Knomee's results are on Jordan's
+  /** His CRM, once connected: whether Knomee's results are on Sarah's
       record yet. */
   crm: { finished: boolean } | null
 }
@@ -216,6 +205,9 @@ export function freshUi(id: StepId): Ui {
     notifOpen: false,
     ask: { answer: -1, text: '', sent: false },
     nudge: id === 'sarah-explores' ? { sent: false, draft: null } : null,
+    canNudge: id === 'sarah-explores' || id === 'habit',
+    nudgeTo: null,
+    nudged: [],
     rowTip: id === 'results-land',
     drawer: false,
     survey: id === 'after-meeting' ? { answer: -1, details: '', sent: false } : null,
