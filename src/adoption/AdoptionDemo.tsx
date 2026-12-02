@@ -40,7 +40,7 @@ import type { DemoKit } from './kit'
 import MailWindow from './MailWindow'
 import { useLeave, useRipples } from './motion'
 import NotesPanel from './NotesPanel'
-import { ALEX, ASK, NOTE_TEXT, NUDGE, NUDGE_INVITED, REMINDER, STEPS, firstName, stepIndex } from './steps'
+import { ALEX, ASK, NOTE_TEXT, NUDGE, NUDGE_ALL, NUDGE_INVITED, REMINDER, STEPS, andList, firstName, stepIndex } from './steps'
 import TeamChat from './TeamChat'
 import './adoption.css'
 
@@ -76,6 +76,14 @@ const NUDGE_INVITED_EMAIL: InviteEmail = {
   stage: 'Adoption demo',
   name: 'Nudge (not started)',
   ...NUDGE_INVITED,
+}
+
+/** Week 3's Nudge All, to every Incomplete Profile at once. */
+const NUDGE_ALL_EMAIL: InviteEmail = {
+  id: 'adoption-nudge-all',
+  stage: 'Adoption demo',
+  name: 'Nudge (everyone incomplete)',
+  ...NUDGE_ALL,
 }
 
 interface StepState {
@@ -267,23 +275,28 @@ export default function AdoptionDemo({
 
   /* ── Nudges ── Day 2: Sarah stopped halfway; Alex can nudge her himself,
      and if he does, Knomee's own reminder is off. Week 3: whoever is
-     incomplete (Priya started, Sam only invited) has a Nudge too. */
+     incomplete (Priya started, Sam only invited) has a Nudge too, and the
+     insights banner's Nudge All reaches every one not yet nudged at once. */
   const nudgeTarget = (r: DemoRow): NudgeTarget => ({
     id: r.id,
     name: r.name,
     email: r.email,
     started: r.signUpLabel !== 'Invited',
   })
-  const openNudge = (r: DemoRow) => setSt((s) => ({ ...s, ui: { ...s.ui, modal: 'nudge', nudgeTo: nudgeTarget(r) } }))
+  const openNudge = (who: DemoRow | DemoRow[]) =>
+    setSt((s) => ({
+      ...s,
+      ui: { ...s.ui, modal: 'nudge', nudgeTo: (Array.isArray(who) ? who : [who]).map(nudgeTarget) },
+    }))
   const nudgeSent = (out: Sent) => {
     setSt((s) => {
-      const id = s.ui.nudgeTo?.id
+      const ids = s.ui.nudgeTo.map((t) => t.id).filter((id) => !s.ui.nudged.includes(id))
       return {
         ...s,
         ui: {
           ...s.ui,
           modal: null,
-          nudged: id && !s.ui.nudged.includes(id) ? [...s.ui.nudged, id] : s.ui.nudged,
+          nudged: [...s.ui.nudged, ...ids],
           nudge: s.ui.nudge && { sent: true, draft: { subject: out.subject, body: out.body } },
         },
       }
@@ -413,8 +426,12 @@ export default function AdoptionDemo({
   const noop = () => undefined
   const tipOn = ui.tip && !ui.modal
   const sarah = rows.find((r) => r.id === 'sarah')
-  /* Who the insights' banner means by "stopped part-way through". */
-  const stalled = rows.find((r) => r.tier === 'incomplete' && r.signUpLabel === 'Started')
+  /* The Incomplete Profiles the insights' banner sends the link to: all of
+     them, started or only invited; its Nudge reaches those not yet nudged. */
+  const incomplete = rows.filter((r) => r.tier === 'incomplete')
+  const unnudged = incomplete.filter((r) => !ui.nudged.includes(r.id))
+  const nudgeTo = ui.nudgeTo
+  const nudgeOne = nudgeTo.length === 1 ? nudgeTo[0] : null
 
   /* Clicks on anything in the app that isn't part of the story stop here. */
   const guard = (e: ReactMouseEvent) => {
@@ -500,8 +517,12 @@ export default function AdoptionDemo({
                           ) : undefined
                         }
                         leakAction={
-                          ui.canNudge && stalled ? (
-                            <NudgeButton sent={ui.nudged.includes(stalled.id)} onNudge={() => openNudge(stalled)} />
+                          ui.canNudge && incomplete.length > 0 ? (
+                            <NudgeButton
+                              sent={unnudged.length === 0}
+                              label={unnudged.length > 1 ? 'Nudge All' : 'Nudge'}
+                              onNudge={() => openNudge(unnudged)}
+                            />
                           ) : undefined
                         }
                       />
@@ -610,14 +631,21 @@ export default function AdoptionDemo({
               onClose={closeInvite}
             />
           )}
-          {ui.modal === 'nudge' && ui.nudgeTo && (
+          {ui.modal === 'nudge' && nudgeTo.length > 0 && (
+            /* One person: their own words and name. Several: one email
+               true for each, its First Name filled per recipient. */
             <ComposeModal
-              key={`nudge-${ui.nudgeTo.id}-${st.idx}-${st.visit}`}
+              key={`nudge-${nudgeTo.map((t) => t.id).join('-')}-${st.idx}-${st.visit}`}
               Compose={kit.InviteCompose}
-              title={`Nudge ${firstName(ui.nudgeTo.name)}`}
-              sample={ui.nudgeTo.started ? NUDGE_EMAIL : NUDGE_INVITED_EMAIL}
-              to={ui.nudgeTo.email}
-              known={{ 'Advisor Name': ALEX.name, 'Firm Name': ALEX.firm, 'First Name': firstName(ui.nudgeTo.name) }}
+              title={`Nudge ${andList(nudgeTo.map((t) => firstName(t.name)))}`}
+              sample={nudgeOne ? (nudgeOne.started ? NUDGE_EMAIL : NUDGE_INVITED_EMAIL) : NUDGE_ALL_EMAIL}
+              to={nudgeTo.map((t) => t.email).join(', ')}
+              known={{
+                'Advisor Name': ALEX.name,
+                'Firm Name': ALEX.firm,
+                ...(nudgeOne && { 'First Name': firstName(nudgeOne.name) }),
+              }}
+              perRecipient={nudgeOne ? undefined : ['First Name']}
               brand={ACME}
               onSent={nudgeSent}
               onClose={closeNudge}
