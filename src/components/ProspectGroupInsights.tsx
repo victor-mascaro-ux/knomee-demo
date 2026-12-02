@@ -116,39 +116,13 @@ function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
   )
 }
 
-/* What each chart asked, in the words the prospect saw. */
-const ASKED: Record<Topic, string> = {
-  purpose: 'Financial Joy: “I want money to help me with…”',
-  giving: 'Financial Joy: “I want money to help me with…”',
-  status: 'Financial Joy: “I want money to help me with…”',
-  posture: 'Confidence: how they feel about their money today',
-  advisor: 'Confidence: “An advisor improves my confidence”',
-  resilience: 'Confidence: “I can weather a shock”',
-  goals: 'Confidence: “I can achieve my goals”',
-  gap: 'Confidence: their goals, against their money today',
-  permission: 'Confidence: secure today, against spending on joy',
-  joy: 'Confidence: how much they spend on what brings joy',
-  regret: 'Confidence: “I regret or second-guess my financial decisions”',
-  vision: 'Future You and Goals: how clearly they see their future',
-}
-
-/* How these charts work, opened by the (?) beside Who you're reaching. It
-   takes the first chart on screen apart (what was asked, how the advisor's
-   own prospects answered, what to do), then says in two sentences why these
-   four, and lists the rest. A DS modal (README): plum header, white body, one
+/* How these charts work, opened by the (?) beside Who you're reaching: why
+   each of the four on screen is there, in the advisor's own numbers (the
+   finding each one is about, and how many it is true for); how to see them
+   for one tier; and the rest it can show. A DS modal (README): plum header, white body, one
    full-width pill to close, portalled to <body> and placed by
    useViewportBand. */
-function RulesModal({
-  example,
-  size,
-  shown,
-  onClose,
-}: {
-  example: Thread
-  size: number
-  shown: Topic[]
-  onClose: () => void
-}) {
+function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => void }) {
   const bandStyle = useViewportBand(true)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -166,10 +140,8 @@ function RulesModal({
       body.style.overflow = prev[1]
     }
   }, [onClose])
-  const all = Object.keys(TOPIC_TITLE) as Topic[]
-  const rest = all.filter((t) => !shown.includes(t))
-  const total = example.split.reduce((a, p) => a + p.count, 0) || 1
-  const top = [...example.split].sort((a, b) => b.count - a.count).slice(0, 2)
+  const shown = threads.map((t) => t.topic)
+  const rest = (Object.keys(TOPIC_TITLE) as Topic[]).filter((t) => !shown.includes(t))
   return createPortal(
     <div className="modal-backdrop" style={bandStyle} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="gi-rules-title">
       <div className="modal explain-modal gi-rules-modal" onClick={(e) => e.stopPropagation()}>
@@ -183,53 +155,24 @@ function RulesModal({
         </div>
         <div className="modal-body explain-body gi-rules-body">
           <section className="ex-sec">
-            <h3 className="ex-h">Each chart has three parts</h3>
-            <div className="gi-ex">
-              <span className="gi-ex-title">{TOPIC_TITLE[example.topic]}</span>
-              <ol className="gi-ex-parts">
-                <li>
-                  <span className="gi-ex-n">1</span>
-                  <div>
-                    <span className="gi-ex-k">What they were asked</span>
-                    <p>{ASKED[example.topic]}</p>
-                  </div>
+            <h3 className="ex-h">Why these four</h3>
+            <ul className="gi-why">
+              {threads.map((t) => (
+                <li key={t.key}>
+                  <b>{TOPIC_TITLE[t.topic]}</b>
+                  <span>{t.topic === 'purpose' ? 'Always first: it says who they are.' : `${t.headline}.`}</span>
                 </li>
-                <li>
-                  <span className="gi-ex-n">2</span>
-                  <div>
-                    <span className="gi-ex-k">
-                      How your {size} {size === 1 ? 'prospect' : 'prospects'} answered
-                    </span>
-                    <span className="gi-ex-bar" aria-hidden>
-                      {example.split.map((p) => (
-                        <i key={p.label} style={{ flexGrow: p.count, background: TONE_FILL[p.tone] }} />
-                      ))}
-                    </span>
-                    <p>
-                      {top.map((p, k) => (
-                        <span key={p.label}>
-                          {k > 0 && ' · '}
-                          {p.label} <b>{Math.round((p.count / total) * 100)}%</b>
-                        </span>
-                      ))}
-                    </p>
-                  </div>
-                </li>
-                <li>
-                  <span className="gi-ex-n">3</span>
-                  <div>
-                    <span className="gi-ex-k">What to do about it</span>
-                    <p>{example.action}</p>
-                  </div>
-                </li>
-              </ol>
-            </div>
+              ))}
+            </ul>
+            <p className="gi-rules-note">
+              After the first, you see what’s true for the most of your prospects, one chart per topic.
+            </p>
           </section>
           <section className="ex-sec">
-            <h3 className="ex-h">Why these four</h3>
+            <h3 className="ex-h">For one tier</h3>
             <p className="ex-text">
-              What their money is for always comes first. The other three are the ones that cover the most of your
-              prospects. Pick a tier above and they’re redrawn for it.
+              Click Ready Now, Considering or Nurture in Top Line Metrics, and the charts show only that tier’s
+              prospects.
             </p>
           </section>
           {rest.length > 0 && (
@@ -462,14 +405,7 @@ export default function ProspectGroupInsights({
           {focus && <p className="gi-note">Not filtered by tier.</p>}
         </section>
       )}
-      {rulesOpen && group.threads[0] && (
-        <RulesModal
-          example={group.threads[0]}
-          size={group.size}
-          shown={group.threads.map((t) => t.topic)}
-          onClose={() => setRulesOpen(false)}
-        />
-      )}
+      {rulesOpen && <RulesModal threads={group.threads} onClose={() => setRulesOpen(false)} />}
     </CollapsibleCard>
   )
 }
