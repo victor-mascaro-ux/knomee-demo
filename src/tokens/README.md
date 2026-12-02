@@ -121,8 +121,9 @@ small and diffable.
   adoption demo follow it. No other banner style.
 
 - **Pie charts are one style.** `src/components/PieChart.tsx`: the pie at
-  168px with its legend beside it, 30px apart; each legend row its 12px
-  swatch (or the thing’s own picture, like a mood’s face), its label, and
+  168px with its legend beside it, 30px apart; each legend row its 10px
+  swatch, the height of the label’s capitals, standing on the first line’s
+  baseline (or the thing’s own picture, like a mood’s face), its label, and
   its share in percent at the row’s right edge. Pointing at a slice or its
   row pops that slice out from the centre with a drop shadow, over its
   neighbours, and lights the row; a slice picked as a filter stays out and
