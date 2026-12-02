@@ -109,6 +109,21 @@ body:has(.adoption-demo) .app-toast {
   right: 96px;
 }
 
+/* The Steps drawer, open, covers the page's right edge: Intercom's corner
+   pieces (the survey and the one question, the chat button) and the toast
+   step left of it, so what the step brings is never under the drawer. */
+.adoption-demo .ad-stage:has(> .ad-notes.open) .ic-layer :is(.ic-survey, .ic-launcher) {
+  right: calc(min(370px, 100% - 44px) + 20px);
+}
+body:has(.adoption-demo .ad-notes.open) .app-toast {
+  right: calc(min(370px, 100vw - 44px) + 96px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .adoption-demo .ic-layer :is(.ic-survey, .ic-launcher) {
+    transition: right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
 /* Top Line Metrics before anyone has finished: no average, no tiers yet. */
 .adoption-demo .metric-value.is-empty {
   color: var(--k-ash);
