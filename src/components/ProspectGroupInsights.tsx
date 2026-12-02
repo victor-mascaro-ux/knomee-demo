@@ -12,9 +12,11 @@
    My Clients and My Candidates keep the shared ActionableInsights card. */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
-import { BoltIcon, KnomeeMark, PeopleIcon } from './icons'
+import { BoltIcon, CloseIcon, KnomeeMark, PeopleIcon } from './icons'
 import { prospects, type Prospect } from '../data/prospects'
 import {
   bookFunnel,
@@ -109,6 +111,89 @@ function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
   )
 }
 
+/* How the Who you're reaching charts are built and chosen, opened from the
+   (?) beside the title. A DS modal (README): plum header, white body, one
+   full-width pill to close. Portalled to <body> and placed by
+   useViewportBand, like every modal in the app. */
+function RulesModal({ onClose }: { onClose: () => void }) {
+  const bandStyle = useViewportBand(true)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    const html = document.documentElement
+    const body = document.body
+    const prev = [html.style.overflow, body.style.overflow]
+    html.style.overflow = 'hidden'
+    body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      html.style.overflow = prev[0]
+      body.style.overflow = prev[1]
+    }
+  }, [onClose])
+  return createPortal(
+    <div className="modal-backdrop" style={bandStyle} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="gi-rules-title">
+      <div className="modal explain-modal gi-rules-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="modal-title" id="gi-rules-title">
+            How These Charts Are Chosen
+          </h2>
+          <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
+            <CloseIcon />
+          </button>
+        </div>
+        <div className="modal-body explain-body">
+          <section className="ex-sec">
+            <h3 className="ex-h">What they read</h3>
+            <p className="ex-text">
+              Only what Knomee asks your prospects: what they want money for (Financial Joy), how they feel about
+              money (Confidence), and how clearly they see their future (Future You and Goals).
+            </p>
+          </section>
+          <section className="ex-sec">
+            <h3 className="ex-h">How a chart is built</h3>
+            <p className="ex-text">
+              Each chart is a rule run on those answers. It only shows when it covers at least 2 people and enough of
+              the group, 10 to 25% depending on the rule. The pie shows how the group splits; the line under it says
+              what to do about it.
+            </p>
+          </section>
+          <section className="ex-sec">
+            <h3 className="ex-h">Which four you see</h3>
+            <ol className="gi-rules-steps">
+              <li>What their money is for always comes first.</li>
+              <li>One chart per topic.</li>
+              <li>
+                The other three are the strongest: the share of the group each covers, weighted by how much it changes
+                your next step. Good news counts a little less.
+              </li>
+            </ol>
+          </section>
+          <section className="ex-sec">
+            <h3 className="ex-h">Tiers</h3>
+            <p className="ex-text">
+              Pick a tier in Top Line Metrics and the charts are rebuilt for that tier. Advice about your invite turns
+              into advice for the conversation.
+            </p>
+          </section>
+          <section className="ex-sec">
+            <h3 className="ex-h">Charts it can show</h3>
+            <p className="ex-text">{Object.values(TOPIC_TITLE).join(' · ')}</p>
+          </section>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-primary" type="button" onClick={onClose}>
+            Got It
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
 export default function ProspectGroupInsights({
   focus,
   convertedNow = 0,
@@ -142,6 +227,7 @@ export default function ProspectGroupInsights({
     () => (book.filter((p) => p.kq !== null).length >= 5 ? knomeeComparison(book) : null),
     [book],
   )
+  const [rulesOpen, setRulesOpen] = useState(false)
 
   return (
     <CollapsibleCard
@@ -224,7 +310,14 @@ export default function ProspectGroupInsights({
                 </>
               )}
             </span>
-            <HelpTip text="Each card is a rule run on your prospects’ own answers, and shows when it covers 2 or more people. Four show: what their money is for first, then the strongest (share × weight), one per topic. The line under each pie is what that group has most in common, against the rest." />
+            <button
+              type="button"
+              className="help-tip gi-help-btn"
+              aria-label="How these charts are chosen"
+              onClick={() => setRulesOpen(true)}
+            >
+              ?
+            </button>
           </h3>
           <span className="gi-sub">
             {group.size} {group.size === 1 ? 'prospect' : 'prospects'}
@@ -240,12 +333,10 @@ export default function ProspectGroupInsights({
                 label={`${TOPIC_TITLE[t.topic]}: ${t.split.map((p) => `${p.count} ${p.label}`).join(', ')}`}
                 slices={t.split.map((p) => ({ label: p.label, value: p.count, color: TONE_FILL[p.tone] }))}
               />
-              {/* The insight line: what this group shares, and what to do. */}
+              {/* The insight line: what to do about this card's finding. */}
               <p className="gi-thread-insight">
                 <KnomeeMark size={16} color="var(--k-grape)" />
-                <span>
-                  <b>{t.lead}</b> {t.action}
-                </span>
+                <span>{t.action}</span>
               </p>
             </div>
           ))}
@@ -279,6 +370,7 @@ export default function ProspectGroupInsights({
           {focus && <p className="gi-note">Not filtered by tier.</p>}
         </section>
       )}
+      {rulesOpen && <RulesModal onClose={() => setRulesOpen(false)} />}
     </CollapsibleCard>
   )
 }

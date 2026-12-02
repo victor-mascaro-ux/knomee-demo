@@ -165,8 +165,6 @@ export interface Thread {
   split: SplitPart[]
   /** The split in numbers. */
   detail: string
-  /** The insight line: its bold lead, then the action. */
-  lead: string
   action: string
   /** Share of the group the card is about, times the rule's weight. */
   score: number
@@ -271,7 +269,7 @@ const at = (p: Prospect, i: number) => p.confidence?.[i] as number
 const POSITIVE = 0.8
 
 /** What a rule hands back when it fires. */
-type Fired = Omit<Thread, 'key' | 'topic' | 'score' | 'lead'> & {
+type Fired = Omit<Thread, 'key' | 'topic' | 'score'> & {
   /** Share of the group the card is about, 0–1. */
   share: number
   /** 1 for a problem; POSITIVE for good news. */
@@ -689,186 +687,6 @@ export const INSIGHT_RULES: InsightRule[] = [
   },
 ]
 
-/* ── The insight line ────────────────────────────────────────────────────────
-   A card's pie says how the group splits; its insight line says what the
-   people the card is about have in common that the rest don't. The card's
-   subgroup (the uneasy, the doubters, those who want security and family…)
-   is set against every other answer Knomee holds: the trait most over-
-   represented among them, by at least 10 points and in at least half of
-   them (two people or more), becomes the line, and the trait's own action
-   follows. "Most of those who are uneasy about money want security and
-   family. Open with protecting their family." The line says how many in
-   words (all, most, half), never in counts: the pie has the numbers. Where
-   nothing stands out (the subgroup is the
-   whole group, or good news), the line is the card's finding and its action.
-   No two cards use the same trait, and no two cards make the same link from
-   either end ("the uneasy doubt advisors" and "the doubters are uneasy"). */
-
-type Fam = Exclude<PurposeFamily, 'Unstated'>
-
-interface Trait {
-  id: string
-  /** The topic it belongs to: a card never explains itself by its own topic. */
-  topics: Topic[]
-  test: (p: Prospect) => boolean
-  /** A plural predicate: "Most of those who are uneasy {want security and family}". */
-  phrase: string
-  action: string
-  /** A sharper action where the group it is found in says more: keyed by the
-      group's own trait (Focus.self). */
-  actionFor?: Record<string, string>
-}
-
-const answeredLow = (p: Prospect, i: number) => typeof p.confidence?.[i] === 'number' && (p.confidence[i] as number) < LOW
-
-const FAMILY_TRAIT: Record<Fam, { phrase: string; who: string; action: string }> = {
-  Protector: { phrase: 'want security and family', who: 'who want security and family', action: 'Ask who depends on them and what they’d want covered if something happened. Protecting those people is what their money is for.' },
-  Experiencer: { phrase: 'want to enjoy life now', who: 'who want to enjoy life now', action: 'Ask what they want to do in the next few years and show how the plan pays for it. Enjoying life is what their money is for.' },
-  Liberator: { phrase: 'want freedom and choice', who: 'who want freedom and choice', action: 'Ask which choices they want money to buy (working less, moving, retiring early) and plan toward the nearest one.' },
-  Contributor: { phrase: 'want to give back', who: 'who want to give back', action: 'Ask which people or causes they want to support, and show how giving fits the plan.' },
-  Achiever: { phrase: 'want status', who: 'who want status', action: 'Set milestones they can see and report each one back. Progress they can point to is what moves them.' },
-}
-
-const TRAITS: Trait[] = [
-  ...(Object.keys(FAMILY_TRAIT) as Fam[]).map((f) => ({
-    id: `family-${f}`,
-    topics: ['purpose', ...(f === 'Contributor' ? ['giving'] : f === 'Achiever' ? ['status'] : [])] as Topic[],
-    test: (p: Prospect) => purposeFamily(p.joy) === f,
-    phrase: FAMILY_TRAIT[f].phrase,
-    action: FAMILY_TRAIT[f].action,
-  })),
-  {
-    id: 'uneasy',
-    topics: ['posture'],
-    test: (p) => posture(p.confidence) === 'Uneasy',
-    phrase: 'are uneasy about money',
-    /* Unease is about not knowing: a plain picture of today answers it
-       before a plan asks anything more of them. */
-    action: 'Open with their money as it is today (savings, debts, insurance) before any plan. Seeing it laid out eases the worry.',
-    actionFor: {
-      'family-Protector':
-        'Open with what already protects their family (savings, insurance, a will) before any plan. Seeing it laid out eases the worry.',
-    },
-  },
-  { id: 'doubt', topics: ['advisor'], test: (p) => answeredLow(p, ADVISOR), phrase: 'doubt an advisor would help', action: 'Before asking to meet, send one thing from their Financial ID they didn’t know about themselves. It shows what an advisor sees.' },
-  { id: 'shaky', topics: ['resilience', 'gap'], test: (p) => answeredLow(p, RESILIENCE), phrase: 'couldn’t weather a setback', action: 'Check their emergency savings and insurance first, so one setback can’t undo the plan.' },
-  { id: 'goals', topics: ['goals', 'gap'], test: (p) => answeredLow(p, GOALS), phrase: 'doubt they’ll reach their goals', action: 'Agree on one goal they can reach this year and check in on it. A first win makes the bigger goals feel possible.' },
-  { id: 'joy', topics: ['joy', 'permission'], test: (p) => answeredLow(p, JOY_SPEND), phrase: 'rarely spend on joy', action: 'Ask what they’d love to spend on and put it in the plan. Money that is only ever saved feels like a chore.' },
-  { id: 'regret', topics: ['regret'], test: (p) => answeredLow(p, NO_REGRET), phrase: 'second-guess their money moves', action: 'Give them a plan with simple rules (how much to save, when to invest, what to leave alone), so each decision is already made.' },
-  { id: 'fog', topics: ['vision'], test: (p) => (p.clarity ?? 100) < 40, phrase: 'can’t picture their future yet', action: 'Before any numbers, ask them to describe a good day ten years from now. That picture is what the plan aims at.' },
-  { id: 'stuck', topics: ['vision'], test: (p) => (p.clarity ?? 0) >= 70 && (p.intent ?? 100) < 50, phrase: 'see the future but haven’t started', action: 'Turn their picture of the future into one first step with a date, and book a short call to check it’s done.' },
-]
-
-/** Who a card is about, and how to name them in a sentence. Null for good
-    news, and where the card has no one subgroup. */
-interface Focus {
-  who: Prospect[]
-  label: string
-  /** The trait that defines them, so a link is not made twice. */
-  self: string
-}
-
-function focusOf(ruleId: string, rows: Prospect[], fams: Fam[] = []): Focus[] {
-  const by = (label: string, self: string, f: (p: Prospect) => boolean) => [{ who: rows.filter(f), label, self }]
-  switch (ruleId) {
-    case 'purpose':
-      /* Two camps: either can carry the line. */
-      return fams.flatMap((fam) => by(FAMILY_TRAIT[fam].who, `family-${fam}`, (p) => purposeFamily(p.joy) === fam))
-    case 'giving':
-      return by('who want to give back', 'family-Contributor', (p) => !!p.joy?.includes('Philanthropy and giving'))
-    case 'status':
-      return by('who want status', 'family-Achiever', (p) => !!p.joy?.includes('Status'))
-    case 'posture': {
-      const uneasy = rows.filter((p) => posture(p.confidence) === 'Uneasy')
-      return uneasy.length >= 2
-        ? [{ who: uneasy, label: 'who are uneasy about money', self: 'uneasy' }]
-        : by('who aren’t yet confident', 'building', (p) => posture(p.confidence) === 'Working on it')
-    }
-    case 'advisor':
-      return by('who doubt an advisor would help', 'doubt', (p) => answeredLow(p, ADVISOR))
-    case 'resilience':
-      return by('who couldn’t weather a setback', 'shaky', (p) => answeredLow(p, RESILIENCE))
-    case 'goals':
-      return by('who doubt their goals', 'goals', (p) => answeredLow(p, GOALS))
-    case 'joy':
-      return by('who rarely spend on joy', 'joy', (p) => answeredLow(p, JOY_SPEND))
-    case 'regret':
-      return by('who second-guess their money', 'regret', (p) => answeredLow(p, NO_REGRET))
-    case 'fog':
-      return by('who can’t picture their future', 'fog', (p) => (p.clarity ?? 100) < 40)
-    case 'stuck':
-      return by('who see the future but haven’t started', 'stuck', (p) => (p.clarity ?? 0) >= 70 && (p.intent ?? 100) < 50)
-    default:
-      return []
-  }
-}
-
-/* A link between two traits, the same whichever end it is made from. */
-const link = (a: string, b: string) => [a, b].sort().join('|')
-
-/* How much of a group, in words. A line's trait always covers half of it or
-   more. */
-const much = (k: number, m: number) => (k === m ? 'All' : k * 2 === m ? 'Half' : 'Most')
-
-/* The trait's action, sharpened for the group it was found in where it has
-   one. */
-const actionOf = (t: Trait, f: Focus) => t.actionFor?.[f.self] ?? t.action
-
-/** The line for one card, or null where nothing stands out. */
-function insightLine(
-  topic: Topic,
-  focuses: Focus[],
-  rows: Prospect[],
-  used: Set<string>,
-): { lead: string; action: string; trait: string; link: string } | null {
-  const n = rows.length
-  let best: { f: Focus; t: Trait; k: number; lift: number } | null = null
-  for (const f of focuses) {
-    const m = f.who.length
-    if (m < 2 || m >= n) continue
-    for (const t of TRAITS) {
-      if (t.topics.includes(topic) || used.has(t.id) || used.has(link(f.self, t.id))) continue
-      const k = count(f.who, t.test)
-      const lift = k / m - count(rows, t.test) / n
-      if (k < 2 || k / m < 0.5 || lift < 0.1) continue
-      if (!best || lift > best.lift || (lift === best.lift && k > best.k)) best = { f, t, k, lift }
-    }
-  }
-  if (!best) return focuses.length === 2 ? campContrast(focuses, topic, used) : null
-  const lead = `${much(best.k, best.f.who.length)} of those ${best.f.label} ${best.t.phrase}.`
-  return { lead, action: actionOf(best.t, best.f), trait: best.t.id, link: link(best.f.self, best.t.id) }
-}
-
-/* Two camps where neither stands out from the whole: say where they differ
-   from each other, if by 25 points or more. "Those who want security and
-   family are uneasy far more often than those who want to enjoy life now." */
-function campContrast(
-  [a, b]: Focus[],
-  topic: Topic,
-  used: Set<string>,
-): { lead: string; action: string; trait: string; link: string } | null {
-  if (a.who.length < 2 || b.who.length < 2) return null
-  let best: { t: Trait; hi: Focus; lo: Focus; gap: number } | null = null
-  for (const t of TRAITS) {
-    if (t.topics.includes(topic) || used.has(t.id)) continue
-    const ka = count(a.who, t.test)
-    const kb = count(b.who, t.test)
-    const gap = ka / a.who.length - kb / b.who.length
-    const [hi, lo, kh] = gap >= 0 ? [a, b, ka] : [b, a, kb]
-    if (kh < 2 || Math.abs(gap) < 0.25) continue
-    if (!best || Math.abs(gap) > best.gap) best = { t, hi, lo, gap: Math.abs(gap) }
-  }
-  if (!best) return null
-  const { t, hi, lo } = best
-  const phrase = t.phrase.replace(/^are /, 'are ').replace(/ about money$/, '')
-  return {
-    lead: `Those ${hi.label} ${phrase} far more often than those ${lo.label}.`,
-    action: actionOf(t, hi),
-    trait: t.id,
-    link: link(hi.self, t.id),
-  }
-}
-
 /** How many cards the row has room for. */
 export const SHOWN = 4
 
@@ -882,24 +700,14 @@ export const SHOWN = 4
     4. Fewer than four fire, fewer show. */
 export function pickInsights(rows: Prospect[], scope: Scope): { threads: Thread[]; fired: Thread[] } {
   const named = new Set<string>()
-  type Ranked = Thread & { weight: number; order: number; good: boolean; fams?: Fam[] }
+  type Ranked = Thread & { weight: number; order: number }
   const fired: Ranked[] = []
   INSIGHT_RULES.forEach((rule, order) => {
     const f = rule.evaluate(rows, scope, named)
     if (!f) return
     f.names?.forEach((x) => named.add(x))
-    const { share: s, tone = 1, names, ...card } = f
-    fired.push({
-      ...card,
-      lead: `${card.headline}.`,
-      key: rule.id,
-      topic: rule.topic,
-      score: s * rule.weight * tone,
-      weight: rule.weight,
-      order,
-      good: tone < 1,
-      fams: names,
-    })
+    const { share: s, tone = 1, names: _names, ...card } = f
+    fired.push({ ...card, key: rule.id, topic: rule.topic, score: s * rule.weight * tone, weight: rule.weight, order })
   })
   const ranked = [...fired].sort((a, b) => b.score - a.score || b.weight - a.weight || a.order - b.order)
   const lead = ranked.find((t) => t.topic === 'purpose')
@@ -909,17 +717,8 @@ export function pickInsights(rows: Prospect[], scope: Scope): { threads: Thread[
     if (picked.some((p) => p.topic === t.topic)) continue
     picked.push(t)
   }
-  /* Each shown card's insight line, in order, no trait used twice. */
-  const used = new Set<string>()
-  const lined = (picked as Ranked[]).map((t) => {
-    const line = t.good ? null : insightLine(t.topic, focusOf(t.key, rows, t.fams), rows, used)
-    if (!line) return t
-    used.add(line.trait)
-    used.add(line.link)
-    return { ...t, lead: line.lead, action: line.action }
-  })
-  const strip = ({ weight: _w, order: _o, good: _g, fams: _f, ...t }: Ranked) => t
-  return { threads: lined.map(strip), fired: ranked.map(strip) }
+  const strip = ({ weight: _w, order: _o, ...t }: Ranked) => t
+  return { threads: picked.map(strip), fired: ranked.map(strip) }
 }
 
 /** The "Who you're reaching" cards, read off the given rows: the whole scored

@@ -2574,11 +2574,13 @@ button.name-link-btn:hover .name-text {
   gap: 14px;
   min-width: 168px;
 }
-/* Top-aligned (README: an icon beside text meets its first line): a label
-   that wraps keeps its swatch, and its share, on the first line. */
+/* On the first line's baseline: a label that wraps keeps its swatch and its
+   share on its first line, and the swatch stands on that line like a letter
+   (README, "Pie charts are one style"). Baseline, not a pixel nudge, so it
+   holds at any zoom and in any font. */
 .pie-legend li {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 11px;
   font-size: 14px;
   line-height: 20px;
@@ -2590,11 +2592,12 @@ button.name-link-btn:hover .name-text {
   color: #111;
   font-weight: 700;
 }
+/* The height of the label's capitals (14px Poppins), so on the baseline it
+   spans exactly the first line's letters. */
 .pie-swatch {
-  width: 12px;
-  height: 12px;
-  margin-top: 4px;
-  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
   flex: none;
 }
 /* A face reads at a glance where a 12px chip of colour did not, so it is given
@@ -2604,6 +2607,9 @@ button.name-link-btn:hover .name-text {
   height: 22px;
   flex: none;
   display: block;
+  /* A picture has no baseline worth meeting; a mood's one-word label never
+     wraps, so the face sits on the row's middle. */
+  align-self: center;
 }
 .pie-label {
   flex: 1;

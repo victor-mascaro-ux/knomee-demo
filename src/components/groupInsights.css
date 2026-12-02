@@ -476,3 +476,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The (?) beside Who you're reaching is a button: it opens how the charts are
+   built and chosen (RulesModal). The help tip's look, a button's manners. */
+.gi-help-btn {
+  padding: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+/* The modal's one action, full width (README: a foot of full-width pills). */
+.gi-rules-modal .modal-footer .btn {
+  flex: 1;
+}
+.gi-rules-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #201a2e;
+}
