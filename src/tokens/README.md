@@ -144,11 +144,13 @@ small and diffable.
   runs from bad to good (uneasy → confident, doubt it → sure) wears the
   moods: their colour and their face in the legend, as Client Confidence
   does; three parts take the worst, middle and best moods. A pie can cross
-  two such answers: one makes the slices, the other shades each slice
-  (`parts`: its full colour for the best answer, paler for worse), the
-  legend row says the shades' counts under its label (`sub`), and the
-  invite modal's segmented toggle above the pie swaps which answer leads.
-  The slice still pops out whole. When the
+  two such answers: one makes the slices, the other splits each slice into
+  shades of its colour (`parts`: its full colour for the best answer, paler
+  for worse, in even OKLab steps so every mood steps alike), and the invite
+  modal's segmented toggle above the pie swaps which answer leads. At rest
+  the pie is the slices alone; the split shows only on the slice that is
+  out, its shades a little apart, with the counts under its legend label
+  (`sub`). Always on, the shades were “polluted”. When the
   pointer leaves, the slice snaps back in place: no fade, no flash. The
   Clients dashboard’s confidence pie and My Prospects’ Actionable Insights
   are this; so is any new pie.
