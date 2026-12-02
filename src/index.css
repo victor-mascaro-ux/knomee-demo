@@ -2526,7 +2526,12 @@ button.name-link-btn:hover .name-text {
   flex: none;
   overflow: visible;
 }
+/* `fill`: a slice takes the pointer over its own shape whether it is shown
+   or hidden. The slice that is out is hidden under its copy, and must keep
+   the pointer, or leaving it would put it back, which brings the pointer
+   back to it, and the two flicker. */
 .pie-slice {
+  pointer-events: fill;
   transition: opacity 0.15s ease;
 }
 .pie-chart.is-pickable .pie-slice,
