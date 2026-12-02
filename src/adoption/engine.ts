@@ -5,7 +5,7 @@
 
 import { prospects, type Prospect } from '../data/prospects'
 import type { BookStats } from './kit'
-import type { StepId } from './steps'
+import { CRM_CONTACT, type StepId } from './steps'
 
 /** A row of Alex's book. `fresh` rows have just arrived and flash once. */
 export interface DemoRow extends Prospect {
@@ -58,6 +58,31 @@ function sarahDone(isNew: boolean): DemoRow {
 /** Someone Alex invites later: invited today, nothing answered yet. */
 export function invitedRow(id: string, name: string, email: string, date: string): DemoRow {
   return { id, name, email, ...unscored, signUpLabel: 'Invited', signUp: date, topAction: 'Invited' }
+}
+
+/** Week 3: Jordan Lee, a first meeting booked in Alex's CRM, which sent the
+    check-in; then the check-in finished. */
+export function jordanInvited(): DemoRow {
+  return {
+    ...invitedRow('jordan', CRM_CONTACT.name, CRM_CONTACT.email, '12/14/2026'),
+    topAction: 'Sent from your CRM',
+    isNew: true,
+  }
+}
+export function jordanDone(): DemoRow {
+  return {
+    id: 'jordan',
+    name: CRM_CONTACT.name,
+    email: CRM_CONTACT.email,
+    kq: CRM_CONTACT.kq,
+    intent: 76,
+    clarity: 64,
+    receptivity: 71,
+    signUp: '12/14/2026',
+    topAction: 'Ask what retiring at 60 takes',
+    tier: 'tier2',
+    isNew: true,
+  }
 }
 
 const DANIEL: DemoRow = {
@@ -145,9 +170,9 @@ export interface Ui {
   welcome: boolean
   /** Intercom's tip beside the Invite button. */
   tip: boolean
-  /** The dashboard's modal: the invite, Alex's reminder email (Day 2), or
-      the one question (Day 4). */
-  modal: 'invite' | 'mail' | 'ask' | 'nudge' | null
+  /** The dashboard's modal: the invite, Alex's reminder email (Day 2), the
+      one question (Day 4), or his CRM's record of Jordan (Week 3). */
+  modal: 'invite' | 'mail' | 'ask' | 'nudge' | 'crm' | null
   invite: InviteTarget | null
   /** What arrives on its own, a moment after the step opens. */
   auto: 'mail' | 'ask' | 'notif' | null
@@ -171,10 +196,11 @@ export interface Ui {
   drawer: boolean
   /** Day 4: Intercom's survey after Alex read her playbook. */
   survey: { answer: number; details: string; sent: boolean } | null
-  /** Week 3: Intercom's post asking Alex to connect his calendar. */
+  /** Week 3: Intercom's post asking Alex to connect his CRM. */
   post: boolean
-  /** His calendar, once connected: which meetings have had a check-in sent. */
-  cal: { sent: Record<number, boolean> } | null
+  /** His CRM, once connected: whether Knomee's results are on Jordan's
+      record yet. */
+  crm: { finished: boolean } | null
 }
 
 export function freshUi(id: StepId): Ui {
@@ -194,6 +220,6 @@ export function freshUi(id: StepId): Ui {
     drawer: false,
     survey: id === 'after-meeting' ? { answer: -1, details: '', sent: false } : null,
     post: id === 'habit',
-    cal: null,
+    crm: null,
   }
 }

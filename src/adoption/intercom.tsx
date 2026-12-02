@@ -353,8 +353,9 @@ export function Survey({
   )
 }
 
-/** Week 3: a post in the middle of the page, asking Alex to connect his
-    calendar so a check-in is ready for every new meeting. It is the DS
+/** Week 3: a post in the middle of the page, asking Alex to connect his CRM:
+    it sends the check-in with every first meeting it books, and Knomee feeds
+    each finished check-in back onto the contact's record. It is the DS
     modal: the plum bar with its title and close, the body, and a foot of
     pill buttons with the main one filled. */
 export function Post({
@@ -377,7 +378,7 @@ export function Post({
       <div className={`modal ad-post${leaving ? ' ad-leaving' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title" id="ad-post-h">
-            Never forget a check-in
+            Let your CRM send it
           </h2>
           <button className="modal-close" type="button" aria-label="Close" onClick={onLater}>
             <CloseIcon />
@@ -385,14 +386,17 @@ export function Post({
         </div>
         <div className="modal-body ad-post-body">
           <Sender />
-          <p>Connect your calendar. When you book a meeting with someone new, their check-in is ready to send.</p>
+          <p>
+            Connect your CRM. When you book a first meeting there, its confirmation carries the Knomee check-in,
+            and each finished check-in lands on that contact’s record.
+          </p>
         </div>
         <div className="modal-footer">
           <button className="btn btn-outline" type="button" onClick={onLater}>
             Later
           </button>
           <BusyButton className="btn btn-primary" done="Connected" onDone={onConnect}>
-            Connect Calendar
+            Connect CRM
           </BusyButton>
         </div>
       </div>

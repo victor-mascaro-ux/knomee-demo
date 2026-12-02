@@ -82,7 +82,7 @@ export const STEPS: Step[] = [
     id: 'habit',
     day: 'Week 3',
     title: 'Making it a habit',
-    what: 'Three weeks in. The advisor has invited 4 people, each time because they remembered. Now their calendar does the remembering.',
+    what: 'Three weeks in. The advisor has invited 4 people, each time because they remembered. Now their CRM sends the check-in, and Knomee feeds what it finds back into the CRM.',
   },
 ]
 
@@ -152,10 +152,15 @@ export const NUDGE = {
 export const SURVEY_QUESTION = 'Did Knomee help with Sarah?'
 export const SURVEY = ['Yes', 'A little', 'No']
 
-/** Week 3: the meetings his calendar shows, once connected. */
-export const CAL_MEETS = [
-  { name: 'Jordan Lee', email: 'j.lee@example.com', when: 'Tue, Dec 15 · 10:00 AM' },
-  { name: 'Nina Alvarez', email: 'nina.alvarez@example.com', when: 'Thu, Dec 17 · 3:30 PM' },
-]
+/** Week 3: a first meeting booked in Alex's CRM, which sent the check-in,
+    and what Knomee feeds back onto the contact's record. */
+export const CRM_CONTACT = {
+  name: 'Jordan Lee',
+  email: 'j.lee@example.com',
+  meeting: 'Tue, Dec 15 · 10:00 AM',
+  kq: 72,
+  tier: 'Tier 2 · Considering',
+  questions: ['Can I retire at 60?', 'How much should we keep in cash?', 'Are we saving enough for college?'],
+}
 
 export const firstName = (n: string) => String(n || '').trim().split(/\s+/)[0] || 'there'

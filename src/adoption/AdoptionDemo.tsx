@@ -32,16 +32,16 @@ import { useCcNav } from '../ccNav'
 import type { InviteEmail } from '../data/inviteEmails'
 import ProspectProfileScreen from '../screens/ProspectProfileScreen'
 import ComposeModal, { ComposePanel, type Sent } from './ComposeModal'
-import { ComingUp, NudgeCell, NudgeInsights } from './dashboard'
-import { freshUi, invitedRow, rowsFor, sarahInvited, statsOf, type DemoRow, type Ui } from './engine'
+import CrmWindow from './CrmWindow'
+import { NudgeCell, NudgeInsights } from './dashboard'
+import { freshUi, invitedRow, jordanDone, jordanInvited, rowsFor, sarahInvited, statsOf, type DemoRow, type Ui } from './engine'
 import { AnchoredTip, Ask, Banner, Beacon, Launcher, Post, Survey } from './intercom'
 import type { DemoKit } from './kit'
 import MailWindow from './MailWindow'
 import { useLeave, useRipples } from './motion'
 import NotesPanel from './NotesPanel'
-import { ALEX, ASK, CAL_MEETS, NOTE_TEXT, NUDGE, REMINDER, STEPS, firstName, stepIndex } from './steps'
+import { ALEX, ASK, NOTE_TEXT, NUDGE, REMINDER, STEPS, firstName, stepIndex } from './steps'
 import TeamChat from './TeamChat'
-import { toast } from '../toast'
 import './adoption.css'
 
 const ACME = CLIENT_BRANDS.find((b) => b.id === 'acme') as ClientBrand
@@ -291,21 +291,34 @@ export default function AdoptionDemo({
   const setSurvey = (patch: Partial<NonNullable<Ui['survey']>>) =>
     setSt((s) => (s.ui.survey ? { ...s, ui: { ...s.ui, survey: { ...s.ui.survey, ...patch } } } : s))
 
-  /* ── Week 3: the calendar ── */
+  /* ── Week 3: the CRM sends, Knomee feeds ── Connecting it brings Jordan,
+     a first meeting booked in the CRM, into the table (the CRM sent his
+     check-in), and opens his record there; a moment later the check-in is
+     finished, on his record and in his row. */
   const [postLeaving, leavePost] = useLeave()
-  const connectCalendar = () => leavePost(setUiLater({ post: false, cal: { sent: {} } }))
-  const calSend = (i: number) => {
-    const m = CAL_MEETS[i]
-    toast(`Check-in sent to ${m.name}`)
-    setSt((s) => ({
-      ...s,
-      rows: [
-        ...s.rows.map((r) => ({ ...r, isNew: false, fresh: false })),
-        { ...invitedRow(`cal${i}`, m.name, m.email, '12/14/2026'), isNew: true, fresh: true },
-      ],
-      ui: { ...s.ui, cal: { sent: { ...(s.ui.cal?.sent ?? {}), [i]: true } } },
-    }))
-  }
+  const connectCrm = () =>
+    leavePost(
+      laterOnThisStep((s) => ({
+        ...s,
+        rows: [...s.rows.map((r) => ({ ...r, isNew: false, fresh: false })), { ...jordanInvited(), fresh: true }],
+        ui: { ...s.ui, post: false, modal: 'crm', crm: { finished: false } },
+      })),
+    )
+  const crmOpen = st.ui.modal === 'crm' && !!st.ui.crm && !st.ui.crm.finished
+  useEffect(() => {
+    if (!crmOpen) return
+    const t = window.setTimeout(
+      laterOnThisStep((s) => ({
+        ...s,
+        rows: s.rows.map((r) => (r.id === 'jordan' ? { ...jordanDone(), fresh: true } : r)),
+        ui: { ...s.ui, crm: { finished: true } },
+      })),
+      1600,
+    )
+    return () => window.clearTimeout(t)
+  }, [crmOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [crmLeaving, leaveCrm] = useLeave()
+  const closeCrm = () => leaveCrm(setUiLater({ modal: null }))
 
   /* ── Day 2 if no invite: Knomee's reminder, open in Alex's inbox ── Its
      button starts an invite. */
@@ -347,8 +360,8 @@ export default function AdoptionDemo({
 
   /* ── Keys ── Arrows step through; Esc closes what is open. Typing is left
      alone. */
-  const keys = useRef({ st, goTo, closeInbox, closeAsk, closePlaybook })
-  keys.current = { st, goTo, closeInbox, closeAsk, closePlaybook }
+  const keys = useRef({ st, goTo, closeInbox, closeAsk, closeCrm, closePlaybook })
+  keys.current = { st, goTo, closeInbox, closeAsk, closeCrm, closePlaybook }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
@@ -358,6 +371,7 @@ export default function AdoptionDemo({
         /* The invite's window closes itself on Esc. */
         if (e.key === 'Escape' && s.ui.modal === 'mail') keys.current.closeInbox()
         if (e.key === 'Escape' && s.ui.modal === 'ask') keys.current.closeAsk()
+        if (e.key === 'Escape' && s.ui.modal === 'crm') keys.current.closeCrm()
         return
       }
       if (s.ui.drawer && e.key === 'Escape') {
@@ -454,7 +468,6 @@ export default function AdoptionDemo({
                             <NudgeCell text={p.topAction} sent={ui.nudge.sent} onNudge={openNudge} />
                           ) : undefined
                         }
-                        afterMetrics={ui.cal && <ComingUp sent={ui.cal.sent} onSend={calSend} />}
                         insights={ui.nudge ? <NudgeInsights sent={ui.nudge.sent} onNudge={openNudge} /> : undefined}
                       />
                     )}
@@ -526,7 +539,7 @@ export default function AdoptionDemo({
             {ui.post && (
               <Post
                 leaving={postLeaving}
-                onConnect={connectCalendar}
+                onConnect={connectCrm}
                 onLater={() => leavePost(setUiLater({ post: false }))}
               />
             )}
@@ -586,6 +599,12 @@ export default function AdoptionDemo({
                 onOpenNotif={openNotif}
               />
             </div>
+          )}
+          {ui.modal === 'crm' && ui.crm && (
+            <>
+              <div className={`ad-scrim${crmLeaving ? ' leaving' : ''}`} onClick={closeCrm} />
+              <CrmWindow finished={ui.crm.finished} leaving={crmLeaving} onClose={closeCrm} />
+            </>
           )}
           {ui.modal === 'mail' && (
             <>
