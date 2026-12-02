@@ -357,12 +357,22 @@ function ProspectsMetrics({
 
 // The prospects as a group: how the invitations are doing, and who they reach.
 // Each person's reading is the table's; nobody is named here.
-function ProspectInsights({ tier, convertedNow }: { tier: TierKey | null; convertedNow?: number }) {
+function ProspectInsights({
+  tier,
+  convertedNow,
+  rows,
+}: {
+  tier: TierKey | null
+  convertedNow?: number
+  /** Another book's rows (the adoption demo's); the standing book's when not passed. */
+  rows?: Prospect[]
+}) {
   const meta = tier ? TIER_META.find((m) => m.key === tier)! : null
   return (
     <ProspectGroupInsights
       focus={meta && { tierId: meta.tierId, label: `${meta.key} · ${meta.name}` }}
       convertedNow={convertedNow}
+      rows={rows}
     />
   )
 }
@@ -783,7 +793,7 @@ function ProspectsScreen({
         stats={stats}
       />
       {afterMetrics}
-      {insights ?? <ProspectInsights tier={tier} convertedNow={hidden?.size} />}
+      {insights ?? <ProspectInsights tier={tier} convertedNow={hidden?.size} rows={rows} />}
       <Toolbar downloadActive={selected.size > 0} onDownload={onDownload} onInvite={onInvite} />
       <ProspectsTable
         onConvert={onConvert}

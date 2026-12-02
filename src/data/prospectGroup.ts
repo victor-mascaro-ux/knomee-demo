@@ -58,7 +58,24 @@ export function invitationFunnel(convertedNow = 0): { steps: FunnelStep[]; leak:
   const completed = scored + outcomes.converted
   const started = Math.max(linkActivity.started, completed + unfinished)
   const clicked = Math.max(linkActivity.clicked, started)
+  return funnelOf(clicked, started, completed, converted)
+}
 
+/** Another book's funnel, from its rows alone (the adoption demo's, which
+    changes step by step): whoever has more than an invite clicked and
+    started, whoever has a KQ completed, nobody converted yet. */
+export function bookFunnel(rows: Prospect[]): { steps: FunnelStep[]; leak: Leak | null } {
+  const clicked = rows.filter((p) => p.kq !== null || p.signUpLabel !== 'Invited').length
+  const completed = rows.filter((p) => p.kq !== null).length
+  return funnelOf(clicked, clicked, completed, 0)
+}
+
+function funnelOf(
+  clicked: number,
+  started: number,
+  completed: number,
+  converted: number,
+): { steps: FunnelStep[]; leak: Leak | null } {
   const steps: FunnelStep[] = [
     { key: 'clicked', label: 'Clicked your link', count: clicked },
     { key: 'started', label: 'Started Adventures', count: started, rate: pct(started, clicked), of: 'of clicks' },
