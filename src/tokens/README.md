@@ -140,7 +140,10 @@ small and diffable.
   the light steps of knomee’s main colours (lilac `--k-lilac`, pale lilac
   `#dcc6ee`, violet `--k-violet-new`, steel `--k-steel`, aqua `--k-aqua`, and
   pearl `--k-pearl` for “the rest”), or the moods’ own colours; never plum,
-  grape or ocean themselves, which are too dark to fill a pie. When the
+  grape or ocean themselves, which are too dark to fill a pie. A split that
+  runs from bad to good (uneasy → confident, doubt it → sure) wears the
+  moods: their colour and their face in the legend, as Client Confidence
+  does; three parts take the worst, middle and best moods. When the
   pointer leaves, the slice snaps back in place: no fade, no flash. The
   Clients dashboard’s confidence pie and My Prospects’ Actionable Insights
   are this; so is any new pie.
