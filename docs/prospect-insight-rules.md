@@ -75,6 +75,34 @@ advice for the conversation instead.
 in an advisor (1.0) decides whether to ask for a meeting. Joy spend (0.7)
 shapes the conversation but not whether to have one.
 
+## The insight line (under each pie)
+
+The pie shows how the group splits. The insight line, led by the knomee mark,
+says what the people the card is about have in common that the rest don't.
+
+1. **Take the card's group:** the uneasy, the doubters, those who couldn't
+   weather a setback, those who want security and family (for two camps,
+   either camp), and so on.
+2. **Compare it with every other answer** Knomee holds: each purpose family,
+   uneasy, advisor doubt, setback, goal doubt, joy spend, second-guessing,
+   can't picture the future, sees it but hasn't started.
+3. **The trait that stands out most wins.** It must cover half the group or
+   more, at least 2 people, and be 10+ points above the whole.
+   - *9 of the 12 who doubt an advisor would help couldn't weather a setback.*
+     Offer a protection check first.
+4. **Two camps, nothing standing out:** say where the camps differ, if by 25+
+   points.
+   - *6 of the 14 who want security and family are uneasy, against 2 of the
+     13 who want to enjoy life now.*
+5. **No repeats.** No trait is used twice, and no link is made twice from
+   either end. "The uneasy doubt advisors" and "the doubters are uneasy" are
+   the same link.
+6. **Nothing stands out** (good news, or the group is everyone): the line is
+   the card's finding and its own action.
+
+The action always comes from the trait, so it addresses what those people
+share.
+
 ## Not included, and why
 
 - **Comparisons with everyone on Knomee.** They have their own section below

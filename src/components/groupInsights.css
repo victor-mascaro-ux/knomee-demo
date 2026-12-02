@@ -140,8 +140,12 @@
   border-radius: 999px;
   white-space: nowrap;
 }
+/* Its own layer: the hover scale makes the pill a stacking context, which
+   kept its tooltip under the next step and its arrow. The bubble hangs from
+   the pill's right edge (tt-end), so it stays inside its step. */
 .gi-step .gi-step-pill {
   position: absolute;
+  z-index: 3;
   top: 12px;
   right: 14px;
   background: #fff;
@@ -212,14 +216,6 @@
 .gi-callout-act svg {
   margin-top: 0;
 }
-.gi-thread-do {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--k-grape);
-}
-.gi-thread-do::before {
-  content: '→ ';
-}
 /* A tier is focused: the funnel and the Knomee comparison cannot narrow with
    it, so they step back. */
 .gi-funnel,
@@ -263,12 +259,26 @@
 .gi-thread .pie-chart {
   margin: 10px 0 6px;
 }
-.gi-thread-do {
-  margin-top: auto;
-  padding-top: 8px;
+/* The insight line, led by the insights icon (the knomee mark), top-aligned
+   with its first line. */
+.gi-thread-insight {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 10px;
   border-top: 1px dashed var(--line);
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--k-plum-ink);
+}
+.gi-thread-insight svg {
+  flex: none;
+  margin-top: 2px;
+}
+.gi-thread-insight b {
+  font-weight: 600;
+  color: var(--plum);
 }
 
 /* ── Compared with everyone on Knomee ── */
