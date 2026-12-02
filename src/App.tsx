@@ -3349,6 +3349,7 @@ function InviteModal({
   onClose,
   onShared,
   emailPanel,
+  initialChannel = 'link',
 }: {
   initialKind: InviteKind
   onClose: () => void
@@ -3360,10 +3361,13 @@ function InviteModal({
       passes one, its custom email; the product's own invites go out by link
       or QR, and Resend Invite Link sends the email. */
   emailPanel?: (kind: InviteKind) => ReactNode
+  /** The tab it opens on. Link when not passed; the adoption demo opens it
+      on its Email when Alex asks to see the email first. */
+  initialChannel?: InviteChannel | 'email'
 }) {
   const [kind, setKind] = useState<InviteKind>(initialKind)
   const tabInd = useSlideIndicator(kind)
-  const [picked, setChannel] = useState<InviteChannel | 'email'>('link')
+  const [picked, setChannel] = useState<InviteChannel | 'email'>(initialChannel)
   const emailBody = emailPanel?.(kind) ?? null
   /* A kind with no Email tab shows its link instead. */
   const channel = picked === 'email' && emailBody === null ? 'link' : picked
