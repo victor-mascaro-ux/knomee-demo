@@ -3,9 +3,9 @@
    are reaching (read from the prospects' own answers, narrowed by the tier bar
    above), and how that compares with everyone on Knomee (the whole book
    again). One person's reading and next step is the table's job; the only
-   name here is the Nudge banner's on top (the adoption demo's Day 2 banner,
-   brought into the product): someone who stopped halfway, and one button to
-   bring them back. Every figure comes from prospectGroup.ts.
+   name here is the Nudge banner's under the funnel (the adoption demo's Day 2
+   banner, brought into the product): someone who stopped halfway, and one
+   button to bring them back. Every figure comes from prospectGroup.ts.
 
    It arrives when it is opened, not when the page loads (the card starts
    folded): the CSS animates under `.collapse.open`, and the funnel's numbers
@@ -29,6 +29,7 @@ import {
   TOPIC_TITLE,
   type CompareRow,
   type SplitPart,
+  type Thread,
   type Topic,
 } from '../data/prospectGroup'
 import './groupInsights.css'
@@ -115,39 +116,39 @@ function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
   )
 }
 
-/* The rules modal's pictures, each in a 44px disc at 0.8 of its radius
-   (README: an icon's farthest point at 0.8R). */
-function SlidersGlyph() {
-  return (
-    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden>
-      <g stroke="var(--k-grape)" strokeWidth="2.6" strokeLinecap="round">
-        <path d="M3 9h30M3 18h30M3 27h30" opacity=".35" />
-        <path d="M3 9h18M3 18h8M3 27h24" />
-      </g>
-      <g fill="#fff" stroke="var(--k-grape)" strokeWidth="2.6">
-        <circle cx="21" cy="9" r="3.6" />
-        <circle cx="11" cy="18" r="3.6" />
-        <circle cx="27" cy="27" r="3.6" />
-      </g>
-    </svg>
-  )
-}
-function PieGlyph() {
-  return (
-    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden>
-      <circle cx="18" cy="18" r="16.5" fill="var(--k-lilac)" />
-      <path d="M18 18V1.5A16.5 16.5 0 0 1 32.9 25.1Z" fill="var(--k-grape)" />
-      <path d="M18 18L32.9 25.1A16.5 16.5 0 0 1 9 31.9Z" fill="#dcc6ee" />
-    </svg>
-  )
+/* What each chart asked, in the words the prospect saw. */
+const ASKED: Record<Topic, string> = {
+  purpose: 'Financial Joy: “I want money to help me with…”',
+  giving: 'Financial Joy: “I want money to help me with…”',
+  status: 'Financial Joy: “I want money to help me with…”',
+  posture: 'Confidence: how they feel about their money today',
+  advisor: 'Confidence: “An advisor improves my confidence”',
+  resilience: 'Confidence: “I can weather a shock”',
+  goals: 'Confidence: “I can achieve my goals”',
+  gap: 'Confidence: their goals, against their money today',
+  permission: 'Confidence: secure today, against spending on joy',
+  joy: 'Confidence: how much they spend on what brings joy',
+  regret: 'Confidence: “I regret or second-guess my financial decisions”',
+  vision: 'Future You and Goals: how clearly they see their future',
 }
 
-/* Where the Who you're reaching charts come from, opened by the (?) beside
-   the title: a picture, not a page to read. Answers become a split, a split
-   gets a next step; the four on screen now, and why each is there; the rest
-   it can show. A DS modal (README): plum header, white body, one full-width
-   pill to close, portalled to <body> and placed by useViewportBand. */
-function RulesModal({ shown, onClose }: { shown: Topic[]; onClose: () => void }) {
+/* How these charts work, opened by the (?) beside Who you're reaching. It
+   takes the first chart on screen apart (what was asked, how the advisor's
+   own prospects answered, what to do), then says in two sentences why these
+   four, and lists the rest. A DS modal (README): plum header, white body, one
+   full-width pill to close, portalled to <body> and placed by
+   useViewportBand. */
+function RulesModal({
+  example,
+  size,
+  shown,
+  onClose,
+}: {
+  example: Thread
+  size: number
+  shown: Topic[]
+  onClose: () => void
+}) {
   const bandStyle = useViewportBand(true)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -165,57 +166,75 @@ function RulesModal({ shown, onClose }: { shown: Topic[]; onClose: () => void })
       body.style.overflow = prev[1]
     }
   }, [onClose])
-  const rest = (Object.keys(TOPIC_TITLE) as Topic[]).filter((t) => !shown.includes(t))
+  const all = Object.keys(TOPIC_TITLE) as Topic[]
+  const rest = all.filter((t) => !shown.includes(t))
+  const total = example.split.reduce((a, p) => a + p.count, 0) || 1
+  const top = [...example.split].sort((a, b) => b.count - a.count).slice(0, 2)
   return createPortal(
     <div className="modal-backdrop" style={bandStyle} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="gi-rules-title">
       <div className="modal explain-modal gi-rules-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title" id="gi-rules-title">
-            From Answers to Actions
+            How These Charts Work
           </h2>
           <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
             <CloseIcon />
           </button>
         </div>
         <div className="modal-body explain-body gi-rules-body">
-          <ol className="gi-flow">
-            <li>
-              <span className="gi-flow-disc">
-                <SlidersGlyph />
-              </span>
-              <b>Their answers</b>
-              <span>From the Adventures</span>
-            </li>
-            <li>
-              <span className="gi-flow-disc">
-                <PieGlyph />
-              </span>
-              <b>A split</b>
-              <span>2+ people share it</span>
-            </li>
-            <li>
-              <span className="gi-flow-disc">
-                <KnomeeMark size={34} color="var(--k-grape)" />
-              </span>
-              <b>Your next step</b>
-              <span>One per chart</span>
-            </li>
-          </ol>
+          <section className="ex-sec">
+            <h3 className="ex-h">Each chart has three parts</h3>
+            <div className="gi-ex">
+              <span className="gi-ex-title">{TOPIC_TITLE[example.topic]}</span>
+              <ol className="gi-ex-parts">
+                <li>
+                  <span className="gi-ex-n">1</span>
+                  <div>
+                    <span className="gi-ex-k">What they were asked</span>
+                    <p>{ASKED[example.topic]}</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="gi-ex-n">2</span>
+                  <div>
+                    <span className="gi-ex-k">
+                      How your {size} {size === 1 ? 'prospect' : 'prospects'} answered
+                    </span>
+                    <span className="gi-ex-bar" aria-hidden>
+                      {example.split.map((p) => (
+                        <i key={p.label} style={{ flexGrow: p.count, background: TONE_FILL[p.tone] }} />
+                      ))}
+                    </span>
+                    <p>
+                      {top.map((p, k) => (
+                        <span key={p.label}>
+                          {k > 0 && ' · '}
+                          {p.label} <b>{Math.round((p.count / total) * 100)}%</b>
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <span className="gi-ex-n">3</span>
+                  <div>
+                    <span className="gi-ex-k">What to do about it</span>
+                    <p>{example.action}</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </section>
           <section className="ex-sec">
             <h3 className="ex-h">Why these four</h3>
-            <ul className="gi-four">
-              {shown.map((t) => (
-                <li key={t} className={t === 'purpose' ? 'is-lead' : undefined}>
-                  <span>{TOPIC_TITLE[t]}</span>
-                  <span className="gi-four-tag">{t === 'purpose' ? 'Always first' : 'Strongest'}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="gi-rules-note">One per topic. Pick a tier above and they’re redrawn for it.</p>
+            <p className="ex-text">
+              What their money is for always comes first. The other three are the ones that cover the most of your
+              prospects. Pick a tier above and they’re redrawn for it.
+            </p>
           </section>
           {rest.length > 0 && (
             <section className="ex-sec">
-              <h3 className="ex-h">Can also show</h3>
+              <h3 className="ex-h">The other {rest.length} it can show</h3>
               <div className="gi-chips">
                 {rest.map((t) => (
                   <span className="gi-chip" key={t}>
@@ -286,35 +305,6 @@ export default function ProspectGroupInsights({
          on it. */
       defaultOpen={(leakAction != null && leak != null) || (nudge != null && !nudge.sent)}
     >
-      {/* 0 · The one thing that needs the advisor today, before the group:
-          the adoption demo's Day 2 banner. Its mark and words are one group,
-          the mark on the first line; the group and Nudge centre on each
-          other. Nudge opens the resend email; once sent, it says so. */}
-      {nudge && (
-        <p className="gi-callout has-action gi-nudge">
-          <span className="gi-callout-msg">
-            <KnomeeMark size={18} color="var(--k-grape)" />
-            {nudge.sent ? (
-              <span>
-                <b>{nudge.name} nudged today.</b> You’ll see when {nudge.name.split(' ')[0]} finishes.
-              </span>
-            ) : (
-              <span>
-                <b>{nudge.name} stopped halfway.</b> Nudge {nudge.name.split(' ')[0]} to finish while it’s fresh.
-              </span>
-            )}
-          </span>
-          {!nudge.sent && (
-            <span className="gi-callout-act">
-              <button className="gi-nudge-btn" type="button" onClick={nudge.onNudge}>
-                <BellIcon />
-                Nudge
-              </button>
-            </span>
-          )}
-        </p>
-      )}
-
       {/* 1 · The funnel. It always counts everyone: a tier only exists once
           someone completes, so the bar above cannot narrow it. Each step's
           pill is its share of the step before. */}
@@ -344,6 +334,33 @@ export default function ProspectGroupInsights({
             </li>
           ))}
         </ol>
+        {/* The one person who needs the advisor today, under the funnel step
+            they stopped at: the adoption demo's Day 2 banner. Nudge opens the
+            resend email; once sent, it says so. */}
+        {nudge && (
+          <p className="gi-callout has-action gi-nudge">
+            <span className="gi-callout-msg">
+              <KnomeeMark size={18} color="var(--k-grape)" />
+              {nudge.sent ? (
+                <span>
+                  <b>{nudge.name} nudged today.</b> You’ll see when {nudge.name.split(' ')[0]} finishes.
+                </span>
+              ) : (
+                <span>
+                  <b>{nudge.name} stopped halfway.</b> Nudge {nudge.name.split(' ')[0]} to finish while it’s fresh.
+                </span>
+              )}
+            </span>
+            {!nudge.sent && (
+              <span className="gi-callout-act">
+                <button className="gi-nudge-btn" type="button" onClick={nudge.onNudge}>
+                  <BellIcon />
+                  Nudge
+                </button>
+              </span>
+            )}
+          </p>
+        )}
         {leak &&
           (leakAction ? (
             /* With a control at its end: the mark and the words are one group,
@@ -388,7 +405,7 @@ export default function ProspectGroupInsights({
             <button
               type="button"
               className="help-tip gi-help-btn"
-              aria-label="From answers to actions: how these charts are made"
+              aria-label="How these charts work"
               onClick={() => setRulesOpen(true)}
             >
               ?
@@ -410,7 +427,7 @@ export default function ProspectGroupInsights({
               />
               {/* The insight line: what to do about this card's finding. */}
               <p className="gi-thread-insight">
-                <KnomeeMark size={16} color="var(--k-grape)" />
+                <KnomeeMark size={18} color="var(--k-grape)" />
                 <span>{t.action}</span>
               </p>
             </div>
@@ -445,7 +462,14 @@ export default function ProspectGroupInsights({
           {focus && <p className="gi-note">Not filtered by tier.</p>}
         </section>
       )}
-      {rulesOpen && <RulesModal shown={group.threads.map((t) => t.topic)} onClose={() => setRulesOpen(false)} />}
+      {rulesOpen && group.threads[0] && (
+        <RulesModal
+          example={group.threads[0]}
+          size={group.size}
+          shown={group.threads.map((t) => t.topic)}
+          onClose={() => setRulesOpen(false)}
+        />
+      )}
     </CollapsibleCard>
   )
 }

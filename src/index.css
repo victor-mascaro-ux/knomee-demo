@@ -1461,6 +1461,89 @@ button.name-link-btn:hover .name-text {
   font-size: 12.5px;
   color: var(--ash);
 }
+/* In a table: cut at the column's edge, whole on hover over its own spot. */
+.email-clip {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.email-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.email-pop {
+  position: absolute;
+  top: -4px;
+  left: -7px;
+  padding: 3px 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(20, 10, 40, 0.16);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  z-index: 50;
+}
+.email-clip.is-clipped:hover .email-pop {
+  opacity: 1;
+  visibility: visible;
+}
+/* Room between the name block and the score. */
+.prospects-table tbody td.col-name {
+  padding-right: 20px;
+}
+/* A nudged row's Top Action (the adoption demo's). The check is centred on
+   the first line, wrapped or not (README: icons meet the first line). */
+.nudged-today {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--k-green);
+  font-weight: 600;
+}
+.nudged-today svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: calc((1lh - 13px) / 2);
+}
+/* useFloatTip's bubble: the .tt bubble, above its host, on <body>. */
+.float-tip {
+  position: fixed;
+  transform: translate(-50%, calc(-100% - 8px));
+  background: #240446;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 6px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1000;
+  box-shadow: 0 8px 20px rgba(36, 4, 70, 0.28);
+  animation: floatTipIn 0.14s ease;
+}
+.float-tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #240446;
+}
+@keyframes floatTipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 5px));
+  }
+}
 
 /* score badges */
 /* The score reads as an outline, not a block. Filled, forty-two of these were

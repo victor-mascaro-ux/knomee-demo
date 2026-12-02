@@ -399,9 +399,7 @@ function Row({
               if (!incomplete) onJoin(c)
             }}
           >
-            <LightningIcon
-              color={incomplete ? '#c9c9c9' : c.tier === 'tier3' ? '#240446' : '#ffffff'}
-            />
+            <LightningIcon color={incomplete ? '#c9c9c9' : '#ffffff'} />
           </button>
         )}
       </td>

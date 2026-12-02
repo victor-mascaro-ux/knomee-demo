@@ -154,6 +154,7 @@ import { advisor as candidate } from './data/advisorFlow'
 import { useSlideIndicator } from './useSlideIndicator'
 import AdoptionDemo from './adoption/AdoptionDemo'
 import EmptyIntercom from './adoption/EmptyIntercom'
+import { CheckIcon as NudgedCheck } from './adoption/icons'
 
 /* Under this share, a bar is narrower than the label it would have to hold,
    so the label steps outside it instead of going white on a pale track. */
@@ -463,7 +464,7 @@ function ProspectRow({
               isNew={p.isNew}
               onClick={p.name === financialId.owner ? () => onOpenProfile(p) : undefined}
             />
-            <span className="email-line">{p.email}</span>
+            <EmailLine email={p.email} />
           </div>
         </div>
       </td>
@@ -499,10 +500,8 @@ function ProspectRow({
             if (!incomplete) onConvert(p)
           }}
         >
-          {/* Tier 3 is a light plum, so the bolt uses dark ink to stay legible. */}
-          <LightningIcon
-            color={incomplete ? '#c9c9c9' : p.tier === 'tier3' ? '#240446' : '#ffffff'}
-          />
+          {/* White on every tier; grey when there is nothing to convert. */}
+          <LightningIcon color={incomplete ? '#c9c9c9' : '#ffffff'} />
         </button>
       </td>
       <td className="col-dots">
@@ -521,6 +520,66 @@ function ProspectRow({
 // Top Action copy is variable-length. Clamp it to 3 lines with an ellipsis;
 // when the text is longer than that, reveal a chevron to expand the cell (and
 // its row) to the full text, and collapse it again.
+/* A tip that floats above its host, on <body>: for a host inside a box that
+   clips (the table's rounded wrap), so the bubble sits over the toolbar above
+   the table and never over its rows. It goes when the page scrolls. */
+function useFloatTip(text: string) {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null)
+  useEffect(() => {
+    if (!at) return
+    const hide = () => setAt(null)
+    window.addEventListener('scroll', hide, true)
+    return () => window.removeEventListener('scroll', hide, true)
+  }, [at])
+  const show = (e: { currentTarget: Element }) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    setAt({ x: r.left + r.width / 2, y: r.top })
+  }
+  const hide = () => setAt(null)
+  return {
+    host: { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide },
+    tip:
+      at &&
+      createPortal(
+        <span className="float-tip" role="tooltip" style={{ left: at.x, top: at.y }}>
+          {text}
+        </span>,
+        document.body,
+      ),
+  }
+}
+
+/* An email that keeps clear of the score beside it: cut with an ellipsis at
+   the column's edge, and shown whole on hover in a chip over its own spot
+   (Top Action's way), only when it was cut. */
+function EmailLine({ email }: { email: string }) {
+  return (
+    <span
+      className="email-line email-clip"
+      onMouseEnter={(e) => {
+        const t = e.currentTarget.firstElementChild as HTMLElement | null
+        e.currentTarget.classList.toggle('is-clipped', !!t && t.scrollWidth > t.clientWidth)
+      }}
+    >
+      <span className="email-text">{email}</span>
+      <span className="email-pop" aria-hidden>
+        {email}
+      </span>
+    </span>
+  )
+}
+
+/* A row's Top Action once its person was nudged (Resend Invite Link, from
+   the insights' banner or the row's menu): the adoption demo's row. */
+function NudgedToday() {
+  return (
+    <span className="nudged-today">
+      <NudgedCheck />
+      Nudged today
+    </span>
+  )
+}
+
 function TopActionCell({ text }: { text: string }) {
   // Clamp to two lines; on hover, the full text opens in a card that floats
   // over the dashboard (no ellipsis).
@@ -550,6 +609,7 @@ function ProspectsHead({
   onToggleAll?: () => void
 }) {
   const off = !onSort
+  const kqTip = useFloatTip('Knomee Quotient — how ready this prospect is to convert')
   return (
     <thead>
       <tr>
@@ -563,7 +623,8 @@ function ProspectsHead({
           />
         </th>
         <th className="col-name">Name</th>
-        <th className="col-kq tt" data-tip="Knomee Quotient — how ready this prospect is to convert">
+        <th className="col-kq" {...kqTip.host}>
+          {kqTip.tip}
           <button
             type="button"
             className="th-sort th-sort-btn"
@@ -839,7 +900,10 @@ function ProspectsScreen({
         onToggleAll={toggleAll}
         rows={rows}
         rowClassName={rowClassName}
-        renderAction={renderAction}
+        renderAction={
+          renderAction ??
+          (nudged?.size ? (p: Prospect) => (nudged.has(p.email) ? <NudgedToday /> : undefined) : undefined)
+        }
       />
     </>
   )
@@ -932,7 +996,7 @@ function ClientRow({
                   : undefined
               }
             />
-            <span className="email-line">{c.email}</span>
+            <EmailLine email={c.email} />
           </div>
         </div>
       </td>
