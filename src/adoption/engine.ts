@@ -175,9 +175,10 @@ export interface Ui {
       replaces Knomee's own reminder in the notes. */
   nudge: { sent: boolean; draft: { subject: string; body: string } | null } | null
   /** Incomplete rows carry a Nudge (Day 2, Week 3): whom the open one goes
-      to, and who has been nudged on this visit. */
+      to (one row's, or the insights banner's to every incomplete one not
+      yet nudged; empty: none open), and who has been nudged on this visit. */
   canNudge: boolean
-  nudgeTo: NudgeTarget | null
+  nudgeTo: NudgeTarget[]
   nudged: string[]
   /** Day 3: Intercom's tip on Sarah's name, now that she has finished. */
   rowTip: boolean
@@ -206,7 +207,7 @@ export function freshUi(id: StepId): Ui {
     ask: { answer: -1, text: '', sent: false },
     nudge: id === 'sarah-explores' ? { sent: false, draft: null } : null,
     canNudge: id === 'sarah-explores' || id === 'habit',
-    nudgeTo: null,
+    nudgeTo: [],
     nudged: [],
     rowTip: id === 'results-land',
     drawer: false,
