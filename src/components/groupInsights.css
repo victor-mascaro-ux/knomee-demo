@@ -192,6 +192,26 @@
   color: var(--plum);
   font-weight: 600;
 }
+/* A banner with a control at its end: the mark and words are one group (the
+   mark on the first line), and the group and the control centre on each
+   other. */
+.gi-callout.has-action {
+  align-items: center;
+}
+.gi-callout-msg {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.gi-callout-act {
+  flex: none;
+  display: flex;
+}
+.gi-callout-act svg {
+  margin-top: 0;
+}
 .gi-thread-do {
   font-size: 13px;
   font-weight: 500;

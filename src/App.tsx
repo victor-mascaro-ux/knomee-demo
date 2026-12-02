@@ -361,11 +361,13 @@ function ProspectInsights({
   tier,
   convertedNow,
   rows,
+  leakAction,
 }: {
   tier: TierKey | null
   convertedNow?: number
   /** Another book's rows (the adoption demo's); the standing book's when not passed. */
   rows?: Prospect[]
+  leakAction?: ReactNode
 }) {
   const meta = tier ? TIER_META.find((m) => m.key === tier)! : null
   return (
@@ -373,6 +375,7 @@ function ProspectInsights({
       focus={meta && { tierId: meta.tierId, label: `${meta.key} · ${meta.name}` }}
       convertedNow={convertedNow}
       rows={rows}
+      leakAction={leakAction}
     />
   )
 }
@@ -747,6 +750,7 @@ function ProspectsScreen({
   renderAction,
   afterMetrics,
   insights,
+  leakAction,
 }: {
   hidden?: Set<string>
   onConvert: (p: Prospect) => void
@@ -768,6 +772,9 @@ function ProspectsScreen({
       standing book's (the adoption demo's book is not that one). The
       standing book's when not passed. */
   insights?: ReactNode
+  /** A control at the end of the insights' leak banner (the adoption demo's
+      Nudge). Nothing there when not passed. */
+  leakAction?: ReactNode
 }) {
   const allNames = (rows ?? prospects).map((p) => p.name)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -793,7 +800,7 @@ function ProspectsScreen({
         stats={stats}
       />
       {afterMetrics}
-      {insights ?? <ProspectInsights tier={tier} convertedNow={hidden?.size} rows={rows} />}
+      {insights ?? <ProspectInsights tier={tier} convertedNow={hidden?.size} rows={rows} leakAction={leakAction} />}
       <Toolbar downloadActive={selected.size > 0} onDownload={onDownload} onInvite={onInvite} />
       <ProspectsTable
         onConvert={onConvert}

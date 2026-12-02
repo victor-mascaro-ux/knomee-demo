@@ -27,6 +27,24 @@ export function NudgeCell({ text, sent, onNudge }: { text: string; sent: boolean
   )
 }
 
+/** The Nudge alone, or "Nudged today" once sent: the end of Week 3's
+    Actionable Insights banner, which names who stopped part-way. */
+export function NudgeButton({ sent, onNudge }: { sent: boolean; onNudge: () => void }) {
+  if (sent)
+    return (
+      <span className="ad-nudged">
+        <CheckIcon />
+        Nudged today
+      </span>
+    )
+  return (
+    <button className="ad-nudge-btn" type="button" data-ad-live onClick={onNudge}>
+      <BellIcon />
+      Nudge
+    </button>
+  )
+}
+
 /** Day 2: Actionable Insights, open, with the one thing that needs Alex:
     Sarah stopped halfway. The card is the product's own; its banner is the
     design system's one banner style, its button the row's Nudge. */

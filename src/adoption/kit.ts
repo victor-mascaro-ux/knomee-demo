@@ -63,6 +63,7 @@ export interface ProspectsScreenProps {
   renderAction?: (p: Prospect) => ReactNode
   afterMetrics?: ReactNode
   insights?: ReactNode
+  leakAction?: ReactNode
 }
 
 export interface DemoKit {

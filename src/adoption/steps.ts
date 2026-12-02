@@ -152,15 +152,24 @@ export const NUDGE = {
 export const SURVEY_QUESTION = 'Did Knomee help with Sarah?'
 export const SURVEY = ['Yes', 'A little', 'No']
 
-/** Week 3: a first meeting booked in Alex's CRM, which sent the check-in,
-    and what Knomee feeds back onto the contact's record. */
-export const CRM_CONTACT = {
-  name: 'Jordan Lee',
-  email: 'j.lee@example.com',
-  meeting: 'Tue, Dec 15 · 10:00 AM',
-  kq: 72,
-  tier: 'Tier 2 · Considering',
-  questions: ['Can I retire at 60?', 'How much should we keep in cash?', 'Are we saving enough for college?'],
+/** Week 3: Sarah's record in Alex's CRM. The CRM booked her first meeting
+    and sent its confirmation with the Knomee check-in in it; once Knomee is
+    connected, her finished check-in lands on the record. Her name, scores and
+    questions are the product's own (data/prospects.ts, data/financialId.ts). */
+export const CRM_RECORD = {
+  booked: 'Mon, Nov 30, 9:00 AM',
+  sent: 'Mon, Nov 30, 9:01 AM',
+  meeting: 'Fri, Dec 4 · 2:00 PM',
+  finished: 'Thu, Dec 3, 4:40 PM',
+}
+
+/** Week 3: the nudge for someone who was invited and has not started. */
+export const NUDGE_INVITED = {
+  subject: 'Your check-in',
+  message:
+    'Hi {{First Name}},\n\nA quick reminder about the check-in I sent. It takes about 8 minutes, and I’d love to see your answers before we meet.',
+  cta: 'Start My Check-In',
+  signoff: 'Alex',
 }
 
 export const firstName = (n: string) => String(n || '').trim().split(/\s+/)[0] || 'there'

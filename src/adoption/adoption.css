@@ -332,14 +332,24 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   font-size: 18px;
   font-weight: 600;
 }
+/* Name and details: a 22px line and an 18px one, 4px apart, the disc's
+   44px. */
+.adoption-demo .crm-id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .adoption-demo .crm-head h2 {
-  margin: 2px 0 3px;
+  margin: 0;
   font-size: 18px;
+  line-height: 22px;
   font-weight: 600;
   color: #1f2126;
 }
-.adoption-demo .crm-head span {
+.adoption-demo .crm-meta {
   font-size: 12.5px;
+  line-height: 18px;
   color: #6b6f77;
 }
 .adoption-demo .crm-feed {
@@ -400,9 +410,23 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   padding-left: 18px;
 }
 .adoption-demo .crm-link {
+  align-self: flex-start;
   margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-weight: 600;
   color: var(--k-grape);
+  cursor: pointer;
+}
+.adoption-demo .crm-link:hover {
+  text-decoration: underline;
+}
+.adoption-demo .crm-link:focus-visible {
+  outline: 2px solid var(--k-grape);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* ── Intercom ─────────────────────────────────────────────────────────── */
