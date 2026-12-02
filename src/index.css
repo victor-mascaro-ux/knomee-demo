@@ -2742,14 +2742,13 @@ button.name-link-btn:hover .name-text {
   align-self: flex-start;
   margin-top: -1px;
 }
-/* The split shows while its slice is out, as the slice's shades do. Its line
-   is kept when hidden, so the legend doesn't move under the pointer. */
+/* The split shows while its slice is out, as the slice's shades do, and
+   takes no room till then: kept room left the legend gappy, two lines a row
+   on a phone. Opening only moves the rows below the pointed one, never the
+   one under the pointer. */
 .pie-sub {
   flex-basis: 100%;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 4px 12px;
   padding-left: 33px;
@@ -2759,8 +2758,18 @@ button.name-link-btn:hover .name-text {
   color: var(--grey-text);
 }
 .pie-legend li.on .pie-sub {
-  visibility: visible;
-  opacity: 1;
+  display: flex;
+  animation: pieSubIn 0.15s ease both;
+}
+@keyframes pieSubIn {
+  from {
+    opacity: 0;
+  }
+}
+/* The question the split answers, before its counts. */
+.pie-sub .pie-sub-q {
+  color: #444;
+  font-weight: 600;
 }
 .pie-sub > span {
   display: inline-flex;
