@@ -128,6 +128,7 @@ import { segmentTip } from './data/prospectSegments'
 import RowMenu from './components/RowMenu'
 import TabMenu from './components/TabMenu'
 import FeedbackButton, { useFlash } from './components/FeedbackButton'
+import useFloatTip from './components/useFloatTip'
 import PieChart from './components/PieChart'
 import { toast } from './toast'
 import { scrollPageToTop } from './reviewBridge'
@@ -523,35 +524,6 @@ function ProspectRow({
 // Top Action copy is variable-length. Clamp it to 3 lines with an ellipsis;
 // when the text is longer than that, reveal a chevron to expand the cell (and
 // its row) to the full text, and collapse it again.
-/* A tip that floats above its host, on <body>: for a host inside a box that
-   clips (the table's rounded wrap), so the bubble sits over the toolbar above
-   the table and never over its rows. It goes when the page scrolls. */
-function useFloatTip(text: string) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null)
-  useEffect(() => {
-    if (!at) return
-    const hide = () => setAt(null)
-    window.addEventListener('scroll', hide, true)
-    return () => window.removeEventListener('scroll', hide, true)
-  }, [at])
-  const show = (e: { currentTarget: Element }) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    setAt({ x: r.left + r.width / 2, y: r.top })
-  }
-  const hide = () => setAt(null)
-  return {
-    host: { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide },
-    tip:
-      at &&
-      createPortal(
-        <span className="float-tip" role="tooltip" style={{ left: at.x, top: at.y }}>
-          {text}
-        </span>,
-        document.body,
-      ),
-  }
-}
-
 /* Text that keeps to its column: cut with an ellipsis at the column's edge,
    and shown whole on hover in a chip over its own spot (Top Action's way),
    only when it was cut. The tables' emails and headers. */

@@ -37,7 +37,8 @@ export interface FunnelStep {
   count: number
   /** Share of the step before it, as a whole percent; none on the first. */
   rate?: number
-  /** "of clicks", "of starters", "of completers". */
+  /** Who the step before it was, for the pill's tip: "54 of 68 who
+      clicked". */
   of?: string
 }
 
@@ -78,9 +79,9 @@ function funnelOf(
 ): { steps: FunnelStep[]; leak: Leak | null } {
   const steps: FunnelStep[] = [
     { key: 'clicked', label: 'Clicked your link', count: clicked },
-    { key: 'started', label: 'Started Adventures', count: started, rate: pct(started, clicked), of: 'of clicks' },
-    { key: 'completed', label: 'Completed Adventures', count: completed, rate: pct(completed, started), of: 'of starters' },
-    { key: 'converted', label: 'Converted to Client', count: converted, rate: pct(converted, completed), of: 'of completers' },
+    { key: 'started', label: 'Started Adventures', count: started, rate: pct(started, clicked), of: 'who clicked' },
+    { key: 'completed', label: 'Completed Adventures', count: completed, rate: pct(completed, started), of: 'who started' },
+    { key: 'converted', label: 'Converted to Client', count: converted, rate: pct(converted, completed), of: 'who completed' },
   ]
 
   /* Only the two steps where people walk away can leak. Not converting yet is
