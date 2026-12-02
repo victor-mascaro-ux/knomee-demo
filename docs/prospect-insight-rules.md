@@ -117,20 +117,28 @@ and the action under it say what was found. One title per topic
 
 Each rule's `headline` still says its finding; the card doesn't show it.
 
-## The (?) modal: "From Answers to Actions"
+## The (?) modal: "How These Charts Work"
 
-The (?) beside Who you're reaching opens a picture of this page, not a copy
-of it. It has three parts:
+It takes the first chart on screen apart, using the advisor's own numbers.
+The three numbered parts are:
 
-- **The flow:** their answers, then a split, then your next step.
-- **Why these four:** the four charts on screen now, in the card's 2×2. The
-  purpose card is tagged *Always first*; the others are tagged *Strongest*.
-- **Can also show:** the other titles above, as chips.
+1. **What they were asked:** the question, in the words the prospect saw.
+2. **How your N prospects answered:** the split as one bar, plus the top two
+   answers with their %.
+3. **What to do about it:** the chart's action.
 
-Keep it to that. A list of rules was "a long boring list that no one will
-read" (2026-12-02).
+After that come two sentences on why these four, then chips for the other
+charts it can show.
 
-## The Nudge banner (above the funnel)
+Two earlier versions were rejected:
+
+- A rules list was "a long boring list that no one will read".
+- An abstract flow ("their answers → a split → your next step", tagged
+  *Strongest*) got "I have no idea what this means" (2026-12-02).
+
+Explain with a real example, in plain words.
+
+## The Nudge banner (under the funnel)
 
 This is the adoption demo's Day 2 banner, brought into the product. It names
 one prospect from the standing book who started and stopped halfway (an
@@ -141,5 +149,8 @@ Incomplete Profile marked `Started`; today that is Anna Abbot):
 - **Nudge** opens Resend Invite Link for them.
 - Once it is sent, the banner reads *nudged today* and the button goes.
 - When the banner has a Nudge, the card opens on it.
+- The banner sits right under the funnel, 12px apart, like the leak callout
+  under it.
+- The person's row in the table then reads *Nudged today* in Top Action.
 - The adoption demo keeps its own banners; this one shows for the standing
   book only.
