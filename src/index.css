@@ -2742,8 +2742,13 @@ button.name-link-btn:hover .name-text {
   align-self: flex-start;
   margin-top: -1px;
 }
+/* The split shows while its slice is out, as the slice's shades do. Its line
+   is kept when hidden, so the legend doesn't move under the pointer. */
 .pie-sub {
   flex-basis: 100%;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
@@ -2752,6 +2757,10 @@ button.name-link-btn:hover .name-text {
   font-weight: 500;
   line-height: 18px;
   color: var(--grey-text);
+}
+.pie-legend li.on .pie-sub {
+  visibility: visible;
+  opacity: 1;
 }
 .pie-sub > span {
   display: inline-flex;

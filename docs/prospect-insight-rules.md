@@ -63,11 +63,14 @@ advice for the conversation instead.
 
 **Since 2026-12-02 (PR after #748) they are one pie.** The user's idea: one
 answer makes the slices (mood colours and faces), the other shades each slice
-(full colour = the best answer, 75% = the middle, 50% = the worst; the user
-asked for shades closer to the slice). A
+(full colour = the best answer, then two paler steps, even in OKLab so red,
+yellow and green step alike). Since PR #751 the shades show only on the
+slice being pointed at, a little apart; at rest the pie is the three mood
+slices (the user found the always-on shades "polluted"). A
 segmented toggle above the pie (Confidence with money · Belief an advisor
 would help) swaps which leads; the insight line is the leading answer's
-action. Each legend row lists its shades' counts ("3 unsure · 11 doubt it").
+action. The pointed-at slice's legend row lists its shades' counts ("3
+unsure · 11 doubt it").
 Data: `crossSplit()` (rows that answered both). The demo book is set so every
 slice holds all three shades in both views (three rows' advisor answer set by
 hand in prospects.ts).

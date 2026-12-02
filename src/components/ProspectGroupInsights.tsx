@@ -125,26 +125,24 @@ const MOOD: Record<NonNullable<SplitPart['mood']>, { color: string; art: string 
   5: { color: confidenceSegments[4].color, art: moodGreat },
 }
 
-/* The one pie: one answer makes the slices, in its moods; the other shades
-   each slice, its full colour for the best answer and paler for the worse
-   ones. The toggle swaps which answer leads. */
+/* The one pie: one answer makes the slices, in its moods; the other splits a
+   slice into shades of its colour, its full colour for the best answer and
+   paler for the worse ones, shown when the slice is pointed at. The toggle
+   swaps which answer leads. */
 type Lead = 'posture' | 'advisor'
 const LEVELS: Level[] = [1, 3, 5]
 const LEVEL_LABEL: Record<Lead, Record<Level, string>> = {
   posture: { 1: 'Uneasy', 3: 'Building', 5: 'Confident' },
   advisor: { 1: 'Doubt it', 3: 'Unsure', 5: 'Sure' },
 }
-/* How much of the slice's colour each shade keeps, over white: close to the
-   slice's own colour, so a slice reads as one answer first. */
-const SHADE: Record<Level, number> = { 5: 1, 3: 0.75, 1: 0.5 }
-function shade(hex: string, keep: number) {
-  const ch = (i: number) => {
-    const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
-    return Math.round(v * keep + 255 * (1 - keep))
-      .toString(16)
-      .padStart(2, '0')
-  }
-  return `#${ch(0)}${ch(1)}${ch(2)}`
+/* Each mood's shades, by the other answer (best, middle, worst): even steps
+   toward white, 0.055 apart in OKLab, so red, yellow and green step alike. A
+   share of white made red's steps twice yellow's. From the mood colours
+   above (confidenceSegments). */
+const SHADES: Record<Level, Record<Level, string>> = {
+  1: { 5: '#ff9080', 3: '#ffa89a', 1: '#ffbfb4' },
+  3: { 5: '#fff040', 3: '#fff58a', 1: '#fffabd' },
+  5: { 5: '#a0f040', 3: '#b6f479', 1: '#cbf8a3' },
 }
 
 /* One answer, side by side: the advisor's prospects over everyone on Knomee. */
@@ -474,7 +472,7 @@ export default function ProspectGroupInsights({
                   const parts = subs.map((sub) => ({
                     sub,
                     value: cell(main, sub),
-                    color: shade(MOOD[main].color, SHADE[sub]),
+                    color: SHADES[main][sub],
                   }))
                   return {
                     label: LEVEL_LABEL[lead][main],
