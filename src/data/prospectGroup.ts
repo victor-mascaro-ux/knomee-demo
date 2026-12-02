@@ -212,11 +212,17 @@ const ENGINE_HIGH = 75
 const ENGINE_LOW = 50
 
 /** "1 in 3", "Half", "2 in 3", "All", or a percent, whichever is true to
-    within a few points; in a group under ten, the count itself ("4 of 5").
-    `one` is set where the verb that follows is singular. */
+    within a few points; in a group under ten, a word ("Most", "Some",
+    "One"), never the count. `one` is set where the verb that follows is
+    singular. */
 function share(k: number, n: number): { text: string; one: boolean } {
   if (k === n) return { text: 'All', one: false }
-  if (n < 10) return { text: `${k} of ${n}`, one: false }
+  /* A small group in words, never "3 of 5": the pie beside it has the
+     counts. */
+  if (n < 10) {
+    if (k === 1) return { text: 'One', one: true }
+    return { text: k * 2 === n ? 'Half' : k * 2 > n ? 'Most' : 'Some', one: false }
+  }
   const r = k / n
   if (Math.abs(r - 0.5) <= 0.04) return { text: 'Half', one: false }
   for (const m of [3, 4, 5, 6, 8]) if (Math.abs(r - 1 / m) <= 0.03) return { text: `1 in ${m}`, one: true }
@@ -394,7 +400,7 @@ export const INSIGHT_RULES: InsightRule[] = [
         tone: good ? POSITIVE : 1,
         headline:
           uneasy === n
-            ? `All ${n} are uneasy about money`
+            ? 'All are uneasy about money'
             : notYet === n
               ? 'None feel confident with money yet'
               : sure === n
@@ -468,7 +474,7 @@ export const INSIGHT_RULES: InsightRule[] = [
       if (!enough(shaky, n, 0.2)) return null
       return {
         share: shaky / n,
-        headline: shaky === n ? `All ${n} doubt they’d weather a setback` : `${share(shaky, n).text} couldn’t weather a setback`,
+        headline: shaky === n ? 'All doubt they’d weather a setback' : `${share(shaky, n).text} couldn’t weather a setback`,
         split,
         detail: counts(split),
         action: shaky * 2 >= n ? 'Start with an emergency fund.' : 'Offer a protection check.',
@@ -491,7 +497,7 @@ export const INSIGHT_RULES: InsightRule[] = [
       ])
       return {
         share: low / n,
-        headline: low === n ? `All ${n} doubt they’ll reach their goals` : `${says(low, n, 'doubts', 'doubt')} they’ll reach their goals`,
+        headline: low === n ? 'All doubt they’ll reach their goals' : `${says(low, n, 'doubts', 'doubt')} they’ll reach their goals`,
         split,
         detail: counts(split),
         action: 'Start with one goal they can hit soon.',
@@ -671,8 +677,10 @@ export const INSIGHT_RULES: InsightRule[] = [
    is set against every other answer Knomee holds: the trait most over-
    represented among them, by at least 10 points and in at least half of
    them (two people or more), becomes the line, and the trait's own action
-   follows. "9 of the 14 uneasy want security and family. Open with
-   protecting their family." Where nothing stands out (the subgroup is the
+   follows. "Most of those who are uneasy about money want security and
+   family. Open with protecting their family." The line says how many in
+   words (all, most, half), never in counts: the pie has the numbers. Where
+   nothing stands out (the subgroup is the
    whole group, or good news), the line is the card's finding and its action.
    No two cards use the same trait, and no two cards make the same link from
    either end ("the uneasy doubt advisors" and "the doubters are uneasy"). */
@@ -684,9 +692,12 @@ interface Trait {
   /** The topic it belongs to: a card never explains itself by its own topic. */
   topics: Topic[]
   test: (p: Prospect) => boolean
-  /** A plural predicate: "9 of the 14 uneasy {want security and family}". */
+  /** A plural predicate: "Most of those who are uneasy {want security and family}". */
   phrase: string
   action: string
+  /** A sharper action where the group it is found in says more: keyed by the
+      group's own trait (Focus.self). */
+  actionFor?: Record<string, string>
 }
 
 const answeredLow = (p: Prospect, i: number) => typeof p.confidence?.[i] === 'number' && (p.confidence[i] as number) < LOW
@@ -707,7 +718,19 @@ const TRAITS: Trait[] = [
     phrase: FAMILY_TRAIT[f].phrase,
     action: FAMILY_TRAIT[f].action,
   })),
-  { id: 'uneasy', topics: ['posture'], test: (p) => posture(p.confidence) === 'Uneasy', phrase: 'are uneasy about money', action: 'Start with where they stand today.' },
+  {
+    id: 'uneasy',
+    topics: ['posture'],
+    test: (p) => posture(p.confidence) === 'Uneasy',
+    phrase: 'are uneasy about money',
+    /* Unease is about not knowing: a plain picture of today answers it
+       before a plan asks anything more of them. */
+    action: 'Open with their money as it is today (savings, debts, insurance) before any plan. Seeing it laid out eases the worry.',
+    actionFor: {
+      'family-Protector':
+        'Open with what already protects their family (savings, insurance, a will) before any plan. Seeing it laid out eases the worry.',
+    },
+  },
   { id: 'doubt', topics: ['advisor'], test: (p) => answeredLow(p, ADVISOR), phrase: 'doubt an advisor would help', action: 'Send an insight before asking to meet.' },
   { id: 'shaky', topics: ['resilience', 'gap'], test: (p) => answeredLow(p, RESILIENCE), phrase: 'couldn’t weather a setback', action: 'Offer a protection check first.' },
   { id: 'goals', topics: ['goals', 'gap'], test: (p) => answeredLow(p, GOALS), phrase: 'doubt they’ll reach their goals', action: 'Set one goal they can hit soon.' },
@@ -739,8 +762,8 @@ function focusOf(ruleId: string, rows: Prospect[], fams: Fam[] = []): Focus[] {
     case 'posture': {
       const uneasy = rows.filter((p) => posture(p.confidence) === 'Uneasy')
       return uneasy.length >= 2
-        ? [{ who: uneasy, label: 'uneasy', self: 'uneasy' }]
-        : by('not yet confident', 'building', (p) => posture(p.confidence) === 'Working on it')
+        ? [{ who: uneasy, label: 'who are uneasy about money', self: 'uneasy' }]
+        : by('who aren’t yet confident', 'building', (p) => posture(p.confidence) === 'Working on it')
     }
     case 'advisor':
       return by('who doubt an advisor would help', 'doubt', (p) => answeredLow(p, ADVISOR))
@@ -764,6 +787,14 @@ function focusOf(ruleId: string, rows: Prospect[], fams: Fam[] = []): Focus[] {
 /* A link between two traits, the same whichever end it is made from. */
 const link = (a: string, b: string) => [a, b].sort().join('|')
 
+/* How much of a group, in words. A line's trait always covers half of it or
+   more. */
+const much = (k: number, m: number) => (k === m ? 'All' : k * 2 === m ? 'Half' : 'Most')
+
+/* The trait's action, sharpened for the group it was found in where it has
+   one. */
+const actionOf = (t: Trait, f: Focus) => t.actionFor?.[f.self] ?? t.action
+
 /** The line for one card, or null where nothing stands out. */
 function insightLine(
   topic: Topic,
@@ -785,36 +816,35 @@ function insightLine(
     }
   }
   if (!best) return focuses.length === 2 ? campContrast(focuses, topic, used) : null
-  const m = best.f.who.length
-  const lead = best.k === m ? `All ${m} ${best.f.label} ${best.t.phrase}.` : `${best.k} of the ${m} ${best.f.label} ${best.t.phrase}.`
-  return { lead, action: best.t.action, trait: best.t.id, link: link(best.f.self, best.t.id) }
+  const lead = `${much(best.k, best.f.who.length)} of those ${best.f.label} ${best.t.phrase}.`
+  return { lead, action: actionOf(best.t, best.f), trait: best.t.id, link: link(best.f.self, best.t.id) }
 }
 
 /* Two camps where neither stands out from the whole: say where they differ
-   from each other, if by 25 points or more. "6 of the 14 who want security
-   and family are uneasy, against 2 of the 13 who want to enjoy life now." */
+   from each other, if by 25 points or more. "Those who want security and
+   family are uneasy far more often than those who want to enjoy life now." */
 function campContrast(
   [a, b]: Focus[],
   topic: Topic,
   used: Set<string>,
 ): { lead: string; action: string; trait: string; link: string } | null {
   if (a.who.length < 2 || b.who.length < 2) return null
-  let best: { t: Trait; hi: Focus; lo: Focus; kh: number; kl: number; gap: number } | null = null
+  let best: { t: Trait; hi: Focus; lo: Focus; gap: number } | null = null
   for (const t of TRAITS) {
     if (t.topics.includes(topic) || used.has(t.id)) continue
     const ka = count(a.who, t.test)
     const kb = count(b.who, t.test)
     const gap = ka / a.who.length - kb / b.who.length
-    const [hi, lo, kh, kl] = gap >= 0 ? [a, b, ka, kb] : [b, a, kb, ka]
+    const [hi, lo, kh] = gap >= 0 ? [a, b, ka] : [b, a, kb]
     if (kh < 2 || Math.abs(gap) < 0.25) continue
-    if (!best || Math.abs(gap) > best.gap) best = { t, hi, lo, kh, kl, gap: Math.abs(gap) }
+    if (!best || Math.abs(gap) > best.gap) best = { t, hi, lo, gap: Math.abs(gap) }
   }
   if (!best) return null
-  const { t, hi, lo, kh, kl } = best
+  const { t, hi, lo } = best
   const phrase = t.phrase.replace(/^are /, 'are ').replace(/ about money$/, '')
   return {
-    lead: `${kh} of the ${hi.who.length} ${hi.label} ${phrase}, against ${kl} of the ${lo.who.length} ${lo.label}.`,
-    action: t.action,
+    lead: `Those ${hi.label} ${phrase} far more often than those ${lo.label}.`,
+    action: actionOf(t, hi),
     trait: t.id,
     link: link(hi.self, t.id),
   }
