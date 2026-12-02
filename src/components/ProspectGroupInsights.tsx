@@ -20,6 +20,7 @@ import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
 import { BoltIcon, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
+import { useSlideIndicator } from '../useSlideIndicator'
 import useFloatTip from './useFloatTip'
 import { prospects, type Prospect } from '../data/prospects'
 import { confidenceSegments } from '../data/clients'
@@ -33,6 +34,7 @@ import {
   knomeeComparison,
   TOPIC_TITLE,
   type CompareRow,
+  type Level,
   type SplitPart,
   type Thread,
   type Topic,
@@ -114,27 +116,35 @@ function CountUp({ to }: { to: number }) {
   return <span ref={ref}>{n}</span>
 }
 
-/* The tones as the pie’s fills: the light steps of knomee’s main colours
-   (README, "Pie charts are one style"). Plum, grape and ocean themselves
-   are too dark to fill a 168px pie. */
-const TONE_FILL: Record<SplitPart['tone'], string> = {
-  plum: 'var(--k-lilac)',
-  grape: '#dcc6ee',
-  bolt: 'var(--k-violet-new)',
-  ocean: 'var(--k-steel)',
-  teal: 'var(--k-aqua)',
-  mist: 'var(--k-pearl)',
-}
-
-/* A split that runs from bad to good wears the Client Confidence pie's mood
-   ramp: its colour and its face, worst (Frustrated) to best (Delighted). A
-   three-part split takes the ends and the middle. */
+/* Both answers run from bad to good, so they wear the Client Confidence
+   pie's mood ramp: its colour and its face, worst (Frustrated) to best
+   (Delighted). Three levels take the ends and the middle. */
 const MOOD: Record<NonNullable<SplitPart['mood']>, { color: string; art: string }> = {
   1: { color: confidenceSegments[0].color, art: moodWorried },
   3: { color: confidenceSegments[2].color, art: moodNeutral },
   5: { color: confidenceSegments[4].color, art: moodGreat },
 }
-const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/* The one pie: one answer makes the slices, in its moods; the other shades
+   each slice, its full colour for the best answer and paler for the worse
+   ones. The toggle swaps which answer leads. */
+type Lead = 'posture' | 'advisor'
+const LEVELS: Level[] = [1, 3, 5]
+const LEVEL_LABEL: Record<Lead, Record<Level, string>> = {
+  posture: { 1: 'Uneasy', 3: 'Building', 5: 'Confident' },
+  advisor: { 1: 'Doubt it', 3: 'Unsure', 5: 'Sure' },
+}
+/* How much of the slice's colour each shade keeps, over white. */
+const SHADE: Record<Level, number> = { 5: 1, 3: 0.55, 1: 0.28 }
+function shade(hex: string, keep: number) {
+  const ch = (i: number) => {
+    const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
+    return Math.round(v * keep + 255 * (1 - keep))
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return `#${ch(0)}${ch(1)}${ch(2)}`
+}
 
 /* One answer, side by side: the advisor's prospects over everyone on Knomee. */
 function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
@@ -158,8 +168,8 @@ function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
   )
 }
 
-/* How these charts work, opened by the (?) beside Who you're reaching: what
-   each of the two settles, and how to see them for one tier. A DS modal (README): plum header, white body, one
+/* How this chart works, opened by the (?) beside Who you're reaching: what
+   each of its two answers settles, and how to see it for one tier. A DS modal (README): plum header, white body, one
    full-width pill to close, portalled to <body> and placed by
    useViewportBand. */
 function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => void }) {
@@ -185,7 +195,7 @@ function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => vo
       <div className="modal explain-modal gi-rules-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title" id="gi-rules-title">
-            How These Charts Work
+            How This Chart Works
           </h2>
           <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
             <CloseIcon />
@@ -193,7 +203,7 @@ function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => vo
         </div>
         <div className="modal-body explain-body gi-rules-body">
           <section className="ex-sec">
-            <h3 className="ex-h">Why these two</h3>
+            <h3 className="ex-h">Why these two answers</h3>
             <ul className="gi-why">
               {threads.map((t) => (
                 <li key={t.key}>
@@ -206,7 +216,7 @@ function RulesModal({ threads, onClose }: { threads: Thread[]; onClose: () => vo
           <section className="ex-sec">
             <h3 className="ex-h">For one tier</h3>
             <p className="ex-text">
-              Click Ready Now, Considering or Nurture in Top Line Metrics, and the charts show only that tier’s
+              Click Ready Now, Considering or Nurture in Top Line Metrics, and the chart shows only that tier’s
               prospects.
             </p>
           </section>
@@ -268,6 +278,12 @@ export default function ProspectGroupInsights({
     [book],
   )
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [lead, setLead] = useState<Lead>('posture')
+  const leadInd = useSlideIndicator(lead)
+  const other: Lead = lead === 'posture' ? 'advisor' : 'posture'
+  const cell = (main: Level, sub: Level) =>
+    lead === 'posture' ? group.cross.cells[main][sub] : group.cross.cells[sub][main]
+  const leadThread = group.threads.find((t) => t.topic === lead)
   /* Completed but not a client yet: still prospects, so not a drop, but
      where the advisor's next meetings are. */
   const waiting =
@@ -409,7 +425,7 @@ export default function ProspectGroupInsights({
             <button
               type="button"
               className="help-tip gi-help-btn"
-              aria-label="How these charts work"
+              aria-label="How this chart works"
               onClick={() => setRulesOpen(true)}
             >
               ?
@@ -419,32 +435,76 @@ export default function ProspectGroupInsights({
             {group.size} {group.size === 1 ? 'prospect' : 'prospects'}
           </span>
         </div>
-        <div className="gi-threads" key={tierId ?? 'all'}>
-          {group.threads.map((t) => (
-            <div className="gi-thread" key={t.key}>
-              {/* Named for what it measures; the split and the action say
-                  what was found. */}
-              <span className="gi-thread-head">{TOPIC_TITLE[t.topic]}</span>
-              <PieChart
-                label={`${TOPIC_TITLE[t.topic]}: ${t.split.map((p) => `${p.count} ${p.label}`).join(', ')}`}
-                slices={t.split.map((p) =>
-                  p.mood
-                    ? {
-                        label: sentence(p.label),
-                        value: p.count,
-                        color: MOOD[p.mood].color,
-                        icon: <img className="pie-face" src={MOOD[p.mood].art} alt="" />,
-                      }
-                    : { label: p.label, value: p.count, color: TONE_FILL[p.tone] },
+        <div className="gi-threads is-one" key={tierId ?? 'all'}>
+          {group.cross.n > 0 && (
+            <div className="gi-thread gi-mix">
+              {/* Which answer makes the slices; the other shades them. The
+                  invite modal's segmented toggle. */}
+              <div className="invite-tabs slide-nav gi-mix-toggle" role="tablist" ref={leadInd.ref}>
+                {leadInd.box && (
+                  <span
+                    className="slide-ind slide-ind-round"
+                    style={{
+                      transform: `translate(${leadInd.box.left}px, ${leadInd.box.top}px)`,
+                      width: leadInd.box.width,
+                      height: leadInd.box.height,
+                    }}
+                  />
                 )}
+                {(['posture', 'advisor'] as Lead[]).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-selected={lead === k}
+                    data-active={lead === k}
+                    className={`invite-tab${lead === k ? ' is-on' : ''}`}
+                    onClick={() => setLead(k)}
+                  >
+                    {TOPIC_TITLE[k]}
+                  </button>
+                ))}
+              </div>
+              <PieChart
+                key={lead}
+                label={`${TOPIC_TITLE[lead]}, each part shaded by ${TOPIC_TITLE[other].toLowerCase()}`}
+                slices={LEVELS.map((main) => {
+                  const subs = [5, 3, 1] as Level[]
+                  const parts = subs.map((sub) => ({
+                    sub,
+                    value: cell(main, sub),
+                    color: shade(MOOD[main].color, SHADE[sub]),
+                  }))
+                  return {
+                    label: LEVEL_LABEL[lead][main],
+                    value: parts.reduce((a, x) => a + x.value, 0),
+                    color: MOOD[main].color,
+                    icon: <img className="pie-face" src={MOOD[main].art} alt="" />,
+                    parts,
+                    sub: (
+                      <>
+                        {parts
+                          .filter((x) => x.value > 0)
+                          .map((x) => (
+                            <span key={x.sub}>
+                              <i className="pie-swatch" style={{ background: x.color }} aria-hidden />
+                              {x.value} {LEVEL_LABEL[other][x.sub].toLowerCase()}
+                            </span>
+                          ))}
+                      </>
+                    ),
+                  }
+                })}
               />
-              {/* The insight line: what to do about this card's finding. */}
-              <p className="gi-thread-insight">
-                <KnomeeMark size={18} color="var(--k-grape)" />
-                <span>{t.action}</span>
-              </p>
+              {/* The insight line: what to do about the answer that leads. */}
+              {leadThread && (
+                <p className="gi-thread-insight">
+                  <KnomeeMark size={18} color="var(--k-grape)" />
+                  <span>{leadThread.action}</span>
+                </p>
+              )}
             </div>
-          ))}
+          )}
         </div>
       </section>
       )}

@@ -240,6 +240,21 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+/* One card: the shaded pie and its toggle (gi-mix). */
+.gi-threads.is-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.gi-mix-toggle.invite-tabs {
+  align-self: flex-start;
+  margin: 0;
+}
+/* A full-width card: the pie and its legend keep the standard's measure,
+   centred, so the shares sit by their labels. */
+.gi-mix .pie-chart {
+  width: 100%;
+  max-width: 620px;
+  margin: 18px auto 14px;
+}
 .gi-thread {
   display: flex;
   flex-direction: column;
@@ -489,6 +504,17 @@
 /* On a phone the pie and its legend don't fit side by side (168px each and
    a 30px gap): the legend goes under the pie, the card's full width. */
 @media (max-width: 560px) {
+  /* The toggle takes the card's width, its two answers in equal halves, each
+     wrapping to two lines alike, so the sliding pill fits either. */
+  .gi-mix-toggle.invite-tabs {
+    display: flex;
+    align-self: stretch;
+  }
+  .gi-mix-toggle .invite-tab {
+    flex: 1 1 0;
+    padding: 8px 12px;
+    line-height: 1.3;
+  }
   .gi-thread .pie-chart {
     flex-direction: column;
     align-items: stretch;

@@ -61,6 +61,14 @@ advice for the conversation instead.
 
 ## Which two show (the selection rule)
 
+**Since 2026-12-02 (PR after #748) they are one pie.** The user's idea: one
+answer makes the slices (mood colours and faces), the other shades each slice
+(full colour = the best answer, 55% = the middle, 28% = the worst). A
+segmented toggle above the pie (Confidence with money · Belief an advisor
+would help) swaps which leads; the insight line is the leading answer's
+action. Each legend row lists its shades' counts ("3 unsure · 11 doubt it").
+Data: `crossSplit()` (rows that answered both).
+
 Always **Confidence with money**, then **Belief an advisor would help**
 (`SHOWN_TOPICS`). Both rules fire whenever two or more people answered, so
 both cards show; a topic nobody answered shows no card.
@@ -115,11 +123,11 @@ and the action under it say what was found. One title per topic
 
 Each rule's `headline` still says its finding; the card doesn't show it.
 
-## The (?) modal: "How These Charts Work"
+## The (?) modal: "How This Chart Works"
 
 The modal has two parts:
 
-- **Why these two:** each chart with the decision it settles. Confidence
+- **Why these two answers:** each chart with the decision it settles. Confidence
   with money: "Where to start: the basics, their money as it is today, or a
   plan." Belief an advisor would help: "When to ask for the meeting: now, or
   after you've shown what you see."
