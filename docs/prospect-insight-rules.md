@@ -67,8 +67,8 @@ answer makes the slices (mood colours and faces), the other shades each slice
 yellow and green step alike). Since PR #751 the shades show only on the
 slice being pointed at, a little apart; at rest the pie is the three mood
 slices (the user found the always-on shades "polluted"). A
-segmented toggle above the pie (Confidence with money · Belief an advisor
-would help) swaps which leads; the insight line is the leading answer's
+segmented toggle above the pie (Confidence with money · Help from advisor; renamed from "Belief an advisor
+would help" by the user) swaps which leads; the insight line is the leading answer's
 action. Labels say their question ("Uneasy with money", "Think an advisor
 would help"); the pointed-at slice's legend row asks the other question once,
 then counts its answers ("Advisor would help? 1 yes · 3 unsure · 10 no", or
@@ -78,13 +78,13 @@ Data: `crossSplit()` (rows that answered both). The demo book is set so every
 slice holds all three shades in both views (three rows' advisor answer set by
 hand in prospects.ts).
 
-Always **Confidence with money**, then **Belief an advisor would help**
+Always **Confidence with money**, then **Help from advisor**
 (`SHOWN_TOPICS`). Both rules fire whenever two or more people answered, so
 both cards show; a topic nobody answered shows no card.
 
 - Confidence with money says **where the first conversation starts**: the
   basics, their money as it is today, or a plan.
-- Belief an advisor would help says **when to ask for the meeting**: now, or
+- Help from advisor says **when to ask for the meeting**: now, or
   after showing what an advisor sees.
 
 Every other rule still runs and is ranked in `fired` (share × weight × 0.8 for
@@ -121,7 +121,7 @@ and the action under it say what was found. One title per topic
 | giving | Wanting to give back |
 | status | Wanting status |
 | posture | Confidence with money |
-| advisor | Belief an advisor would help |
+| advisor | Help from advisor |
 | resilience | Ability to weather a setback |
 | goals | Confidence in reaching their goals |
 | gap | Goal confidence vs. today's |
@@ -138,7 +138,7 @@ The modal has two parts:
 
 - **Why these two answers:** each chart with the decision it settles. Confidence
   with money: "Where to start: the basics, their money as it is today, or a
-  plan." Belief an advisor would help: "When to ask for the meeting: now, or
+  plan." Help from advisor: "When to ask for the meeting: now, or
   after you've shown what you see."
 - **For one tier:** click Ready Now, Considering or Nurture in Top Line
   Metrics, and the charts show only that tier's prospects.
