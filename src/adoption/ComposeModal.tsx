@@ -26,6 +26,7 @@ export function ComposePanel({
   brand,
   onSent,
   busy: busyRef,
+  perRecipient = [],
 }: {
   Compose: ComponentType<ComposeProps>
   /** The email as Alex's draft starts. */
@@ -37,6 +38,9 @@ export function ComposePanel({
   onSent: (sent: Sent) => void
   /** Set while a send is under way (the owner holds Esc meanwhile). */
   busy?: MutableRefObject<boolean>
+  /** Placeholders filled for each recipient as it goes out (First Name, when
+      it goes to several): never "missing", left as fields unless typed in. */
+  perRecipient?: string[]
 }) {
   const [edits, setEdits] = useState<InviteDraft | null>(null)
   const [fields, setFields] = useState<Record<string, string>>({})
@@ -58,10 +62,12 @@ export function ComposePanel({
     draft.signoff !== sample.signoff
   const valueOf = (k: string) => fields[k] ?? known[k] ?? ''
   const missing = placeholdersIn([draft.subject, draft.message, draft.signoff].join('\n')).filter(
-    (k) => !valueOf(k).trim(),
+    (k) => !valueOf(k).trim() && !perRecipient.includes(k),
   )
-  /** The words as they go out, every field filled in. */
-  const filled = (t: string) => t.replace(/\{\{([^}]+)\}\}/g, (_, k: string) => valueOf(k.trim()))
+  /** The words as they go out, every field filled in (a recipient's own
+      stays a placeholder until it is sent to them). */
+  const filled = (t: string) =>
+    t.replace(/\{\{([^}]+)\}\}/g, (all, k: string) => valueOf(k.trim()) || (perRecipient.includes(k.trim()) ? all : ''))
 
   useEffect(() => {
     panel.current?.querySelector<HTMLInputElement>('#invite-email')?.focus({ preventScroll: true })
@@ -137,6 +143,7 @@ export default function ComposeModal({
   brand,
   onSent,
   onClose,
+  perRecipient,
 }: {
   Compose: ComponentType<ComposeProps>
   title: string
@@ -146,6 +153,7 @@ export default function ComposeModal({
   brand: ClientBrand
   onSent: (sent: Sent) => void
   onClose: () => void
+  perRecipient?: string[]
 }) {
   const [leaving, leave] = useLeave()
   const busy = useRef(false)
@@ -186,6 +194,7 @@ export default function ComposeModal({
               brand={brand}
               onSent={onSent}
               busy={busy}
+              perRecipient={perRecipient}
             />
           </div>
         </div>

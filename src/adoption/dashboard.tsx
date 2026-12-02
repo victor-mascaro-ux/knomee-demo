@@ -28,8 +28,9 @@ export function NudgeCell({ text, sent, onNudge }: { text: string; sent: boolean
 }
 
 /** The Nudge alone, or "Nudged today" once sent: the end of Week 3's
-    Actionable Insights banner, which names who stopped part-way. */
-export function NudgeButton({ sent, onNudge }: { sent: boolean; onNudge: () => void }) {
+    Actionable Insights banner, which sends the link to every Incomplete
+    Profile below ("Nudge All" while more than one is left). */
+export function NudgeButton({ sent, onNudge, label = 'Nudge' }: { sent: boolean; onNudge: () => void; label?: string }) {
   if (sent)
     return (
       <span className="ad-nudged">
@@ -40,7 +41,7 @@ export function NudgeButton({ sent, onNudge }: { sent: boolean; onNudge: () => v
   return (
     <button className="ad-nudge-btn" type="button" data-ad-live onClick={onNudge}>
       <BellIcon />
-      Nudge
+      {label}
     </button>
   )
 }

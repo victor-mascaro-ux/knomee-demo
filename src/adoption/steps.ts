@@ -172,4 +172,19 @@ export const NUDGE_INVITED = {
   signoff: 'Alex',
 }
 
+/** Week 3: the insights banner's nudge to every Incomplete Profile at once,
+    some started, some only invited: words true for each. Each gets their own
+    email, their own first name in it. */
+export const NUDGE_ALL = {
+  subject: 'Your check-in',
+  message:
+    'Hi {{First Name}},\n\nA quick reminder about the check-in I sent. It only takes a few minutes, and your link picks up where you left off.',
+  cta: 'Finish My Check-In',
+  signoff: 'Alex',
+}
+
+/** Names in a line: "Priya", "Priya and Sam", "Priya, Sam and Jo". */
+export const andList = (xs: string[]) =>
+  xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
+
 export const firstName = (n: string) => String(n || '').trim().split(/\s+/)[0] || 'there'
