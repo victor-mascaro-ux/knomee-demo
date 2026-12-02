@@ -732,12 +732,40 @@ export function pickInsights(rows: Prospect[], scope: Scope): { threads: Thread[
   return { threads: picked.map(strip), fired: ranked.map(strip) }
 }
 
+/** Where an answer sits, worst to best: Uneasy · Building · Confident for
+    confidence with money, Doubt it · Unsure · Sure for an advisor's help. */
+export type Level = 1 | 3 | 5
+
+/** Confidence with money crossed with belief an advisor would help: how many
+    prospects gave each pair, `cells[confidence][belief]`. Only rows that
+    answered both. The one pie of Who you're reaching is drawn from it. */
+export interface CrossSplit {
+  n: number
+  cells: Record<Level, Record<Level, number>>
+}
+
+export function crossSplit(rows: Prospect[]): CrossSplit {
+  const zero = (): Record<Level, number> => ({ 1: 0, 3: 0, 5: 0 })
+  const cells: Record<Level, Record<Level, number>> = { 1: zero(), 3: zero(), 5: zero() }
+  let n = 0
+  for (const p of rows) {
+    const ps = posture(p.confidence)
+    const v = p.confidence?.[ADVISOR]
+    if (ps === 'Unrated' || typeof v !== 'number') continue
+    const c: Level = ps === 'Uneasy' ? 1 : ps === 'Working on it' ? 3 : 5
+    const b: Level = v < LOW ? 1 : v >= HIGH ? 5 : 3
+    cells[c][b] += 1
+    n += 1
+  }
+  return { n, cells }
+}
+
 /** The "Who you're reaching" cards, read off the given rows: the whole scored
     book, or one tier of it. */
-export function groupProfile(rows: Prospect[], scope: Scope = 'book'): GroupProfile {
+export function groupProfile(rows: Prospect[], scope: Scope = 'book'): GroupProfile & { cross: CrossSplit } {
   const scored = rows.filter((p) => p.kq !== null)
   const { threads, fired } = pickInsights(scored, scope)
-  return { size: scored.length, threads, fired }
+  return { size: scored.length, threads, fired, cross: crossSplit(scored) }
 }
 
 /* ── Compared with everyone on Knomee ────────────────────────────────────────

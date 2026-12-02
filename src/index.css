@@ -2732,6 +2732,33 @@ button.name-link-btn:hover .name-text {
   font-variant-numeric: tabular-nums;
   color: var(--grey-text);
 }
+/* A row with a second line (the slice's shades, by the other answer): the
+   line wraps under the label, and the face keeps to the first line. */
+.pie-legend li.has-sub {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+.pie-legend li.has-sub .pie-face {
+  align-self: flex-start;
+  margin-top: -1px;
+}
+.pie-sub {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-left: 33px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--grey-text);
+}
+.pie-sub > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
 
 .active-chart {
   width: 100%;
