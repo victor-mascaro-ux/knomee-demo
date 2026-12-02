@@ -45,21 +45,25 @@ export function NudgeInsights({ sent, onNudge }: { sent: boolean; onNudge: () =>
       defaultOpen
     >
       <p className="gi-callout ad-nudge-banner" data-ad-live>
-        <KnomeeMark size={18} color="var(--k-grape)" />
-        {sent ? (
-          <span>
-            <b>Sarah nudged today.</b> You’ll see when she finishes.
-          </span>
-        ) : (
-          <>
+        {/* The mark and the words are one group, the mark on the first
+            line; the group and the button are centred on each other. */}
+        <span className="ad-nudge-msg">
+          <KnomeeMark size={18} color="var(--k-grape)" />
+          {sent ? (
+            <span>
+              <b>Sarah nudged today.</b> You’ll see when she finishes.
+            </span>
+          ) : (
             <span>
               <b>Sarah stopped halfway.</b> Nudge her to finish before Friday.
             </span>
-            <button className="ad-nudge-btn" type="button" onClick={onNudge}>
-              <BellIcon />
-              Nudge
-            </button>
-          </>
+          )}
+        </span>
+        {!sent && (
+          <button className="ad-nudge-btn" type="button" onClick={onNudge}>
+            <BellIcon />
+            Nudge
+          </button>
         )}
       </p>
     </CollapsibleCard>

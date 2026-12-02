@@ -216,18 +216,29 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   height: 14px;
   flex: none;
 }
-/* Day 2's Actionable Insights: the banner, its icon top-aligned with the
-   words (the DS rule), and its Nudge at the end. */
+/* Day 2's Actionable Insights: the banner. Its mark and words are one
+   group, the mark on the words' first line (the DS rule); the group and the
+   Nudge at the end are centred on each other. */
 .adoption-demo .ad-nudge-banner {
   margin: 0;
+  align-items: center;
 }
-.adoption-demo .ad-nudge-banner > span {
+.adoption-demo .ad-nudge-msg {
   flex: 1;
-  align-self: center;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+/* The mark meets the first line: 18px on a 13px line of 1.55 (20px). */
+.adoption-demo .ad-nudge-msg > svg {
+  margin-top: 1px;
 }
 .adoption-demo .ad-nudge-banner .ad-nudge-btn {
   flex: none;
-  align-self: center;
+}
+.adoption-demo .ad-nudge-banner .ad-nudge-btn svg {
+  margin-top: 0;
 }
 
 /* A box to type in: the DS form field (white, 12px round, a 1.5px light
