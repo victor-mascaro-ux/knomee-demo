@@ -119,24 +119,24 @@ Each rule's `headline` still says its finding; the card doesn't show it.
 
 ## The (?) modal: "How These Charts Work"
 
-It takes the first chart on screen apart, using the advisor's own numbers.
-The three numbered parts are:
+The modal has three parts:
 
-1. **What they were asked:** the question, in the words the prospect saw.
-2. **How your N prospects answered:** the split as one bar, plus the top two
-   answers with their %.
-3. **What to do about it:** the chart's action.
+- **Why these four:** each chart on screen, with the reason it is there. The
+  purpose chart reads "Always first: it says who they are". Each of the others
+  shows its own finding in the advisor's numbers, such as "87% aren't
+  confident with money yet". One line below says the rest are what's true for
+  the most of your prospects, one chart per topic.
+- **For one tier:** click Ready Now, Considering or Nurture in Top Line
+  Metrics, and the charts show only that tier's prospects.
+- **The other N it can show:** chips.
 
-After that come two sentences on why these four, then chips for the other
-charts it can show.
+Three earlier versions were rejected:
 
-Two earlier versions were rejected:
+- A rules list.
+- An abstract flow with *Strongest* tags.
+- A "three parts" breakdown of one chart, called "dumb info".
 
-- A rules list was "a long boring list that no one will read".
-- An abstract flow ("their answers → a split → your next step", tagged
-  *Strongest*) got "I have no idea what this means" (2026-12-02).
-
-Explain with a real example, in plain words.
+Each time, every phrase had to say plainly what it means (2026-12-02).
 
 ## The Nudge banner (under the funnel)
 

@@ -549,24 +549,29 @@ function useFloatTip(text: string) {
   }
 }
 
-/* An email that keeps clear of the score beside it: cut with an ellipsis at
-   the column's edge, and shown whole on hover in a chip over its own spot
-   (Top Action's way), only when it was cut. */
-function EmailLine({ email }: { email: string }) {
+/* Text that keeps to its column: cut with an ellipsis at the column's edge,
+   and shown whole on hover in a chip over its own spot (Top Action's way),
+   only when it was cut. The tables' emails and headers. */
+function Clip({ text, className }: { text: string; className?: string }) {
   return (
     <span
-      className="email-line email-clip"
+      className={className ? `clip ${className}` : 'clip'}
       onMouseEnter={(e) => {
         const t = e.currentTarget.firstElementChild as HTMLElement | null
         e.currentTarget.classList.toggle('is-clipped', !!t && t.scrollWidth > t.clientWidth)
       }}
     >
-      <span className="email-text">{email}</span>
-      <span className="email-pop" aria-hidden>
-        {email}
+      <span className="clip-text">{text}</span>
+      <span className="clip-pop" aria-hidden>
+        {text}
       </span>
     </span>
   )
+}
+
+/* An email that keeps clear of the score beside it. */
+function EmailLine({ email }: { email: string }) {
+  return <Clip className="email-line" text={email} />
 }
 
 /* A row's Top Action once its person was nudged (Resend Invite Link, from
@@ -622,7 +627,9 @@ function ProspectsHead({
             aria-label="Select all prospects"
           />
         </th>
-        <th className="col-name">Name</th>
+        <th className="col-name">
+          <Clip text="Name" />
+        </th>
         <th className="col-kq" {...kqTip.host}>
           {kqTip.tip}
           <button
@@ -632,17 +639,27 @@ function ProspectsHead({
             disabled={off}
             aria-label="Sort by KQ score"
           >
-            KQ Score
+            <Clip text="KQ Score" />
             <span className={`th-caret ${sortDir ? 'is-active' : ''} ${sortDir === 'asc' ? 'is-asc' : ''}`}>
               <CaretDown />
             </span>
           </button>
         </th>
-        <th className="col-num">Intent</th>
-        <th className="col-num">Clarity</th>
-        <th className="col-num">Receptivity</th>
-        <th className="col-signup">Sign Up</th>
-        <th className="col-action">Top Action</th>
+        <th className="col-num">
+          <Clip text="Intent" />
+        </th>
+        <th className="col-num">
+          <Clip text="Clarity" />
+        </th>
+        <th className="col-num">
+          <Clip text="Receptivity" />
+        </th>
+        <th className="col-signup">
+          <Clip text="Sign Up" />
+        </th>
+        <th className="col-action">
+          <Clip text="Top Action" />
+        </th>
         <th className="col-bolt" />
         <th className="col-dots" />
       </tr>
@@ -1408,6 +1425,7 @@ function ClientsScreen({
   onOpenProfile: (c: Client) => void
   onOpenHousehold: () => void
 }) {
+  const krTip = useFloatTip('Knomee Relationship — the health of this client relationship')
   const allNames = clients.map((c) => c.name)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const toggle = (name: string) =>
@@ -1501,15 +1519,18 @@ function ClientsScreen({
                   aria-label="Select all clients"
                 />
               </th>
-              <th className="col-name">Name</th>
-              <th className="col-kr tt" data-tip="Knomee Relationship — the health of this client relationship">
+              <th className="col-name">
+                <Clip text="Name" />
+              </th>
+              <th className="col-kr" {...krTip.host}>
+                {krTip.tip}
                 <button
                   type="button"
                   className="th-sort th-sort-btn"
                   onClick={() => clickSort('kr')}
                   aria-label="Sort by KR score"
                 >
-                  KR Score
+                  <Clip text="KR Score" />
                   <span
                     className={`th-caret ${sort.col === 'kr' ? 'is-active' : ''} ${
                       sort.col === 'kr' && sort.dir === 'asc' ? 'is-asc' : ''
@@ -1526,7 +1547,7 @@ function ClientsScreen({
                   onClick={() => clickSort('household')}
                   aria-label="Sort by household"
                 >
-                  Household
+                  <Clip text="Household" />
                   <span
                     className={`th-caret ${sort.col === 'household' ? 'is-active' : ''} ${
                       sort.col === 'household' && sort.dir === 'asc' ? 'is-asc' : ''
@@ -1536,9 +1557,15 @@ function ClientsScreen({
                   </span>
                 </button>
               </th>
-              <th className="col-sentiment">Sentiment</th>
-              <th className="col-status">Status</th>
-              <th className="col-signin">Last Sign In</th>
+              <th className="col-sentiment">
+                <Clip text="Sentiment" />
+              </th>
+              <th className="col-status">
+                <Clip text="Status" />
+              </th>
+              <th className="col-signin">
+                <Clip text="Last Sign In" />
+              </th>
               <th className="col-dots" />
             </tr>
           </thead>

@@ -491,82 +491,41 @@
 .gi-rules-modal .modal-footer .btn {
   flex: 1;
 }
-/* How These Charts Work: one real chart taken apart. */
+/* How These Charts Work: each chart on screen, and why it is there. */
 .gi-rules-body {
   gap: 20px;
 }
-.gi-ex {
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.gi-ex-title {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--plum);
-}
-.gi-ex-parts {
+.gi-why {
   list-style: none;
   margin: 0;
   padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.gi-why li {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 2px;
+  padding: 10px 14px;
 }
-.gi-ex-parts li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
+.gi-why li + li {
+  border-top: 1px solid var(--line);
 }
-.gi-ex-parts li > div {
-  flex: 1;
-  min-width: 0;
+.gi-why b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--plum);
 }
-/* The part's number, top-aligned with its label. */
-.gi-ex-n {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--k-grape);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-}
-.gi-ex-k {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  color: var(--grey-text);
-}
-.gi-ex-parts p {
-  margin: 2px 0 0;
+.gi-why span {
   font-size: 14px;
   line-height: 1.45;
   color: var(--k-plum-ink);
 }
-.gi-ex-parts p b {
-  font-weight: 600;
-  color: var(--plum);
-}
-/* The split as one bar, in the pie's own fills. */
-.gi-ex-bar {
-  display: flex;
-  gap: 2px;
-  height: 10px;
-  margin: 4px 0 4px;
-  border-radius: 5px;
-  overflow: hidden;
-}
-.gi-ex-bar i {
-  flex-basis: 0;
+.gi-rules-note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--grey-text);
 }
 /* The rest it can show: quiet chips. */
 .gi-chips {

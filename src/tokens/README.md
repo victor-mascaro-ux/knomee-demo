@@ -43,6 +43,13 @@ small and diffable.
   row use `align-items: flex-start`; in a grid, `align-self: start` on the
   icon's cell. Nudge it down only to meet the first line's cap height.
 
+- **Text that doesn't fit its column clips, then shows whole on hover.** It
+  is cut with an ellipsis at the column's edge, keeping the cell's gutter, and
+  never runs into the next column. On hover it shows in full in a white chip
+  over its own spot (`Clip` in App.tsx; `.clip`, `.clip-text`, `.clip-pop`),
+  only when it was cut. This covers table emails and headers, and anything
+  else that runs out of room.
+
 - **An icon inside a circle reaches 0.8 of the radius.** Measure the
   drawing's farthest point from the centre (not its bounding box) and scale it
   so that point sits at 0.8R: 120 of 150 in the adventure icons' 300 disc, and
