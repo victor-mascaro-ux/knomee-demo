@@ -1874,6 +1874,152 @@ body:has(.adoption-demo .ad-notes.open) .app-toast {
   color: var(--k-muted);
 }
 
+/* ── Implementation Tasks: the panel's button, and its modal ───────────── */
+/* The button: the Nudge's outline (plum on white), the panel's width. */
+.adoption-demo .ad-tasks-btn {
+  width: 100%;
+  height: 40px;
+  margin: 0 0 18px;
+  padding: 0 14px;
+  border: 1px solid var(--k-plum);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--k-plum);
+  font-size: 14px;
+  gap: 8px;
+}
+.adoption-demo .ad-tasks-btn:hover {
+  background: var(--k-plum-wash);
+}
+.adoption-demo .ad-tasks-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+/* The DS modal, wider for a list, as tall as its content up to the window;
+   the list scrolls under its tabs. */
+.adoption-demo .ad-tasks-modal {
+  width: 820px;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+}
+/* The coloured header keeps its height; the body gives way. */
+.adoption-demo .ad-tasks-modal > .modal-header {
+  flex: none;
+}
+.adoption-demo .ad-tasks-modal:focus {
+  outline: none;
+}
+.adoption-demo .ad-tasks-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.adoption-demo .ad-tasks-intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--grey-text);
+}
+.adoption-demo .ad-tasks-tabs {
+  flex: none;
+  gap: 18px;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+.adoption-demo .ad-tasks-n {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--pearl);
+  color: var(--grey-text);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.adoption-demo .ad-tasks-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 -24px;
+  padding: 18px 24px 24px;
+}
+.adoption-demo .ad-tasks-group + .ad-tasks-group {
+  margin-top: 26px;
+}
+.adoption-demo .ad-tasks-group h3 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--plum);
+}
+.adoption-demo .ad-tasks-who {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  color: var(--grey-text);
+}
+.adoption-demo .ad-tasks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.adoption-demo .ad-task {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.adoption-demo .ad-task:first-child {
+  border-top: 0;
+}
+.adoption-demo .ad-task b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+.adoption-demo .ad-task p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #3b3f46;
+}
+/* Its steps: the panel's day pills, as links to the step. */
+.adoption-demo .ad-task-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+}
+.adoption-demo .ad-task-step {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: #ece6f4;
+  color: var(--k-grape);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.adoption-demo .ad-task-step:hover {
+  background: var(--k-grape);
+  color: #fff;
+}
+.adoption-demo .ad-task-step:focus-visible {
+  outline: 2px solid var(--k-grape);
+  outline-offset: 2px;
+}
+.adoption-demo .ad-task-step.is-all {
+  background: var(--pearl);
+  color: var(--grey-text);
+  cursor: default;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* The drawer slides; its list stays shown until it has slid away. */
   .adoption-demo .ad-notes {

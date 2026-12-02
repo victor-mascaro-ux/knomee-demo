@@ -45,6 +45,12 @@ export const ChatIcon = () => (
   </svg>
 )
 
+export const ListIcon = () => (
+  <svg viewBox="0 0 24 24" {...line} strokeWidth="2" aria-hidden>
+    <path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5" />
+  </svg>
+)
+
 export const BellIcon = () => (
   <svg viewBox="0 0 24 24" {...line} strokeWidth="2" aria-hidden>
     <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
