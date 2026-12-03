@@ -18,7 +18,7 @@ import { createPortal } from 'react-dom'
 import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
-import { BoltIcon, ChartIcon, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon } from './icons'
+import { BoltIcon, ChartIcon, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon, SendIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import { useSlideIndicator } from '../useSlideIndicator'
 import useFloatTip from './useFloatTip'
@@ -318,8 +318,16 @@ export default function ProspectGroupInsights({
     >
       {/* 1 · The funnel. It always counts everyone: a tier only exists once
           someone completes, so the bar above cannot narrow it. Each step's
-          pill is its share of the step before. */}
+          pill is its share of the step before. Headed like the sections
+          under it: icon, title, and what it counts on the right. */}
       <section className={`gi-sec${focus ? ' is-lensed' : ''}`}>
+        <div className="gi-head">
+          <h3 className="gi-title has-icon">
+            <SendIcon color="var(--k-grape)" />
+            <span>How your invitations are doing</span>
+          </h3>
+          <span className="gi-sub">All time</span>
+        </div>
         <ol className="gi-funnel">
           {steps.map((s, i) => (
             <li

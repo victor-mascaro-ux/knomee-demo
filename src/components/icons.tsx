@@ -70,6 +70,19 @@ export function LensIcon({ color = 'currentColor' }: { color?: string }) {
 
 /* The one behind is cut where the front one overlaps it, so both stay solid
    and the pair still reads as two. */
+/* Invitations sent: a paper plane, solid like PeopleIcon and ChartIcon, so
+   the Actionable Insights section heads are one set, each its own
+   silhouette. Its two wings part along the fold. */
+export function SendIcon({ color = 'currentColor' }: { color?: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path d="M1.4 8.4 16.6 1.4 7.3 10.5z" fill={color} />
+      <path d="M8.6 11.4 16.6 1.4l-4 15.2z" fill={color} />
+      <path d="M7.2 11.8 8 12.6l-1.6 3.6z" fill={color} />
+    </svg>
+  )
+}
+
 export function PeopleIcon({ color = 'currentColor' }: { color?: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
