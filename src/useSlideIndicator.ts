@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
 
 export type IndicatorBox = { left: number; top: number; width: number; height: number }
 
@@ -9,12 +9,17 @@ export type IndicatorBox = { left: number; top: number; width: number; height: n
  * active key changes and whenever the container resizes or reflows (wrapping,
  * font swap). The container must be `position: relative` so offsets are
  * measured against it.
+ *
+ * The ref is a callback kept in state, so a container that is replaced (its
+ * parent remounted under a new key, as Who you're reaching is when the tier
+ * filter changes) is measured afresh. A ref object kept watching the old,
+ * detached one, whose items measure 0 wide, and the highlight vanished.
  */
 export function useSlideIndicator<T extends HTMLElement = HTMLDivElement>(activeKey: string) {
-  const ref = useRef<T>(null)
+  const [nav, setNav] = useState<T | null>(null)
+  const ref = useCallback((el: T | null) => setNav(el), [])
   const [box, setBox] = useState<IndicatorBox | null>(null)
   useLayoutEffect(() => {
-    const nav = ref.current
     if (!nav) return
     const measure = () => {
       const el = nav.querySelector<HTMLElement>('[data-active="true"]')
@@ -32,6 +37,6 @@ export function useSlideIndicator<T extends HTMLElement = HTMLDivElement>(active
       window.removeEventListener('resize', measure)
       window.clearTimeout(t)
     }
-  }, [activeKey])
+  }, [activeKey, nav])
   return { ref, box }
 }

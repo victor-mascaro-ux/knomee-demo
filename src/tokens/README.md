@@ -152,7 +152,8 @@ small and diffable.
   out, its shades a little apart, with the counts under its legend label
   (`sub`): the other question once, then a word per answer (“Advisor would
   help? 1 yes · 3 unsure · 10 no”). Each label says its question (“Uneasy
-  with money”), never a bare “Uneasy” or “Sure”. Always on, the shades were “polluted”. When the
+  with money”), never a bare “Uneasy” or “Sure”. A pie of people shows the
+  count beside the share of the row that is out, “36% (14)” (`counts`). Always on, the shades were “polluted”. When the
   pointer leaves, the slice snaps back in place: no fade, no flash. The
   Clients dashboard’s confidence pie and My Prospects’ Actionable Insights
   are this; so is any new pie.

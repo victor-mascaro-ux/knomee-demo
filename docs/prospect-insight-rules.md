@@ -107,7 +107,13 @@ to do, concretely, and a short why. It never cross-references other answers
   "An advisor improves my confidence", 4.2). They follow the tier bar like
   the pie; under five people they don't show. The section below the pie
   (what money is for, the three confidence questions, its finding) was
-  removed at the user's request.
+  removed at the user's request. Since PR #758 the card ends in an insight
+  line for the widest gap of 0.2 or more (`VS_ACTION`): for the whole book
+  about the invite ("Say in your invite what you'd look at first. Yours are
+  less sure an advisor helps than most on Knomee."), inside a tier about the
+  conversation; under 0.2 both ways, "Keep your invite as it is".
+- Pointing at a pie slice or legend row shows its count beside its share:
+  "36% (14)" (PieChart `counts`).
 - **KQ, Intent, Clarity, Receptivity per person.** These are table columns.
   Intent and Clarity are used only in combination (the vision rules).
 - **Outlook concerns and hopes, Future You places and people.** Knomee asks

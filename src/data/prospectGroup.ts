@@ -788,8 +788,42 @@ export interface CompareRow {
 
 export interface VsKnomee {
   rows: CompareRow[]
+  /** The insight line: what to do about the widest gap, and why. */
+  action: string
   /** Who "everyone" is, for the help tip. */
   basis: string
+}
+
+/* An average this far off Knomee's, either way, is a difference worth acting
+   on. Under it, the book answers like everyone. */
+const VS_GAP = 0.2
+
+/* What to do about the widest gap. The whole book's lines are about who the
+   invites reach and what they say; a tier's people have finished, so its
+   lines are about the conversation. */
+const VS_ACTION: Record<Scope, Record<'posture' | 'advisor', Record<'lower' | 'higher', string>> & { same: string }> = {
+  book: {
+    advisor: {
+      lower: 'Say in your invite what you’d look at first. Yours are less sure an advisor helps than most on Knomee.',
+      higher: 'Ask for the meeting in your first message. Yours believe an advisor helps more than most on Knomee.',
+    },
+    posture: {
+      lower: 'Invite them to see where their money stands today, not to plan. Yours feel less sure of it than most on Knomee.',
+      higher: 'Invite them to plan what’s next. Yours feel surer of their money than most on Knomee.',
+    },
+    same: 'Keep your invite as it is. Yours answer much like everyone on Knomee.',
+  },
+  tier: {
+    advisor: {
+      lower: 'Show what you’d look at first, then ask to meet. They’re less sure an advisor helps than most on Knomee.',
+      higher: 'Ask for the meeting now. They believe an advisor helps more than most on Knomee.',
+    },
+    posture: {
+      lower: 'Start from where their money is today. They feel less sure of it than most on Knomee.',
+      higher: 'Start from their plans. They feel surer of their money than most on Knomee.',
+    },
+    same: 'Talk to them as you would anyone on Knomee: they answer much like everyone.',
+  },
 }
 
 /* A band's label carries its range of the five-question total, 5–25:
@@ -801,7 +835,7 @@ function bandMid(label: string): number | null {
   return under ? (5 + Number(under[1]) - 1) / 2 : null
 }
 
-export function reachingVsKnomee(rows: Prospect[]): VsKnomee | null {
+export function reachingVsKnomee(rows: Prospect[], scope: Scope = 'book'): VsKnomee | null {
   const scored = rows.filter((p) => p.kq !== null)
   const card = evidence.find((e) => e.key === 'confidence')
   if (!card || scored.length < 5) return null
@@ -815,11 +849,13 @@ export function reachingVsKnomee(rows: Prospect[]): VsKnomee | null {
   const advisor = scored.map((p) => p.confidence?.[ADVISOR]).filter((v): v is number => typeof v === 'number')
   const pairs = [
     {
+      topic: 'posture' as const,
       label: TOPIC_TITLE.posture,
       you: confidence.length ? mean(confidence) : null,
       all: weight ? bands.reduce((a, b) => a + b.mid * b.pct, 0) / weight / 5 : null,
     },
     {
+      topic: 'advisor' as const,
       label: TOPIC_TITLE.advisor,
       you: advisor.length ? 1 + mean(advisor) / 25 : null,
       all: advisorAll ? Number(advisorAll.display) : null,
@@ -831,8 +867,14 @@ export function reachingVsKnomee(rows: Prospect[]): VsKnomee | null {
       : [{ label, you: you / 5, all: all / 5, youText: you.toFixed(1), allText: all.toFixed(1) }],
   )
   if (!out.length) return null
+  const widest = pairs
+    .flatMap((x) => (x.you === null || x.all === null ? [] : [{ topic: x.topic, gap: x.you - x.all }]))
+    .filter((x) => Math.abs(x.gap) >= VS_GAP)
+    .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0]
+  const lines = VS_ACTION[scope]
   return {
     rows: out,
+    action: widest ? lines[widest.topic][widest.gap < 0 ? 'lower' : 'higher'] : lines.same,
     basis: `Average answer, of 5. Everyone on Knomee: ${card.n} Confidence respondents, anonymized, ${evidenceMeta.period}. Confidence with money is set beside their overall confidence.`,
   }
 }
