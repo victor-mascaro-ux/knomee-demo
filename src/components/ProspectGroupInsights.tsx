@@ -1,7 +1,8 @@
 /* My Prospects' Actionable Insights: the prospects as a group. How the
    advisor's invitations are doing (a funnel, always the whole book), who they
    are reaching (read from the prospects' own answers, narrowed by the tier bar
-   above, and set beside everyone on Knomee). One person's reading and next step is the table's job; the only
+   above) and, beside it, how they compare with everyone on Knomee. One
+   person's reading and next step is the table's job; the only
    name here is the Nudge banner's under the funnel (the adoption demo's Day 2
    banner, brought into the product): someone who stopped halfway, and one
    button to bring them back. Every figure comes from prospectGroup.ts.
@@ -17,7 +18,7 @@ import { createPortal } from 'react-dom'
 import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
-import { BoltIcon, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon } from './icons'
+import { BoltIcon, ChartIcon, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import { useSlideIndicator } from '../useSlideIndicator'
 import useFloatTip from './useFloatTip'
@@ -153,19 +154,11 @@ const SHADES: Record<Level, Record<Level, string>> = {
   5: { 5: '#a0f040', 3: '#b6f479', 1: '#cbf8a3' },
 }
 
-/* Beside the pie: its two answers, the advisor's people over everyone on
-   Knomee, each an average of 5. */
+/* The pie's two answers, the advisor's people over everyone on Knomee, each
+   an average of 5. */
 function VsBars({ vs }: { vs: VsKnomee }) {
   return (
-    <div className="gi-vs">
-      <div className="gi-vs-head">
-        <span className="gi-kicker">
-          You vs. everyone on Knomee <HelpTip text={vs.basis} />
-        </span>
-        <span className="gi-legend" aria-hidden>
-          <i className="is-you" /> You <i className="is-all" /> Knomee
-        </span>
-      </div>
+    <div className="gi-thread gi-vs">
       {vs.rows.map((r) => (
         <div className="gi-cmp-row" key={r.label}>
           <span className="gi-cmp-label">{r.label}</span>
@@ -415,6 +408,12 @@ export default function ProspectGroupInsights({
         {focus && <p className="gi-note">Not filtered by tier.</p>}
       </section>
 
+      {/* 2 and 3, side by side while the card is wide enough: who they are,
+          and how that compares with everyone on Knomee. Each its own section;
+          narrower, the comparison goes under. */}
+      {(group.threads.length > 0 || vs) && (
+      <div className="gi-pair-box">
+      <div className={`gi-pair${group.threads.length > 0 && vs ? ' is-two' : ''}`}>
       {/* 2 · Who they are, from their own answers. Keyed by tier, so the
           cards arrive again when the tier bar changes them. A book too small
           for any reading has no section. */}
@@ -474,7 +473,6 @@ export default function ProspectGroupInsights({
                   </button>
                 ))}
               </div>
-              <div className="gi-mix-row">
               <PieChart
                 key={lead}
                 label={`${TOPIC_TITLE[lead]}, each part shaded by ${TOPIC_TITLE[other].toLowerCase()}`}
@@ -507,8 +505,6 @@ export default function ProspectGroupInsights({
                   }
                 })}
               />
-              {vs && <VsBars vs={vs} />}
-              </div>
               {/* The insight line: what to do about the answer that leads. */}
               {leadThread && (
                 <p className="gi-thread-insight">
@@ -520,6 +516,27 @@ export default function ProspectGroupInsights({
           )}
         </div>
       </section>
+      )}
+
+      {/* 3 · The same two answers beside everyone who took the Confidence
+          Adventure. It follows the tier bar with the pie. */}
+      {vs && (
+        <section className="gi-sec">
+          <div className="gi-head">
+            <h3 className="gi-title has-icon">
+              <ChartIcon color="var(--k-grape)" />
+              <span>You vs. everyone on Knomee</span>
+              <HelpTip text={vs.basis} />
+            </h3>
+            <span className="gi-legend" aria-hidden>
+              <i className="is-you" /> You <i className="is-all" /> Knomee
+            </span>
+          </div>
+          <VsBars vs={vs} key={tierId ?? 'all'} />
+        </section>
+      )}
+      </div>
+      </div>
       )}
 
       {rulesOpen && <RulesModal threads={group.threads} onClose={() => setRulesOpen(false)} />}

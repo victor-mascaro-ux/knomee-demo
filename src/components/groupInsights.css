@@ -5,10 +5,42 @@
 .gi-body {
   gap: 0;
 }
-.gi-sec + .gi-sec {
+.gi-sec + .gi-sec,
+.gi-sec + .gi-pair-box {
   margin-top: 22px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
+}
+/* Who you're reaching and You vs. everyone on Knomee: two sections side by
+   side while the card fits both (each needs ~480px for the pie and its
+   legend), their cards the same height. Narrower, one under the other, the
+   usual line between them. */
+.gi-pair-box {
+  container-type: inline-size;
+}
+.gi-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gi-pair > .gi-sec {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gi-pair > .gi-sec > .gi-threads,
+.gi-pair > .gi-sec > .gi-thread {
+  flex: 1;
+}
+@container (min-width: 980px) {
+  .gi-pair.is-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .gi-pair.is-two > .gi-sec + .gi-sec {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 .gi-head {
   display: flex;
@@ -245,58 +277,18 @@
   align-self: flex-start;
   margin: 0;
 }
-/* The pie and its legend, then the same two answers beside everyone on
-   Knomee. Side by side while the card is wide enough for both; narrower, the
-   bars go under the pie. A pie alone keeps the standard's measure, centred,
-   so the shares sit by their labels. */
-.gi-mix {
-  container-type: inline-size;
-}
-.gi-mix-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px 56px;
-  margin: 18px 0 14px;
-}
+/* The pie and its legend keep the standard's measure, centred, so the
+   shares sit by their labels. */
 .gi-mix .pie-chart {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 560px;
+  width: 100%;
+  max-width: 620px;
+  margin: 18px auto 14px;
 }
+/* You vs. everyone on Knomee's card: its two answers' bars, on the middle of
+   a card as tall as the pie's. */
 .gi-vs {
-  flex: 0 1 320px;
-  min-width: 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.gi-vs-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-.gi-vs-head .help-tip {
-  margin-left: 4px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-@container (max-width: 820px) {
-  .gi-mix-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .gi-mix .pie-chart {
-    width: 100%;
-    max-width: 620px;
-    align-self: center;
-  }
-  .gi-vs {
-    flex: none;
-    min-width: 0;
-  }
+  justify-content: center;
+  gap: 18px;
 }
 .gi-thread {
   display: flex;
@@ -482,9 +474,6 @@
     opacity: 0;
     transform: rotate(-120deg) scale(0.5);
   }
-}
-.gi-card .collapse.open .gi-vs {
-  animation: giRise 0.45s ease 0.3s backwards;
 }
 .gi-card .collapse.open .gi-cmp-bar i {
   animation: giGrow 0.65s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.45s backwards;
