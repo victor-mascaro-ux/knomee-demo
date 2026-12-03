@@ -105,7 +105,7 @@ export default function ProspectProfileScreen({
       put it there. `joy` is what Financial Joy handed back, once it has. */
   fresh?: {
     joy: JoyAnswers | null
-    /** What she put in "A little about you". Either one left blank is no row
+    /** Where she lives and works. Either one left blank is no row
         on her rail. */
     about?: { location: string; occupation: string }
     done?: Record<string, string>
