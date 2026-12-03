@@ -98,8 +98,14 @@ to do, concretely, and a short why. It never cross-references other answers
 
 ## Not included, and why
 
-- **Comparisons with everyone on Knomee.** They have their own section below
-  the cards.
+- **Comparisons with everyone on Knomee**, but for the pie's two answers.
+  Since PR #755 they sit beside the pie ("You vs. everyone on Knomee"):
+  Confidence with money and Help from advisor, each the pie's people's
+  average of 5 over Knomee's (the overall confidence band per question, and
+  "An advisor improves my confidence", 4.2). They follow the tier bar like
+  the pie; under five people they don't show. The section below the pie
+  (what money is for, the three confidence questions, its finding) was
+  removed at the user's request.
 - **KQ, Intent, Clarity, Receptivity per person.** These are table columns.
   Intent and Clarity are used only in combination (the vision rules).
 - **Outlook concerns and hopes, Future You places and people.** Knomee asks

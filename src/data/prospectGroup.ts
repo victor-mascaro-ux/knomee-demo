@@ -14,9 +14,9 @@
 // Anything a bar or a number already shows is not said again in a sentence.
 
 import { prospects, type Prospect } from './prospects'
-import { modelClusters, outcomes } from './analytics'
+import { outcomes } from './analytics'
 import { evidence, evidenceMeta } from './evidence'
-import { posture, purposeFamily, type Posture, type PurposeFamily } from './prospectSegments'
+import { posture, postureMean, purposeFamily, type Posture, type PurposeFamily } from './prospectSegments'
 
 /* ── How your invitations are doing ──────────────────────────────────────────
    Clicked your link → Started an Adventure → Completed → Converted.
@@ -768,15 +768,14 @@ export function groupProfile(rows: Prospect[], scope: Scope = 'book'): GroupProf
   return { size: scored.length, threads, fired, cross: crossSplit(scored) }
 }
 
-/* ── Compared with everyone on Knomee ────────────────────────────────────────
-   "Am I reaching the people I meant to?" has no target to score against: what
-   an advisor says they enjoy working with (business owners, retirees…) is
-   never asked of a prospect. What Knomee can say is how this book differs
-   from everyone who takes the same Adventures: the anonymized respondents in
-   evidence.ts and analytics.ts. Like for like only: each family's share of the
-   book against its share of the 404 Financial Joy respondents, and the
-   average of the same three Confidence questions against the 607 who answered
-   them. Only the whole book is compared: the respondents have no tiers. */
+/* ── Beside everyone on Knomee ───────────────────────────────────────────────
+   Who you're reaching, set beside everyone who took the Confidence Adventure:
+   the pie's two answers, each an average on Knomee's 1–5. Help from an advisor
+   is the very question the respondents were asked ("An advisor improves my
+   confidence"); confidence with money sits beside their overall confidence
+   band, as an average per question. Your side is the pie's own people (one
+   tier, when the tier bar is on one); the respondents have no tiers. Under
+   five people, no comparison. */
 
 export interface CompareRow {
   label: string
@@ -787,102 +786,53 @@ export interface CompareRow {
   allText: string
 }
 
-export interface Comparison {
-  joy: CompareRow[]
-  confidence: CompareRow[]
-  finding: string
-  action: string | null
+export interface VsKnomee {
+  rows: CompareRow[]
   /** Who "everyone" is, for the help tip. */
   basis: string
 }
 
-/* A family must sit at least this many points off Knomee's share to be named. */
-const FAMILY_GAP = 5
-/* And a 1–5 average at least this far off. */
-const SCORE_GAP = 0.2
+/* A band's label carries its range of the five-question total, 5–25:
+   "Confident (20–22)", or "Very low (<10)". */
+function bandMid(label: string): number | null {
+  const range = label.match(/\((\d+)–(\d+)\)/)
+  if (range) return (Number(range[1]) + Number(range[2])) / 2
+  const under = label.match(/\(<(\d+)\)/)
+  return under ? (5 + Number(under[1]) - 1) / 2 : null
+}
 
-/* The Confidence questions as the respondents were asked them (evidence.ts),
-   each with its slider in the app's order. */
-const CONFIDENCE_ITEMS = [
-  { asked: 'I can achieve my goals', slider: GOALS, label: 'Reaching their goals' },
-  { asked: 'I can weather a shock', slider: RESILIENCE, label: 'Weathering a setback' },
-  { asked: 'An advisor improves my confidence', slider: ADVISOR, label: 'An advisor would help' },
-]
-
-const pctText = (x: number) => (x > 0 && x < 0.01 ? '<1%' : `${Math.round(x * 100)}%`)
-const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-export function knomeeComparison(rows: Prospect[] = prospects): Comparison | null {
+export function reachingVsKnomee(rows: Prospect[]): VsKnomee | null {
   const scored = rows.filter((p) => p.kq !== null)
-
-  /* What they want money for: each family's share, here and across Knomee. */
-  const model = modelClusters.B
-  const fams = scored
-    .map((p) => purposeFamily(p.joy))
-    .filter((f): f is Exclude<PurposeFamily, 'Unstated'> => f !== 'Unstated')
-  const families = (Object.keys(WANTS) as Exclude<PurposeFamily, 'Unstated'>[])
-    .map((f) => {
-      const knomee = model.segs.find((s) => s.name === f)?.scored
-      if (knomee == null || !fams.length) return null
-      const you = count(fams, (x) => x === f) / fams.length
-      const all = knomee / model.n
-      return { f, you, all, gap: (you - all) * 100 }
-    })
-    .filter((x): x is NonNullable<typeof x> => !!x && Math.abs(x.gap) >= FAMILY_GAP)
-    .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))
-    .slice(0, 3)
-  const top = Math.max(...families.flatMap((x) => [x.you, x.all]), 0.01)
-  const joy: CompareRow[] = families.map(({ f, you, all }) => ({
-    label: capFirst(WANTS[f]),
-    you: you / top,
-    all: all / top,
-    youText: pctText(you),
-    allText: pctText(all),
-  }))
-
-  /* How confident they are: the same questions' averages, on Knomee's 1–5. */
   const card = evidence.find((e) => e.key === 'confidence')
-  const items = CONFIDENCE_ITEMS.flatMap((it) => {
-    const row = card?.secondary?.rows.find((r) => r.label === it.asked)
-    const xs = scored.map((p) => p.confidence?.[it.slider]).filter((v): v is number => typeof v === 'number')
-    if (!row || !xs.length) return []
-    const all = Number(row.display)
-    const you = 1 + mean(xs) / 25
-    return [{ ...it, you, all, gap: you - all }]
+  if (!card || scored.length < 5) return null
+  const bands = card.primary.rows.flatMap((r) => {
+    const mid = bandMid(r.label)
+    return mid === null ? [] : [{ mid, pct: r.pct }]
   })
-  const confidence: CompareRow[] = items.map((it) => ({
-    label: it.label,
-    you: it.you / 5,
-    all: it.all / 5,
-    youText: it.you.toFixed(1),
-    allText: it.all.toFixed(1),
-  }))
-
-  if (!joy.length && !confidence.length) return null
-
-  /* One sentence, from the rows above: the biggest shortfall, the biggest
-     excess, and confidence only where every question leans the same way. */
-  const under = families.find((x) => x.gap < 0)
-  const over = families.filter((x) => x.gap > 0).sort((a, b) => b.gap - a.gap)[0]
-  const lower = items.length > 0 && items.every((x) => x.gap <= -SCORE_GAP)
-  const higher = items.length > 0 && items.every((x) => x.gap >= SCORE_GAP)
-  const mix = [under && `fewer want ${WANTS[under.f]}`, over && `more want ${WANTS[over.f]}`].filter(
-    (c): c is string => !!c,
+  const weight = bands.reduce((a, b) => a + b.pct, 0)
+  const advisorAll = card.secondary?.rows.find((r) => r.label === 'An advisor improves my confidence')
+  const confidence = scored.map((p) => postureMean(p.confidence)).filter((v): v is number => v !== null)
+  const advisor = scored.map((p) => p.confidence?.[ADVISOR]).filter((v): v is number => typeof v === 'number')
+  const pairs = [
+    {
+      label: TOPIC_TITLE.posture,
+      you: confidence.length ? mean(confidence) : null,
+      all: weight ? bands.reduce((a, b) => a + b.mid * b.pct, 0) / weight / 5 : null,
+    },
+    {
+      label: TOPIC_TITLE.advisor,
+      you: advisor.length ? 1 + mean(advisor) / 25 : null,
+      all: advisorAll ? Number(advisorAll.display) : null,
+    },
+  ]
+  const out: CompareRow[] = pairs.flatMap(({ label, you, all }) =>
+    you === null || all === null
+      ? []
+      : [{ label, you: you / 5, all: all / 5, youText: you.toFixed(1), allText: all.toFixed(1) }],
   )
-  const finding =
-    [
-      mix.length ? `${capFirst(mix.join(', '))}.` : '',
-      lower ? 'Less confident overall.' : higher ? 'More confident overall.' : '',
-    ]
-      .filter(Boolean)
-      .join(' ') || 'Much like everyone on Knomee.'
-
-  const confidenceN = card?.n
+  if (!out.length) return null
   return {
-    joy,
-    confidence,
-    finding,
-    action: under ? `Want more of them? Put ${WANTS[under.f]} in your invite’s subject line and first sentence.` : null,
-    basis: `Everyone on Knomee: ${model.n} Financial Joy${confidenceN ? ` and ${confidenceN} Confidence` : ''} respondents, anonymized, ${evidenceMeta.period}.`,
+    rows: out,
+    basis: `Average answer, of 5. Everyone on Knomee: ${card.n} Confidence respondents, anonymized, ${evidenceMeta.period}. Confidence with money is set beside their overall confidence.`,
   }
 }

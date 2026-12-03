@@ -215,15 +215,12 @@
 .gi-callout-act svg {
   margin-top: 0;
 }
-/* A tier is focused: the funnel and the Knomee comparison cannot narrow with
-   it, so they step back. */
+/* A tier is focused: the funnel cannot narrow with it, so it steps back. */
 .gi-funnel,
-.gi-compare,
 .gi-callout {
   transition: opacity 0.3s ease;
 }
 .gi-sec.is-lensed .gi-funnel,
-.gi-sec.is-lensed .gi-compare,
 .gi-sec.is-lensed .gi-callout:not(.gi-ready) {
   opacity: 0.5;
 }
@@ -248,12 +245,58 @@
   align-self: flex-start;
   margin: 0;
 }
-/* A full-width card: the pie and its legend keep the standard's measure,
-   centred, so the shares sit by their labels. */
+/* The pie and its legend, then the same two answers beside everyone on
+   Knomee. Side by side while the card is wide enough for both; narrower, the
+   bars go under the pie. A pie alone keeps the standard's measure, centred,
+   so the shares sit by their labels. */
+.gi-mix {
+  container-type: inline-size;
+}
+.gi-mix-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px 56px;
+  margin: 18px 0 14px;
+}
 .gi-mix .pie-chart {
-  width: 100%;
-  max-width: 620px;
-  margin: 18px auto 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 560px;
+}
+.gi-vs {
+  flex: 0 1 320px;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gi-vs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.gi-vs-head .help-tip {
+  margin-left: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+@container (max-width: 820px) {
+  .gi-mix-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gi-mix .pie-chart {
+    width: 100%;
+    max-width: 620px;
+    align-self: center;
+  }
+  .gi-vs {
+    flex: none;
+    min-width: 0;
+  }
 }
 .gi-thread {
   display: flex;
@@ -297,11 +340,7 @@
   color: var(--plum);
 }
 
-/* ── Compared with everyone on Knomee ── */
-.gi-title .help-tip {
-  margin-left: 4px;
-  vertical-align: 1px;
-}
+/* ── Beside everyone on Knomee ── */
 .gi-legend {
   display: inline-flex;
   align-items: center;
@@ -324,19 +363,6 @@
 .gi-legend i.is-all,
 .gi-cmp-bar.is-all i {
   background: var(--k-stone);
-}
-.gi-compare {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px var(--grid-gutter);
-}
-.gi-cmp-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
 }
 .gi-cmp-row {
   display: flex;
@@ -457,7 +483,7 @@
     transform: rotate(-120deg) scale(0.5);
   }
 }
-.gi-card .collapse.open .gi-cmp-group {
+.gi-card .collapse.open .gi-vs {
   animation: giRise 0.45s ease 0.3s backwards;
 }
 .gi-card .collapse.open .gi-cmp-bar i {
@@ -467,11 +493,6 @@
   animation-delay: 0.55s;
 }
 
-@media (max-width: 1100px) {
-  .gi-compare {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 760px) {
   .gi-funnel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -522,6 +543,11 @@
   }
   .gi-thread .pie {
     align-self: center;
+  }
+  /* Under the pie, the legend drops the list's inset: its faces share the
+     card's left edge with the bars below. */
+  .gi-thread .pie-legend {
+    padding-left: 0;
   }
   .gi-thread .pie-legend {
     min-width: 0;
