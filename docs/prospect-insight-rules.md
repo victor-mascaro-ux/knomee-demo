@@ -72,7 +72,7 @@ would help" by the user) swaps which leads; the insight line is the leading answ
 action. Labels say their question ("Uneasy with money", "Think an advisor
 would help"); the pointed-at slice's legend row asks the other question once,
 then counts its answers ("Advisor would help? 1 yes · 3 unsure · 10 no", or
-"With money: 3 confident · 8 building · 1 uneasy"). Bare "Uneasy" and "1
+"Confidence with money: 3 confident · 8 building · 1 uneasy"). Bare "Uneasy" and "1
 sure" left the user asking what they meant.
 Data: `crossSplit()` (rows that answered both). The demo book is set so every
 slice holds all three shades in both views (three rows' advisor answer set by
