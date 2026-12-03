@@ -2996,13 +2996,15 @@ function EmptyScreen({
 }
 
 /* ── Invite flow ─────────────────────────────────────────────────────────
-   One modal, two kinds (prospect / client) and two ways to hand the invite
-   over (link, QR code), each in its own tab. Opened from the Invite button on
-   either dashboard, defaulting to that dashboard's kind. A prospect's invite
-   is sent again as an email from their row (Resend Invite Link). Copying the
-   link or the QR, and sending, each confirm in their own button (a check, for
-   a moment) and with the app's toast, which names what happened. All data is demo-fake: the link is a
-   placeholder and the QR is decorative. */
+   One modal, two kinds (prospect / client), laid out as the product has it
+   today: Send Invite Email (an address, Send, and Preview for the email
+   itself), Create Personal Link (one person's name and email), and Share
+   Link (the link and its QR code, for anyone). Opened from the Invite button
+   on either dashboard, defaulting to that dashboard's kind. A prospect's
+   invite is sent again as an email from their row (Resend Invite Link).
+   Copying, creating and sending each confirm in their own button (a check,
+   for a moment) and with the app's toast, which names what happened. All
+   data is demo-fake: the links are placeholders and the QR is decorative. */
 
 
 type InviteKind = 'prospect' | 'client'
@@ -3028,8 +3030,7 @@ function CopyGlyph() {
   )
 }
 
-// The two ways to hand an invite over, each a tab with its glyph: a chain
-// link, a QR's corner squares — two shapes, not one with a mark.
+// A chain link: the invite's links, and Create Link.
 function LinkGlyph() {
   return (
     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -3038,43 +3039,6 @@ function LinkGlyph() {
     </svg>
   )
 }
-
-// An envelope, in the channel glyphs' line.
-function MailGlyph() {
-  return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="2.75" y="4.25" width="14.5" height="11.5" rx="1.8" />
-      <path d="M3.4 5.4 10 10.6l6.6-5.2" />
-    </svg>
-  )
-}
-
-// A QR code in small: three finder squares, each with its dot, and a scatter
-// of modules in the fourth corner.
-function QrGlyph() {
-  return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-      <rect x="2.75" y="2.75" width="5.5" height="5.5" rx="1.2" />
-      <rect x="11.75" y="2.75" width="5.5" height="5.5" rx="1.2" />
-      <rect x="2.75" y="11.75" width="5.5" height="5.5" rx="1.2" />
-      <g fill="currentColor" stroke="none">
-        <rect x="4.5" y="4.5" width="2" height="2" rx=".4" />
-        <rect x="13.5" y="4.5" width="2" height="2" rx=".4" />
-        <rect x="4.5" y="13.5" width="2" height="2" rx=".4" />
-        <rect x="11" y="11" width="2.4" height="2.4" rx=".5" />
-        <rect x="15.4" y="11" width="2.4" height="2.4" rx=".5" />
-        <rect x="13.2" y="13.2" width="2.4" height="2.4" rx=".5" />
-        <rect x="11" y="15.4" width="2.4" height="2.4" rx=".5" />
-        <rect x="15.4" y="15.4" width="2.4" height="2.4" rx=".5" />
-      </g>
-    </svg>
-  )
-}
-
-const INVITE_CHANNELS: { id: InviteChannel; label: string; icon: ReactNode }[] = [
-  { id: 'link', label: 'Link', icon: <LinkGlyph /> },
-  { id: 'qr', label: 'QR Code', icon: <QrGlyph /> },
-]
 
 // Decorative QR: three finder patterns + a seeded field of modules. It encodes
 // nothing — the link beside it is the real (placeholder) share target.
@@ -3459,39 +3423,346 @@ function DoneGlyph() {
   )
 }
 
+/* Today's invite links: app.knomee.com/start/ and the invite's code. */
+const INVITE_LINKS: Record<InviteKind, string> = {
+  prospect: 'app.knomee.com/start/kIIKLERH034847',
+  client: 'app.knomee.com/start/cLNT82H7A19023',
+}
+
+const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/* A personal link's code, made from who it is for, so the same person gets
+   the same link back. Demo only: it opens nothing. */
+function personalCode(seed: string) {
+  let h = 2166136261
+  for (const ch of seed.toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789'
+  let out = 'p'
+  for (let i = 0; i < 13; i++) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507)
+    out += abc[(h >>> 0) % abc.length]
+  }
+  return out
+}
+
+// Clipboard may be blocked inside the embedding iframe; the button's own
+// check is the demo's real feedback, so never let a copy failure swallow it.
+function copyText(text: string) {
+  try {
+    navigator.clipboard?.writeText(text).catch(() => {})
+  } catch {
+    /* ignore — demo still confirms in the button */
+  }
+}
+
+// A Preview toggle's chevron: down to open, turned up once open.
+function ChevronGlyph() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="m5.5 8 4.5 4.5L14.5 8" />
+    </svg>
+  )
+}
+
+/* Send Invite Email: an address and Send, the toolkit's email going out as it
+   stands. Preview opens the email itself, as its compose window, to read and
+   edit before it goes; its To line is the same address. An email with a field
+   still empty ("Hi {{First Name}}") is not sent: Send opens the preview with
+   the field marked. */
+function InviteEmailSend({
+  kind,
+  label,
+  brand,
+  custom,
+  initialOpen,
+  onSent,
+}: {
+  kind: InviteKind
+  label: string
+  brand: ClientBrand | null
+  /** The adoption demo's own email, shown as the preview in place of this
+      one; null for the product's. */
+  custom: ReactNode
+  initialOpen: boolean
+  onSent?: () => void
+}) {
+  const sample =
+    kind === 'prospect'
+      ? (INVITE_EMAILS.prospect.find((e) => e.id === PROSPECT_RESEND_EMAIL) ?? INVITE_EMAILS.prospect[0])
+      : INVITE_EMAILS.client[0]
+  const [open, setOpen] = useState(initialOpen)
+  const [to, setTo] = useState('')
+  /* The advisor's edits to the email, and what they typed into its fields. */
+  const [edits, setEdits] = useState<InviteDraft | null>(null)
+  const [fields, setFields] = useState<Record<string, string>>({})
+  const [flagged, setFlagged] = useState(false)
+  const [toBad, setToBad] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const draft = edits ?? sample
+  const edited =
+    draft.subject !== sample.subject ||
+    draft.message !== sample.message ||
+    draft.cta !== sample.cta ||
+    draft.signoff !== sample.signoff
+  const brandId = brand?.id ?? null
+  const known: Record<string, string> = {
+    'Advisor Name': 'Alex Advisor',
+    'Firm Name': toolkitFirmName(brandId) ?? brand?.name ?? 'Beacon Planning',
+  }
+  const missing = placeholdersIn([draft.subject, draft.message, draft.signoff].join('\n')).filter(
+    (k) => !fieldValue(k, { known, fields }).trim(),
+  )
+  const noTo = toBad && !to.trim()
+
+  const sent = useFlash()
+  const send = () => {
+    /* The adoption demo's email is sent from its own window. */
+    if (custom !== null && !open) {
+      setOpen(true)
+      return false
+    }
+    /* No address: the field says so, where it is. An address but a field
+       still empty in the email: the preview opens on it. */
+    const empty = !to.trim()
+    if (empty || missing.length) {
+      setToBad(empty)
+      if (!empty || open) {
+        setFlagged(missing.length > 0)
+        setOpen(true)
+      }
+      window.setTimeout(
+        () =>
+          boxRef.current
+            ?.querySelector<HTMLElement>(empty ? '#invite-email, #invite-send-to' : '.invite-fill.is-bad')
+            ?.focus(),
+        60,
+      )
+      return false
+    }
+    sent.flash()
+    setFlagged(false)
+    setToBad(false)
+    onSent?.()
+  }
+
+  return (
+    <div className="invite-email-send" ref={boxRef}>
+      <div className="invite-sec-head">
+        <h3 className="invite-sec-title">Send Invite Email</h3>
+        <button
+          type="button"
+          className={`invite-preview-toggle${open ? ' is-open' : ''}`}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? 'Hide Preview' : 'Preview'}
+          <ChevronGlyph />
+        </button>
+      </div>
+      {open ? (
+        (custom ?? (
+          <InviteCompose
+            sample={sample}
+            draft={draft}
+            edited={edited}
+            onDraft={setEdits}
+            onReset={() => setEdits(null)}
+            missing={missing}
+            brand={brand}
+            link={INVITE_LINKS[kind]}
+            kind={kind}
+            label={label}
+            to={to}
+            onTo={setTo}
+            toBad={toBad}
+            onSend={send}
+            sending={sent.is()}
+            known={known}
+            fields={fields}
+            onField={(k, v) => setFields((f) => ({ ...f, [k]: v }))}
+            flagged={flagged}
+          />
+        ))
+      ) : (
+        <>
+          <label className="invite-field-label" htmlFor="invite-send-to">
+            Email
+          </label>
+          <div className="invite-action-row">
+            <input
+              id="invite-send-to"
+              className={`invite-input${noTo ? ' is-bad' : ''}`}
+              type="email"
+              autoComplete="off"
+              placeholder={`Add ${kind} email`}
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && send()}
+            />
+            <FeedbackButton
+              className="invite-pill"
+              aria-label={`Send ${kind} invite email`}
+              onClick={send}
+              flashing={sent.is()}
+              done={
+                <>
+                  <DoneGlyph /> Sent
+                </>
+              }
+              announce={`${label} email sent`}
+            >
+              <SendGlyph /> Send
+            </FeedbackButton>
+          </div>
+          {noTo && <p className="invite-field-error">Add an email address.</p>}
+        </>
+      )}
+    </div>
+  )
+}
+
+/* Create Personal Link: one link for one person, from their name and email.
+   No sign-up on their side, and they are on the dashboard from now. Create
+   Link waits for all three. Once made, the link shows in place with its Copy,
+   which says "Created ✓" first (and the toast); Create Another starts over. */
+function PersonalLinkMaker({ label }: { label: string }) {
+  const [first, setFirst] = useState('')
+  const [last, setLast] = useState('')
+  const [email, setEmail] = useState('')
+  const [made, setMade] = useState<{ name: string; link: string } | null>(null)
+  const created = useFlash()
+  const copied = useFlash()
+  const ready = first.trim() !== '' && last.trim() !== '' && LOOKS_LIKE_EMAIL.test(email.trim())
+
+  const create = () => {
+    if (!ready) return
+    const name = `${first.trim()} ${last.trim()}`
+    setMade({ name, link: `app.knomee.com/start/${personalCode(`${name}|${email.trim()}`)}` })
+    created.flash()
+    toast('Personal link created')
+  }
+
+  if (made) {
+    return (
+      <div className="invite-made">
+        <span className="invite-field-label">{made.name}’s link</span>
+        <div className="invite-link-box">
+          <LinkGlyph />
+          <span className="invite-link-text">{made.link}</span>
+          <FeedbackButton
+            className="invite-pill"
+            aria-label={`Copy ${made.name}’s link`}
+            onClick={() => {
+              copyText(made.link)
+              copied.flash()
+              toast('Link copied')
+            }}
+            flashing={created.is() || copied.is()}
+            toast={false}
+            announce={copied.is() ? 'Link copied' : 'Personal link created'}
+            done={
+              /* Both confirmations stacked, so the pill keeps one width. */
+              <span className="fb-stack">
+                <span data-off={copied.is() || undefined}>
+                  <DoneGlyph /> Created
+                </span>
+                <span data-off={!copied.is() || undefined}>
+                  <DoneGlyph /> Copied
+                </span>
+              </span>
+            }
+          >
+            <CopyGlyph /> Copy
+          </FeedbackButton>
+        </div>
+        <button
+          className="invite-text-btn invite-made-again"
+          type="button"
+          onClick={() => {
+            setMade(null)
+            setFirst('')
+            setLast('')
+            setEmail('')
+          }}
+        >
+          Create Another
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="invite-form">
+      <div className="invite-form-row">
+        <label className="invite-field">
+          <span className="invite-field-label">First name</span>
+          <input className="invite-input" autoComplete="off" value={first} onChange={(e) => setFirst(e.target.value)} />
+        </label>
+        <label className="invite-field">
+          <span className="invite-field-label">Last name</span>
+          <input className="invite-input" autoComplete="off" value={last} onChange={(e) => setLast(e.target.value)} />
+        </label>
+      </div>
+      <div>
+        <label className="invite-field-label" htmlFor="invite-pl-email">
+          {label} email
+        </label>
+        <div className="invite-action-row">
+          <input
+            id="invite-pl-email"
+            className="invite-input"
+            type="email"
+            autoComplete="off"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && create()}
+          />
+          <button
+            className="invite-pill"
+            type="button"
+            disabled={!ready}
+            title={ready ? undefined : 'Add their name and email first'}
+            onClick={create}
+          >
+            <LinkGlyph /> Create Link
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* The Invite window, as the product has it today: who is invited (Prospect
+   or Client) heads it, then three ways to invite, one under the other: an
+   email, a personal link for one person, and the shared link and its QR code
+   for anyone. */
 function InviteModal({
   initialKind,
   onClose,
   onShared,
   emailPanel,
   initialChannel = 'link',
+  brand = null,
 }: {
   initialKind: InviteKind
   onClose: () => void
-  /** Told when the link or the QR is copied. Optional: the adoption demo
-      moves its story on with it; nothing else passes it. */
-  onShared?: (how: InviteChannel) => void
-  /** An Email tab after Link and QR Code, holding what this returns for the
-      kind showing (null: no tab for it). Optional: only the adoption demo
-      passes one, its custom email; the product's own invites go out by link
-      or QR, and Resend Invite Link sends the email. */
+  /** Told when the link or the QR is copied, or the email sent. Optional:
+      the adoption demo moves its story on with it; nothing else passes it. */
+  onShared?: (how: InviteChannel | 'email') => void
+  /** The email preview for a kind (null: the product's own). Optional: only
+      the adoption demo passes one, its custom email. */
   emailPanel?: (kind: InviteKind) => ReactNode
-  /** The tab it opens on. Link when not passed; the adoption demo opens it
-      on its Email when Alex asks to see the email first. */
+  /** 'email' opens it with the email's preview open; the adoption demo does
+      when Alex asks to see the email first. */
   initialChannel?: InviteChannel | 'email'
+  /** The demo's brand: the email's logo, its button's colour, its firm. */
+  brand?: ClientBrand | null
 }) {
   const [kind, setKind] = useState<InviteKind>(initialKind)
   const tabInd = useSlideIndicator(kind)
-  const [picked, setChannel] = useState<InviteChannel | 'email'>(initialChannel)
-  const emailBody = emailPanel?.(kind) ?? null
-  /* A kind with no Email tab shows its link instead. */
-  const channel = picked === 'email' && emailBody === null ? 'link' : picked
-  const channels: { id: InviteChannel | 'email'; label: string; icon: ReactNode }[] =
-    emailBody === null ? INVITE_CHANNELS : [...INVITE_CHANNELS, { id: 'email', label: 'Email', icon: <MailGlyph /> }]
-  const chanInd = useSlideIndicator(channel)
   const label = kind === 'prospect' ? 'Prospect' : 'Client'
-  const link = `knomee.com/${kind === 'prospect' ? 'kIIKLERH034847' : 'cLNT82H7A19023'}`
-  const panelRef = useRef<HTMLDivElement>(null)
+  const link = INVITE_LINKS[kind]
+  const shareRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -3501,20 +3772,10 @@ function InviteModal({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  // Clipboard may be blocked inside the embedding iframe; the button's own
-  // check is the demo's real feedback, so never let a copy failure swallow it.
-  const copy = (text: string) => {
-    try {
-      navigator.clipboard?.writeText(text)
-    } catch {
-      /* ignore — demo still confirms in the button */
-    }
-  }
-
   // The QR as a picture, for a flyer or a slide. It's drawn once Copy is
   // pressed, so the clipboard is handed a promise of it.
   const copyQr = () => {
-    const svg = panelRef.current?.querySelector('.invite-qr-svg')
+    const svg = shareRef.current?.querySelector('.invite-qr-svg')
     if (!svg) return
     try {
       const art = svg.cloneNode(true) as SVGSVGElement
@@ -3538,6 +3799,7 @@ function InviteModal({
   }
 
   const bandStyle = useViewportBand(true)
+  const custom = emailPanel?.(kind) ?? null
 
   return (
     <div className="modal-backdrop" style={bandStyle} onClick={onClose} role="dialog" aria-modal="true">
@@ -3580,91 +3842,81 @@ function InviteModal({
             ))}
           </div>
 
-          {/* How it goes out. The same two for a prospect or a client, so the
-              pick holds across the toggle above. */}
-          <div className="invite-channels slide-nav" role="tablist" aria-label="Share as" ref={chanInd.ref}>
-            {chanInd.box && (
-              <span
-                className="slide-ind slide-ind-underline"
-                style={{
-                  transform: `translateX(${chanInd.box.left}px)`,
-                  width: chanInd.box.width,
-                }}
+          {/* Keyed on the kind, so the sections cross-fade in on each switch
+              and start empty: a prospect's address is not a client's. */}
+          <div className="invite-secs" role="tabpanel" key={kind}>
+            <section className="invite-sec">
+              <InviteEmailSend
+                kind={kind}
+                label={label}
+                brand={brand}
+                custom={custom}
+                initialOpen={initialChannel === 'email'}
+                onSent={() => onShared?.('email')}
               />
-            )}
-            {channels.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={channel === c.id}
-                data-active={channel === c.id}
-                className={`invite-channel${channel === c.id ? ' is-on' : ''}`}
-                onClick={() => setChannel(c.id)}
-              >
-                {c.icon}
-                {c.label}
-              </button>
-            ))}
-          </div>
+            </section>
 
-          {/* Keyed on both, so the panel re-runs its enter animation on each
-              switch — the content cross-fades instead of snapping. */}
-          <div className="invite-panel" role="tabpanel" key={`${kind}-${channel}`} ref={panelRef}>
-            {channel === 'link' && (
-              <>
-                {/* Shown, not a field: the link is the invite's own and isn't
-                    typed into. Copy is the modal's pill. */}
-                <div className="invite-link-box">
-                  <LinkGlyph />
-                  <span className="invite-link-text">{link}</span>
-                  <FeedbackButton
-                    className="invite-pill"
-                    aria-label={`Copy ${kind} link`}
-                    onClick={() => {
-                      copy(link)
-                      onShared?.('link')
-                    }}
-                    done={
-                      <>
-                        <DoneGlyph /> Copied
-                      </>
-                    }
-                    announce={`${label} link copied`}
-                  >
-                    <CopyGlyph /> Copy
-                  </FeedbackButton>
+            <section className="invite-sec">
+              <div className="invite-sec-head">
+                <h3 className="invite-sec-title">Create Personal Link</h3>
+              </div>
+              <p className="invite-sec-lede">
+                One link for one {kind}, no sign up needed. They appear on your dashboard now and their results fill in
+                when they finish.
+              </p>
+              <PersonalLinkMaker label={label} />
+            </section>
+
+            <section className="invite-sec" ref={shareRef}>
+              <div className="invite-sec-head">
+                <h3 className="invite-sec-title">Share {label} Link</h3>
+              </div>
+              {/* Shown, not a field: the link is the invite's own and isn't
+                  typed into. Copy is the modal's pill. */}
+              <span className="invite-field-label">Link</span>
+              <div className="invite-link-box">
+                <LinkGlyph />
+                <span className="invite-link-text">{link}</span>
+                <FeedbackButton
+                  className="invite-pill"
+                  aria-label={`Copy ${kind} link`}
+                  onClick={() => {
+                    copyText(link)
+                    onShared?.('link')
+                  }}
+                  done={
+                    <>
+                      <DoneGlyph /> Copied
+                    </>
+                  }
+                  announce={`${label} link copied`}
+                >
+                  <CopyGlyph /> Copy
+                </FeedbackButton>
+              </div>
+              <span className="invite-field-label invite-qr-label">QR Code</span>
+              <div className="invite-qr-row">
+                <div className="invite-qr-box">
+                  <QrCode seed={kind === 'prospect' ? 7 : 23} />
                 </div>
-                <p className="invite-channel-hint">Share it anywhere: your website, a post, a text message.</p>
-              </>
-            )}
-            {channel === 'qr' && (
-              <>
-                <div className="invite-qr-row">
-                  <div className="invite-qr-box">
-                    <QrCode seed={kind === 'prospect' ? 7 : 23} />
-                  </div>
-                  <FeedbackButton
-                    className="invite-pill invite-qr-copy"
-                    aria-label={`Copy ${kind} QR code`}
-                    onClick={() => {
-                      copyQr()
-                      onShared?.('qr')
-                    }}
-                    done={
-                      <>
-                        <DoneGlyph /> Copied
-                      </>
-                    }
-                    announce={`${label} QR code copied`}
-                  >
-                    <CopyGlyph /> Copy
-                  </FeedbackButton>
-                </div>
-                <p className="invite-channel-hint">For print and in person: a flyer, a slide, an event table.</p>
-              </>
-            )}
-            {channel === 'email' && emailBody}
+                <FeedbackButton
+                  className="invite-pill invite-qr-copy"
+                  aria-label={`Copy ${kind} QR code`}
+                  onClick={() => {
+                    copyQr()
+                    onShared?.('qr')
+                  }}
+                  done={
+                    <>
+                      <DoneGlyph /> Copied
+                    </>
+                  }
+                  announce={`${label} QR code copied`}
+                >
+                  <CopyGlyph /> Copy
+                </FeedbackButton>
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -3680,7 +3932,7 @@ const WARMER_INVITE =
   'I’d love you to try Knomee before we talk. It takes a few minutes, and at the end you get your own Financial ID: a clear picture of what your money is for and where you stand. It’s yours to keep, whatever you decide.'
 
 function WarmerInviteModal({ onClose }: { onClose: () => void }) {
-  const link = 'knomee.com/kIIKLERH034847'
+  const link = INVITE_LINKS.prospect
   const [text, setText] = useState(WARMER_INVITE)
   const area = useRef<HTMLTextAreaElement>(null)
   /* The box takes its words' height. */
@@ -3770,7 +4022,7 @@ function ResendModal({
   onSent?: () => void
 }) {
   const [email, setEmail] = useState(prospect.email)
-  const link = 'knomee.com/kIIKLERH034847'
+  const link = INVITE_LINKS.prospect
   const sample = INVITE_EMAILS.prospect.find((e) => e.id === PROSPECT_RESEND_EMAIL) ?? INVITE_EMAILS.prospect[0]
   /* The advisor's edits to the email, and what they typed into its fields. */
   const [edits, setEdits] = useState<InviteDraft | null>(null)
@@ -5906,7 +6158,7 @@ export default function App() {
           onSubmit={addFamilyMember}
         />
       )}
-      {inviteKind && <InviteModal initialKind={inviteKind} onClose={() => setInviteKind(null)} />}
+      {inviteKind && <InviteModal initialKind={inviteKind} brand={brand} onClose={() => setInviteKind(null)} />}
       {resendTo && (
         <ResendModal
           prospect={resendTo}
