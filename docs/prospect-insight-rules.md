@@ -99,7 +99,9 @@ to do, concretely, and a short why. It never cross-references other answers
 ## Not included, and why
 
 - **Comparisons with everyone on Knomee**, but for the pie's two answers.
-  Since PR #755 they sit beside the pie ("You vs. everyone on Knomee"):
+  Since PR #755 "You vs. everyone on Knomee" shows them; since PR #757 it
+  is its own section, side by side with Who you're reaching (one under the
+  other on narrow cards), in the same style (titled head, bordered card):
   Confidence with money and Help from advisor, each the pie's people's
   average of 5 over Knomee's (the overall confidence band per question, and
   "An advisor improves my confidence", 4.2). They follow the tier bar like
