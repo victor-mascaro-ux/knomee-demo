@@ -53,12 +53,8 @@ import moodNeutral from '../assets/moods/neutral.svg'
 import moodGood from '../assets/moods/good.svg'
 import moodGreat from '../assets/moods/great.svg'
 import './client-experience.css'
-import { LegalHost, LegalLink, openLegal } from '../components/Legal'
-import AdvisorWelcome from './AdvisorWelcome'
-import IdentityCardForm, { type IdField } from './IdentityCard'
-import type { Step } from '../data/advisorFlow'
+import { LegalHost, openLegal } from '../components/Legal'
 import './advisor-flow.css'
-import SignUpScreen from './SignUpScreen'
 import { isPhoneScreen, useDeviceMode } from '../deviceMode'
 import ProspectProfileScreen, { ClientTeam, type FinIdCard } from './ProspectProfileScreen'
 import type { ComponentProps } from 'react'
@@ -1487,29 +1483,8 @@ function MobileMenu({
   )
 }
 
-/* Her journey opens the way the advisor's does: a welcome, then who the
-   Financial ID is headed with — the same screens, in her words. */
-const CLIENT_WELCOME: Step = {
-  id: 'cx-welcome',
-  kind: 'welcome',
-  title: 'Welcome',
-  body: 'Get clear on what you want — in your own words — before your next conversation with your advisor.',
-  lines: [
-    { label: '1', value: 'Five short adventures to find what matters most' },
-    { label: '2', value: 'A Financial ID profile of what you want' },
-    { label: '3', value: 'Questions to bring to your advisor' },
-  ],
-  stat: 'Est time: 10 min',
-  cta: 'Get Started',
-}
-const CLIENT_ID_FIELDS: IdField[] = [
-  { key: 'name', label: 'Your name', icon: 'name' },
-  { key: 'place', label: 'Where you live', hint: 'Optional', chip: 'Where you live', icon: 'place' },
-  { key: 'job', label: 'Your occupation', hint: 'Optional', chip: 'Occupation', icon: 'work' },
-]
-
 /* Sarah's phone, restartable from her menu: a restart is a fresh run of the
-   journey — everything she did, signed up included, gone. */
+   journey — everything she did, gone. */
 export default function ClientExperienceScreen(props: ComponentProps<typeof ClientExperienceRun>) {
   const [run, setRun] = useState(0)
   return (
@@ -1545,45 +1520,14 @@ function ClientExperienceRun({
   onExit?: () => void
   brand?: FlowBrand | null
 }) {
+  /* Her phone opens on My Adventures: no welcome, no form, no sign-up in
+     front of the Financial ID. A fresh run has Financial Joy open and the
+     rest locked. */
   const [tab, setTab] = useState<TabId>('adventures')
   useCcNav('cx.tab', tab, setTab)
-  /* Signed up, in this demo session: until then the Financial ID tab is the
-     sign-up. The finished-journey demo opens already signed in. */
-  const [signedUp, setSignedUp] = useState(!!complete)
-  /* The welcome and the first form, before the adventures — skipped by the
-     finished-journey demo. Her name is already in the field: she is the
-     persona the demo is about. */
-  const [intro, setIntro] = useState<'welcome' | 'you' | null>(complete ? null : 'welcome')
-  const [idField, setIdField] = useState(0)
-  /* The welcome and each field of the first form, for the review overlay —
-     none of them is in the address. */
-  useCcNav('cx.intro', intro, setIntro)
-  useCcNav('cx.idField', idField, setIdField)
-  /* The finished-journey demo skips the form, so it carries the answers her
-     advisor's page shows; a fresh run starts them blank. */
-  const [who, setWho] = useState<Record<string, string>>({
-    name: SARAH.name,
-    place: complete ? financialId.location : '',
-    job: complete ? financialId.occupation : '',
-  })
-  const introNext = () => {
-    if (intro === 'welcome') {
-      setIdField(0)
-      setIntro('you')
-    } else if (idField < CLIENT_ID_FIELDS.length - 1) setIdField(idField + 1)
-    else {
-      /* The welcome runs straight into Financial Joy rather than stopping on
-         the adventures list first; leaving it lands on the list. */
-      setIntro(null)
-      setAdventure('financial-joy')
-    }
-    viewport.current?.scrollTo({ top: 0 })
-  }
-  const introBack = () => {
-    if (intro === 'you' && idField > 0) setIdField(idField - 1)
-    else setIntro('welcome')
-    viewport.current?.scrollTo({ top: 0 })
-  }
+  /* Where she lives and works, on her rail: the finished-journey demo carries
+     what her advisor's page shows; a fresh run has none. */
+  const about = complete ? { location: financialId.location, occupation: financialId.occupation } : undefined
   const [menuOpen, setMenuOpen] = useState(false)
   const [railOpen, setRailOpen] = useState(false)
   const [sheet, setSheet] = useState(false)
@@ -1605,12 +1549,10 @@ function ClientExperienceRun({
   const [ended, setEnded] = useState(!!end)
   useCcNav('cx.end', ended, setEnded)
   useCcNavRoots('cx', () => [
-    { 'cx.intro': 'welcome' },
-    { 'cx.intro': 'you', 'cx.idField': 0 },
-    { 'cx.intro': null, 'cx.tab': 'adventures', 'cx.adventure': null, 'cx.end': false },
-    ...journey.map((j) => ({ 'cx.intro': null, 'cx.tab': 'adventures', 'cx.adventure': j.id })),
-    { 'cx.intro': null, 'cx.tab': 'finid', 'cx.adventure': null },
-    { 'cx.intro': null, 'cx.tab': 'adventures', 'cx.adventure': null, 'cx.end': true },
+    { 'cx.tab': 'adventures', 'cx.adventure': null, 'cx.end': false },
+    ...journey.map((j) => ({ 'cx.tab': 'adventures', 'cx.adventure': j.id })),
+    { 'cx.tab': 'finid', 'cx.adventure': null },
+    { 'cx.tab': 'adventures', 'cx.adventure': null, 'cx.end': true },
   ])
   /* Reopened from her Financial ID: the adventure's ending again, with her
      answers, and back to the page after — nothing on the journey changes. */
@@ -1621,8 +1563,8 @@ function ClientExperienceRun({
     if (!adventure) setReviewing(false)
   }, [adventure])
   useEffect(() => {
-    if (intro || adventure || tab !== 'adventures') setEnded(false)
-  }, [intro, adventure, tab])
+    if (adventure || tab !== 'adventures') setEnded(false)
+  }, [adventure, tab])
   const leaveReview = () => {
     setReviewing(false)
     setAdventure(null)
@@ -1854,7 +1796,7 @@ function ClientExperienceRun({
   const active: TabId = tab
   const tabInd = useTabInd(active, brand?.primary)
   /* On the end of the journey, under the same bar as everywhere else. */
-  const atEnd = ended && !intro && !adventure && tab === 'adventures'
+  const atEnd = ended && !adventure && tab === 'adventures'
 
   return (
     // The page is exactly as tall as the window it has to fit in. `100vh` would
@@ -1937,25 +1879,7 @@ function ClientExperienceRun({
             }${atEnd ? ' is-end' : ''}`}
             ref={viewport}
           >
-            {intro === 'welcome' ? (
-              <AdvisorWelcome step={CLIENT_WELCOME} />
-            ) : intro === 'you' ? (
-              <IdentityCardForm
-                title="A little about you"
-                sub="Leave any field blank to skip it."
-                idName="Financial ID"
-                fields={CLIENT_ID_FIELDS}
-                values={who}
-                onChange={(key, value) => setWho((w) => ({ ...w, [key]: value }))}
-                field={idField}
-                onNext={introNext}
-                foot={
-                  <>
-                    Your advisor sees your answers. <LegalLink doc="data">How your answers are used</LegalLink>
-                  </>
-                }
-              />
-            ) : adventure === 'goals' ? (
+            {adventure === 'goals' ? (
               <GoalsFlow
                 review={reviewing ? (goalsDone ?? { goals: financialId.goals.slice(0, 1) }) : undefined}
                 mic={(value, set) => <MicButton value={value} onChange={set} />}
@@ -2143,14 +2067,6 @@ function ClientExperienceRun({
                 <h2 className="af-h1">My Team</h2>
                 <ClientTeam />
               </div>
-            ) : !signedUp ? (
-              /* Her Financial ID is behind an account; her advisor already has
-                 her answers. Not Now takes her back to the adventures. */
-              <SignUpScreen
-                idName="Financial ID"
-                onDone={() => setSignedUp(true)}
-                onClose={() => setTab('adventures')}
-              />
             ) : (
               /* Her Financial ID is the page her advisor opens, carrying her
                  answers — one artefact, not a second rendering of it. It was a
@@ -2160,7 +2076,7 @@ function ClientExperienceRun({
                 prospect={SARAH}
                 fresh={{
                   joy,
-                  about: { location: who.place, occupation: who.job },
+                  about,
                   done,
                   conf,
                   outlook,
@@ -2245,29 +2161,7 @@ function ClientExperienceRun({
             />
           )}
 
-          {/* The welcome and the first form keep the advisor journey's foot:
-              Back and one wide button, in place of the tab bar. */}
-          {intro && (
-            <div className="af-foot">
-              <div className="af-nav">
-                {intro === 'you' && (
-                  <button className="af-back" type="button" aria-label="Back" onClick={introBack}>
-                    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                      <path d="M10 3L5 8l5 5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                )}
-                <button
-                  className={`cx-start af-next${intro === 'welcome' ? ' is-shine' : ''}`}
-                  type="button"
-                  onClick={introNext}
-                >
-                  <span>{intro === 'welcome' ? 'Get Started' : 'Continue'}</span>
-                </button>
-              </div>
-            </div>
-          )}
-          {!adventure && !intro && (
+          {!adventure && (
           <nav
             className="cx-tabbar"
             ref={tabInd.ref}
