@@ -1,8 +1,7 @@
 /* My Prospects' Actionable Insights: the prospects as a group. How the
    advisor's invitations are doing (a funnel, always the whole book), who they
    are reaching (read from the prospects' own answers, narrowed by the tier bar
-   above), and how that compares with everyone on Knomee (the whole book
-   again). One person's reading and next step is the table's job; the only
+   above, and set beside everyone on Knomee). One person's reading and next step is the table's job; the only
    name here is the Nudge banner's under the funnel (the adoption demo's Day 2
    banner, brought into the product): someone who stopped halfway, and one
    button to bring them back. Every figure comes from prospectGroup.ts.
@@ -31,13 +30,13 @@ import {
   bookFunnel,
   groupProfile,
   invitationFunnel,
-  knomeeComparison,
+  reachingVsKnomee,
   TOPIC_TITLE,
-  type CompareRow,
   type Level,
   type SplitPart,
   type Thread,
   type Topic,
+  type VsKnomee,
 } from '../data/prospectGroup'
 
 /* What each chart is for: the decision it settles. */
@@ -154,12 +153,20 @@ const SHADES: Record<Level, Record<Level, string>> = {
   5: { 5: '#a0f040', 3: '#b6f479', 1: '#cbf8a3' },
 }
 
-/* One answer, side by side: the advisor's prospects over everyone on Knomee. */
-function Compared({ kicker, rows }: { kicker: string; rows: CompareRow[] }) {
+/* Beside the pie: its two answers, the advisor's people over everyone on
+   Knomee, each an average of 5. */
+function VsBars({ vs }: { vs: VsKnomee }) {
   return (
-    <div className="gi-cmp-group">
-      <span className="gi-kicker">{kicker}</span>
-      {rows.map((r) => (
+    <div className="gi-vs">
+      <div className="gi-vs-head">
+        <span className="gi-kicker">
+          You vs. everyone on Knomee <HelpTip text={vs.basis} />
+        </span>
+        <span className="gi-legend" aria-hidden>
+          <i className="is-you" /> You <i className="is-all" /> Knomee
+        </span>
+      </div>
+      {vs.rows.map((r) => (
         <div className="gi-cmp-row" key={r.label}>
           <span className="gi-cmp-label">{r.label}</span>
           <span className="gi-cmp-bar is-you">
@@ -275,16 +282,10 @@ export default function ProspectGroupInsights({
     [rows, convertedNow],
   )
   const tierId = focus?.tierId
-  const group = useMemo(
-    () => groupProfile(tierId ? book.filter((p) => p.tier === tierId) : book, tierId ? 'tier' : 'book'),
-    [book, tierId],
-  )
-  /* Setting a book beside everyone on Knomee says something only once it
-     has a few finished people in it: under five, no comparison. */
-  const cmp = useMemo(
-    () => (book.filter((p) => p.kq !== null).length >= 5 ? knomeeComparison(book) : null),
-    [book],
-  )
+  const scope = useMemo(() => (tierId ? book.filter((p) => p.tier === tierId) : book), [book, tierId])
+  const group = useMemo(() => groupProfile(scope, tierId ? 'tier' : 'book'), [scope, tierId])
+  /* The pie's people beside everyone on Knomee (none under five people). */
+  const vs = useMemo(() => reachingVsKnomee(scope), [scope])
   const [rulesOpen, setRulesOpen] = useState(false)
   const [lead, setLead] = useState<Lead>('posture')
   const leadInd = useSlideIndicator(lead)
@@ -473,6 +474,7 @@ export default function ProspectGroupInsights({
                   </button>
                 ))}
               </div>
+              <div className="gi-mix-row">
               <PieChart
                 key={lead}
                 label={`${TOPIC_TITLE[lead]}, each part shaded by ${TOPIC_TITLE[other].toLowerCase()}`}
@@ -505,6 +507,8 @@ export default function ProspectGroupInsights({
                   }
                 })}
               />
+              {vs && <VsBars vs={vs} />}
+              </div>
               {/* The insight line: what to do about the answer that leads. */}
               {leadThread && (
                 <p className="gi-thread-insight">
@@ -518,32 +522,6 @@ export default function ProspectGroupInsights({
       </section>
       )}
 
-      {/* 3 · Am I reaching the people I meant to? There is no stated target
-          to score against, so the book is set beside everyone who takes the
-          same Adventures. Whole book only: the respondents have no tiers. */}
-      {cmp && (
-        <section className={`gi-sec${focus ? ' is-lensed' : ''}`}>
-          <div className="gi-head">
-            <h3 className="gi-title">
-              You vs. everyone on Knomee <HelpTip text={cmp.basis} />
-            </h3>
-            <span className="gi-legend" aria-hidden>
-              <i className="is-you" /> You <i className="is-all" /> Knomee
-            </span>
-          </div>
-          <div className="gi-compare">
-            {cmp.joy.length > 0 && <Compared kicker="Want money for" rows={cmp.joy} />}
-            {cmp.confidence.length > 0 && <Compared kicker="Confidence, of 5" rows={cmp.confidence} />}
-          </div>
-          <p className="gi-callout">
-            <KnomeeMark size={18} color="var(--k-grape)" />
-            <span>
-              <b>{cmp.finding}</b> {cmp.action}
-            </span>
-          </p>
-          {focus && <p className="gi-note">Not filtered by tier.</p>}
-        </section>
-      )}
       {rulesOpen && <RulesModal threads={group.threads} onClose={() => setRulesOpen(false)} />}
     </CollapsibleCard>
   )
