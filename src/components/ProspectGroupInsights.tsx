@@ -155,10 +155,11 @@ const SHADES: Record<Level, Record<Level, string>> = {
 }
 
 /* The pie's two answers, the advisor's people over everyone on Knomee, each
-   an average of 5. */
+   an average of 5, then what to do about the widest gap. */
 function VsBars({ vs }: { vs: VsKnomee }) {
   return (
     <div className="gi-thread gi-vs">
+      <div className="gi-vs-bars">
       {vs.rows.map((r) => (
         <div className="gi-cmp-row" key={r.label}>
           <span className="gi-cmp-label">{r.label}</span>
@@ -172,6 +173,11 @@ function VsBars({ vs }: { vs: VsKnomee }) {
           </span>
         </div>
       ))}
+      </div>
+      <p className="gi-thread-insight">
+        <KnomeeMark size={18} color="var(--k-grape)" />
+        <span>{vs.action}</span>
+      </p>
     </div>
   )
 }
@@ -278,7 +284,7 @@ export default function ProspectGroupInsights({
   const scope = useMemo(() => (tierId ? book.filter((p) => p.tier === tierId) : book), [book, tierId])
   const group = useMemo(() => groupProfile(scope, tierId ? 'tier' : 'book'), [scope, tierId])
   /* The pie's people beside everyone on Knomee (none under five people). */
-  const vs = useMemo(() => reachingVsKnomee(scope), [scope])
+  const vs = useMemo(() => reachingVsKnomee(scope, tierId ? 'tier' : 'book'), [scope, tierId])
   const [rulesOpen, setRulesOpen] = useState(false)
   const [lead, setLead] = useState<Lead>('posture')
   const leadInd = useSlideIndicator(lead)
@@ -475,6 +481,7 @@ export default function ProspectGroupInsights({
               </div>
               <PieChart
                 key={lead}
+                counts
                 label={`${TOPIC_TITLE[lead]}, each part shaded by ${TOPIC_TITLE[other].toLowerCase()}`}
                 slices={LEVELS.map((main) => {
                   const subs = [5, 3, 1] as Level[]

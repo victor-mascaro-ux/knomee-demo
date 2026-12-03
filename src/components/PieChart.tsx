@@ -73,6 +73,7 @@ export default function PieChart({
   label,
   picked = null,
   onPick,
+  counts = false,
   className,
 }: {
   slices: PieSlice[]
@@ -82,6 +83,9 @@ export default function PieChart({
   picked?: number | null
   /** Picking a slice or its row (a filter). Without it, pointing only shows. */
   onPick?: (i: number) => void
+  /** The values are people: the row that is out shows its count beside its
+      share, "36% (14)". */
+  counts?: boolean
   className?: string
 }) {
   const [hover, setHover] = useState<number | null>(null)
@@ -154,7 +158,9 @@ export default function PieChart({
           >
             {s.icon ?? <span className="pie-swatch" style={{ background: s.color }} aria-hidden />}
             <span className="pie-label">{s.label}</span>
-            <span className="pie-pct">{pct(s.value)}%</span>
+            <span className="pie-pct">
+              {pct(s.value)}%{counts && <span className="pie-count"> ({s.value})</span>}
+            </span>
             {s.sub && <span className="pie-sub">{s.sub}</span>}
           </li>
         ))}

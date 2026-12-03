@@ -286,9 +286,13 @@
 }
 /* You vs. everyone on Knomee's card: its two answers' bars, on the middle of
    a card as tall as the pie's. */
-.gi-vs {
+.gi-vs-bars {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 30px;
+  padding: 12px 0 18px;
 }
 .gi-thread {
   display: flex;
