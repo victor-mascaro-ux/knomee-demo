@@ -139,7 +139,7 @@ const LEVEL_LABEL: Record<Lead, Record<Level, string>> = {
 }
 /* The slice's split, under its label: the other question, asked once, then
    its answers in a word ("Advisor would help? 1 yes · 3 unsure · 10 no"). */
-const SPLIT_QUESTION: Record<Lead, string> = { posture: 'With money:', advisor: 'Advisor would help?' }
+const SPLIT_QUESTION: Record<Lead, string> = { posture: 'Confidence with money:', advisor: 'Advisor would help?' }
 const SPLIT_WORD: Record<Lead, Record<Level, string>> = {
   posture: { 1: 'uneasy', 3: 'building', 5: 'confident' },
   advisor: { 1: 'no', 3: 'unsure', 5: 'yes' },
