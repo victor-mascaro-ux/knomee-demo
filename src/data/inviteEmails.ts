@@ -36,10 +36,11 @@ export interface InviteEmail {
 
 const SIGNED = 'Best,\n{{Advisor Name}}\n{{Firm Name}}'
 
-/* The product sends one of these: a prospect row's Resend Invite Link sends
-   the Cold lead's "No Strings" nudge. The Invite modal hands over a link or a
-   QR code rather than an email, so the others are the toolkit's copy, sent
-   from the toolkit, not from here. */
+/* The product sends two of these: a prospect row's Resend Invite Link, and
+   the Invite modal's Send Invite Email for a prospect, send the Cold lead's
+   "No Strings" nudge; a client's Send Invite Email sends the first client
+   sample. The others are the toolkit's copy, sent from the toolkit, not from
+   here. */
 export const PROSPECT_RESEND_EMAIL = 'cold-2'
 
 export const INVITE_EMAILS: Record<InviteAudience, InviteEmail[]> = {

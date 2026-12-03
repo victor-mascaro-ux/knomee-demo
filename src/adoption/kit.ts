@@ -40,13 +40,14 @@ export interface ComposeProps {
   flagged: boolean
 }
 
-/** The product's Invite window (App's InviteModal): Prospect or Client, a
-    link or a QR code, each with its Copy. */
+/** The product's Invite window (App's InviteModal): Prospect or Client, then
+    Send Invite Email, Create Personal Link, and the shared link and QR code,
+    each with its Copy. */
 export interface InviteModalProps {
   initialKind: 'prospect' | 'client'
   onClose: () => void
-  onShared?: (how: 'link' | 'qr') => void
-  /** The Email tab's contents for a kind, or null for none. */
+  onShared?: (how: 'link' | 'qr' | 'email') => void
+  /** The email preview for a kind, or null for the product's own. */
   emailPanel?: (kind: 'prospect' | 'client') => ReactNode
   initialChannel?: 'link' | 'qr' | 'email'
 }

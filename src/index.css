@@ -5357,8 +5357,121 @@ button.name-link-btn:hover .name-text {
   align-self: center;
   background: var(--pearl);
   border-radius: 999px;
-  /* 32px to the tabs under it, with the body's 6. */
-  margin-bottom: 26px;
+  /* 24px to the first section under it, with the body's 6. */
+  margin-bottom: 18px;
+}
+/* The three ways to invite, one under the other, a hairline between: each
+   a title (Preview at its right, for the email), then its fields. */
+.invite-secs {
+  display: flex;
+  flex-direction: column;
+  animation: invitePanelIn 0.26s cubic-bezier(0.22, 0.81, 0.28, 1.05);
+}
+.invite-sec + .invite-sec {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.invite-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.invite-sec-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-strong, #240446);
+}
+.invite-sec-head .invite-preview-toggle {
+  padding: 0;
+}
+.invite-sec-lede {
+  margin: -4px 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--grey-text);
+}
+/* Fields: label, 6px, the field. Two names side by side; a field and its
+   pill on one line, the pill as tall as the field. */
+.invite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.invite-form-row {
+  display: flex;
+  gap: 12px;
+}
+.invite-field {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+.invite-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.invite-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.invite-action-row > .invite-input {
+  flex: 1;
+}
+.invite-action-row > .invite-pill {
+  padding: 0 18px;
+  justify-content: center;
+}
+body .modal .invite-input.is-bad {
+  border-color: #d81e4a;
+}
+.invite-field-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d81e4a;
+}
+/* Create Link waits for a name and an email. */
+.invite-pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.invite-pill:disabled:hover {
+  background: var(--plum);
+}
+.invite-pill:disabled:active {
+  transform: none;
+}
+/* The personal link once made: shown with its Copy, Create Another under it
+   on the left edge. */
+.invite-made {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.invite-made-again {
+  align-self: flex-start;
+  margin: 8px 0 0 -8px;
+}
+.invite-qr-label {
+  margin-top: 16px;
+}
+.invite-sec .invite-mail {
+  margin-top: 0;
+}
+/* The message scrolls inside its window, so Send stays in sight. */
+.invite-sec .invite-mail-body {
+  max-height: min(320px, 42vh);
+}
+.invite-sec .invite-qr-box {
+  width: 132px;
+  height: 132px;
 }
 .invite-tab {
   border: none;
@@ -5995,6 +6108,7 @@ button.name-link-btn:hover .name-text {
 @media (prefers-reduced-motion: reduce) {
   .modal,
   .invite-panel,
+  .invite-secs,
   .invite-title-word {
     animation: none;
   }
@@ -7677,6 +7791,7 @@ body .modal .le-input,
 body .modal .qm-input,
 body .modal .vb-input,
 body .modal .fam-input,
+body .modal .invite-input,
 body .sh-form .sh-field input {
   box-sizing: border-box;
   padding: 11px 12px;
@@ -7691,6 +7806,7 @@ body .modal .le-input::placeholder,
 body .modal .qm-input::placeholder,
 body .modal .vb-input::placeholder,
 body .modal .fam-input::placeholder,
+body .modal .invite-input::placeholder,
 body .sh-form .sh-field input::placeholder {
   font-style: normal;
   color: #a19cad;
@@ -7700,6 +7816,7 @@ body .modal .le-input:focus,
 body .modal .qm-input:focus,
 body .modal .vb-input:focus,
 body .modal .fam-input:focus,
+body .modal .invite-input:focus,
 body .sh-form .sh-field input:focus {
   outline: none;
   border-color: var(--k-grape, #7639a1);
