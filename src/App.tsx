@@ -372,7 +372,6 @@ function ProspectInsights({
   rows,
   leakAction,
   onRewriteInvite,
-  readyNow,
   nudge,
 }: {
   tier: TierKey | null
@@ -382,7 +381,6 @@ function ProspectInsights({
   rows?: Prospect[]
   leakAction?: ReactNode
   onRewriteInvite?: () => void
-  readyNow?: { count: number; showing: boolean; onShow: () => void }
   nudge?: { name: string; sent: boolean; onNudge: () => void }
 }) {
   const meta = tier ? TIER_META.find((m) => m.key === tier)! : null
@@ -394,7 +392,6 @@ function ProspectInsights({
       rows={rows}
       leakAction={leakAction}
       onRewriteInvite={onRewriteInvite}
-      readyNow={readyNow}
       nudge={nudge}
     />
   )
@@ -862,8 +859,9 @@ function ProspectsScreen({
   /** Emails resent to this session: the insights' Nudge banner reads Nudged. */
   nudged?: Set<string>
 }) {
-  /* Who stopped halfway, for the Nudge banner on top of the insights: the
-     standing book's only (the adoption demo nudges in its own story). */
+  /* Who stopped halfway: the insights' best next action nudges them when the
+     biggest drop is people stopping part-way. The standing book's only (the
+     adoption demo nudges in its own story). */
   const stalled = rows
     ? undefined
     : prospects.find((p) => p.tier === 'incomplete' && p.signUpLabel === 'Started' && !hidden?.has(p.email))
@@ -884,19 +882,6 @@ function ProspectsScreen({
   /* The insights' Rewrite Invite: a warmer invite to share with the link. */
   const [warmer, setWarmer] = useState(false)
   const focused = tier ? TIER_META.find((m) => m.key === tier)! : null
-  /* The Ready Now banner: who completed and is ready to meet. Its button
-     focuses Tier 1, which narrows the table to them, and brings the table
-     into view; pressed again, it shows everyone. Standing book only. */
-  const readyCount = (rows ?? prospects).filter((p) => p.tier === 'tier1' && !hidden?.has(p.email)).length
-  const showReady = () => {
-    const on = tier === 'Tier 1'
-    setTier(on ? null : 'Tier 1')
-    if (on) return
-    window.requestAnimationFrame(() => {
-      const bar = document.querySelector<HTMLElement>('.toolbar')
-      if (bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' })
-    })
-  }
   return (
     <>
       <h1 className="page-title">My Prospects</h1>
@@ -915,9 +900,6 @@ function ProspectsScreen({
           rows={rows}
           leakAction={leakAction}
           onRewriteInvite={rows ? undefined : () => setWarmer(true)}
-          readyNow={
-            !rows && readyCount > 0 ? { count: readyCount, showing: tier === 'Tier 1', onShow: showReady } : undefined
-          }
           nudge={
             stalled && {
               name: stalled.name,

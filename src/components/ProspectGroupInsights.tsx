@@ -4,10 +4,9 @@
    (read from the prospects' own answers, narrowed by the tier bar above) and,
    beside it, how they compare with everyone on Knomee. One person's reading
    and next step is the table's job; names appear only when a funnel step is
-   opened (who reached it, when, by which link) and in the Nudge banner under
-   the funnel (the adoption demo's Day 2 banner, brought into the product):
-   someone who stopped halfway, and one button to bring them back. Every
-   figure comes from prospectGroup.ts.
+   opened (who reached it, when, by which link). Under the funnel, one banner:
+   the best next action, the biggest drop's, with the button that does it.
+   Every figure comes from prospectGroup.ts.
 
    It arrives when it is opened, not when the page loads (the card starts
    folded): the CSS animates under `.collapse.open`, and the funnel's numbers
@@ -20,7 +19,7 @@ import { createPortal } from 'react-dom'
 import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
-import { BoltIcon, ChartIcon, ChevronDown, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon, SendIcon } from './icons'
+import { BoltIcon, ChartIcon, ChevronDown, CloseIcon, KnomeeMark, PeopleIcon, SendIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import { useSlideIndicator } from '../useSlideIndicator'
 import useFloatTip from './useFloatTip'
@@ -494,7 +493,6 @@ export default function ProspectGroupInsights({
   rows,
   leakAction,
   onRewriteInvite,
-  readyNow,
   nudge,
   convertedEmails,
 }: {
@@ -513,11 +511,8 @@ export default function ProspectGroupInsights({
   /** Opens a warmer invite to share, when the leak is people who opened the
       link and never started (the standing book's Rewrite Invite). */
   onRewriteInvite?: () => void
-  /** Who completed and hasn't become a client: start with the Ready Now. The
-      count of Tier 1, whether the table shows only them, and the button that
-      shows them (or everyone again). */
-  readyNow?: { count: number; showing: boolean; onShow: () => void }
-  /** Someone who stopped halfway: the banner on top, and its Nudge. */
+  /** Someone who stopped halfway: the best next action, with its Nudge,
+      when the biggest drop is people stopping part-way. */
   nudge?: { name: string; sent: boolean; onNudge: () => void }
 }) {
   const book = rows ?? prospects
@@ -540,18 +535,41 @@ export default function ProspectGroupInsights({
   const cell = (main: Level, sub: Level) =>
     lead === 'posture' ? group.cross.cells[main][sub] : group.cross.cells[sub][main]
   const leadThread = group.threads.find((t) => t.topic === lead)
-  /* Completed but not a client yet: still prospects, so not a drop, but
-     where the advisor's next meetings are. */
-  const waiting =
-    (steps.find((x) => x.key === 'completed')?.count ?? 0) - (steps.find((x) => x.key === 'converted')?.count ?? 0)
-  const leakControl =
-    leakAction ??
-    (leak?.at === 'started' && onRewriteInvite ? (
-      <button className="gi-nudge-btn" type="button" onClick={onRewriteInvite}>
-        <PencilIcon />
-        Rewrite Invite
-      </button>
-    ) : null)
+  /* The one best next action, the biggest drop's (the user's call,
+     2026-12-04): people who opened the link and never started get a warmer
+     invite; people who stopped part-way, a nudge to the one who stopped
+     halfway. The adoption demo passes its own control. */
+  const best: { headline: string; action: string; control: ReactNode } | null = (() => {
+    if (!leak) return null
+    if (leakAction != null) return { headline: leak.headline, action: leak.action, control: leakAction }
+    if (leak.at === 'started' && onRewriteInvite)
+      return {
+        headline: leak.headline,
+        action: leak.action,
+        control: (
+          <button className="gi-nudge-btn" type="button" onClick={onRewriteInvite}>
+            <PencilIcon />
+            Rewrite Invite
+          </button>
+        ),
+      }
+    if (leak.at === 'completed' && nudge) {
+      const firstName = nudge.name.split(' ')[0]
+      return nudge.sent
+        ? { headline: leak.headline, action: `${nudge.name} nudged today: you’ll see when ${firstName} finishes.`, control: null }
+        : {
+            headline: leak.headline,
+            action: `Start with ${nudge.name}, who stopped halfway: nudge ${firstName} while it’s fresh.`,
+            control: (
+              <button className="gi-nudge-btn" type="button" onClick={nudge.onNudge}>
+                <BellIcon />
+                Nudge
+              </button>
+            ),
+          }
+    }
+    return { headline: leak.headline, action: leak.action, control: null }
+  })()
 
   return (
     <CollapsibleCard
@@ -560,9 +578,9 @@ export default function ProspectGroupInsights({
       title="Actionable Insights"
       hint={<HelpTip text="Your prospects as a group. Each person is in the table below." />}
       bodyClassName="cmd-body gi-body"
-      /* Folded unless a banner has something to do (a Nudge): then it opens
-         on it. */
-      defaultOpen={(leakAction != null && leak != null) || (nudge != null && !nudge.sent)}
+      /* Folded unless the best next action has a button: then it opens on
+         it. */
+      defaultOpen={best?.control != null}
     >
       {/* 1 · The funnel. It always counts everyone: a tier only exists once
           someone completes, so the bar above cannot narrow it. Headed like
@@ -591,72 +609,19 @@ export default function ProspectGroupInsights({
           )}
         </div>
         <InviteFunnel steps={steps} leakAt={leak?.at ?? null} />
-        {/* The one person who needs the advisor today, under the funnel step
-            they stopped at: the adoption demo's Day 2 banner. Nudge opens the
-            resend email; once sent, it says so. */}
-        {nudge && (
-          <p className="gi-callout has-action gi-nudge">
-            <span className="gi-callout-msg">
-              <KnomeeMark size={18} color="var(--k-grape)" />
-              {nudge.sent ? (
-                <span>
-                  <b>{nudge.name} nudged today.</b> You’ll see when {nudge.name.split(' ')[0]} finishes.
-                </span>
-              ) : (
-                <span>
-                  <b>{nudge.name} stopped halfway.</b> Nudge {nudge.name.split(' ')[0]} to finish while it’s fresh.
-                </span>
-              )}
-            </span>
-            {!nudge.sent && (
-              <span className="gi-callout-act">
-                <button className="gi-nudge-btn" type="button" onClick={nudge.onNudge}>
-                  <BellIcon />
-                  Nudge
-                </button>
-              </span>
-            )}
-          </p>
-        )}
-        {leak &&
-          (leakControl ? (
-            /* With a control at its end: the mark and the words are one group,
-               the mark on the first line; the group and the control are
-               centred on each other. */
-            <p className="gi-callout has-action">
-              <span className="gi-callout-msg">
-                <KnomeeMark size={18} color="var(--k-grape)" />
-                <span>
-                  <b>{leak.headline}</b> {leak.action}
-                </span>
-              </span>
-              <span className="gi-callout-act">{leakControl}</span>
-            </p>
-          ) : (
-            <p className="gi-callout">
-              <KnomeeMark size={18} color="var(--k-grape)" />
-              <span>
-                <b>{leak.headline}</b> {leak.action}
-              </span>
-            </p>
-          ))}
-        {/* The last step: who finished and isn't a client yet. Not a drop,
-            they're the table's prospects; the button narrows the table to the
-            Ready Now. It stays lit while it filters, as its own doing. */}
-        {readyNow && waiting > 0 && (
-          <p className="gi-callout has-action gi-ready">
+        {/* The best next action: one banner, the biggest drop's, its button at
+            its end. The mark and the words are one group, the mark on the
+            first line; the group and the button are centred on each other. */}
+        {best && (
+          <p className={`gi-callout gi-best${best.control ? ' has-action' : ''}`}>
             <span className="gi-callout-msg">
               <KnomeeMark size={18} color="var(--k-grape)" />
               <span>
-                <b>{waiting} completed but haven’t become clients.</b> Start with your {readyNow.count} Ready Now.
+                <span className="gi-best-tag">Best next action</span>
+                <b>{best.headline}</b> {best.action}
               </span>
             </span>
-            <span className="gi-callout-act">
-              <button className="gi-nudge-btn" type="button" aria-pressed={readyNow.showing} onClick={readyNow.onShow}>
-                <FunnelIcon />
-                {readyNow.showing ? 'Show Everyone' : 'Show Ready Now'}
-              </button>
-            </span>
+            {best.control && <span className="gi-callout-act">{best.control}</span>}
           </p>
         )}
         {focus && <p className="gi-note">Not filtered by tier.</p>}
