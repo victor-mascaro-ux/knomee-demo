@@ -172,9 +172,12 @@ Each time, every phrase had to say plainly what it means (2026-12-02).
 
 How your invitations are doing is drawn as a funnel. There are four centred
 bars, each as wide as its people. A neck narrows from each bar to the next and
-says the share that went on and how many didn't, e.g. "79% started · 14
-didn't". Completed → Converted says only "24% became clients": not converting
-yet is no drop. The biggest drop's neck is plum, with a lime BIGGEST DROP tag.
+says the share that went on, e.g. "79% started", with the people on hover:
+"54 of 68 who clicked started; 14 didn't start" (PR #764). Completed →
+Converted says "24% became clients", its tip with no drop: not converting yet
+is no drop. Beside each drop, in the numbers' column, a red down arrow says the
+share that dropped ("21%"), its people on hover ("14 of 68 who clicked didn't
+start"); Completed → Converted has none. The biggest drop's neck is plum, with a lime BIGGEST DROP tag.
 
 Each bar is split by the link that brought its people, using the Invite
 window's two links:
@@ -190,7 +193,8 @@ The heading's key gives each link's clicks-to-clients rate: today 12% for
 shared and 35% for personal.
 
 Clicking a step opens who reached it: name, link and that step's date, latest
-first. It can be filtered All · Shared · Personal. Whoever stopped at the step
+first. It can be filtered All · Personal; there is no Shared tab (the user
+removed it). Whoever stopped at the step
 is tagged "Didn't start" or "Didn't finish", which can only be a personal
 link's people. The shared link's unnamed people are a count under the list:
 "+ 51 through the shared link: no names until they complete the Adventures

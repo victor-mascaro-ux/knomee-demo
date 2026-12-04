@@ -249,6 +249,45 @@
   font-weight: 700;
   color: var(--plum);
 }
+.gi-fun-rate {
+  cursor: default;
+  transition: transform 0.18s ease;
+}
+.gi-fun-rate:hover,
+.gi-fun-rate:focus-visible {
+  transform: scale(1.06);
+  outline: none;
+}
+/* The drop, by the numbers: a red arrow and its share, the people on hover;
+   its right edge on theirs. */
+.gi-fun-loss {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  justify-self: end;
+  margin-right: -4px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--k-crimson);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+  transition: transform 0.18s ease;
+}
+.gi-fun-loss:hover,
+.gi-fun-loss:focus-visible {
+  transform: scale(1.08);
+  outline: none;
+}
+.gi-fun-loss svg {
+  flex: none;
+}
 /* The biggest drop: its neck dark, its words white on plum, a lime tag. */
 .gi-fun-neck.is-leak .gi-fun-neck-shape {
   background: var(--k-plum);
@@ -629,7 +668,8 @@
 .gi-card .collapse.open .gi-fun-neck-shape {
   animation: giRise 0.45s ease 0.3s backwards;
 }
-.gi-card .collapse.open .gi-fun-rate {
+.gi-card .collapse.open .gi-fun-rate,
+.gi-card .collapse.open .gi-fun-loss {
   animation: giPop 0.42s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.45s backwards;
 }
 .gi-card .collapse.open .gi-callout {
@@ -725,6 +765,11 @@
   .gi-fun-rate {
     font-size: 12px;
     padding: 3px 10px;
+  }
+  .gi-fun-loss {
+    grid-column: 1;
+    justify-self: end;
+    font-size: 12px;
   }
   /* The link as its dot alone; the date keeps its column. */
   .gi-fun-tr {
