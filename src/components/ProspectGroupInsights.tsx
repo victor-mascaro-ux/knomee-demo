@@ -1,11 +1,13 @@
 /* My Prospects' Actionable Insights: the prospects as a group. How the
-   advisor's invitations are doing (a funnel, always the whole book), who they
-   are reaching (read from the prospects' own answers, narrowed by the tier bar
-   above) and, beside it, how they compare with everyone on Knomee. One
-   person's reading and next step is the table's job; the only
-   name here is the Nudge banner's under the funnel (the adoption demo's Day 2
-   banner, brought into the product): someone who stopped halfway, and one
-   button to bring them back. Every figure comes from prospectGroup.ts.
+   advisor's invitations are doing (a funnel, always the whole book, split by
+   the link that brought them: shared or personal), who they are reaching
+   (read from the prospects' own answers, narrowed by the tier bar above) and,
+   beside it, how they compare with everyone on Knomee. One person's reading
+   and next step is the table's job; names appear only when a funnel step is
+   opened (who reached it, when, by which link) and in the Nudge banner under
+   the funnel (the adoption demo's Day 2 banner, brought into the product):
+   someone who stopped halfway, and one button to bring them back. Every
+   figure comes from prospectGroup.ts.
 
    It arrives when it is opened, not when the page loads (the card starts
    folded): the CSS animates under `.collapse.open`, and the funnel's numbers
@@ -13,15 +15,14 @@
 
    My Clients and My Candidates keep the shared ActionableInsights card. */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
-import { BoltIcon, ChartIcon, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon, SendIcon } from './icons'
+import { BoltIcon, ChartIcon, ChevronDown, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon, SendIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import { useSlideIndicator } from '../useSlideIndicator'
-import useFloatTip from './useFloatTip'
 import { prospects, type Prospect } from '../data/prospects'
 import { confidenceSegments } from '../data/clients'
 import moodWorried from '../assets/moods/worried.svg'
@@ -31,9 +32,13 @@ import {
   bookFunnel,
   groupProfile,
   invitationFunnel,
+  LINK_LABEL,
   reachingVsKnomee,
   TOPIC_TITLE,
+  type FunnelStep,
   type Level,
+  type LinkKind,
+  type StepKey,
   type SplitPart,
   type Thread,
   type Topic,
@@ -56,15 +61,183 @@ function PencilIcon() {
   )
 }
 
-/* A step's share of the step before it. The pill says the percent; its tip
-   says the people ("54 of 68 who clicked"), above the pill, on <body>, so it
-   never covers the step's Biggest drop tag or the card's edge clips it. */
-function StepPill({ rate, tip }: { rate: number; tip: string }) {
-  const t = useFloatTip(tip)
+/* ── The funnel ──────────────────────────────────────────────────────────────
+   Four bars, centred, each as wide as its people, and between two bars the
+   neck that narrows from one to the next: it reads as a funnel before a word
+   of it is read. Each neck says what share went on and how many didn't, and
+   the biggest drop's neck is the dark one. A bar is split by the link that
+   brought its people (shared, personal), its label counting each. Clicking a
+   step opens who reached it, when, and by which link; the shared link's
+   people without a name are a count under the list. */
+const STEP_VERB: Record<StepKey, string> = {
+  clicked: 'clicked',
+  started: 'started',
+  completed: 'completed',
+  converted: 'became clients',
+}
+/* Who reached the step and not the next, tagged in its list. Completed and
+   not converted is no drop: they are still prospects. */
+const STOPPED: Partial<Record<StepKey, string>> = { clicked: 'Didn’t start', started: 'Didn’t finish' }
+const DATE_HEAD: Record<StepKey, string> = {
+  clicked: 'Clicked',
+  started: 'Started',
+  completed: 'Completed',
+  converted: 'Converted',
+}
+
+function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey | null }) {
+  const [open, setOpen] = useState<StepKey | null>(null)
+  const top = Math.max(1, steps[0]?.count ?? 1)
+  /* A bar's share of the first, never thinner than a sliver. */
+  const width = (n: number) => `${Math.max(3, (n / top) * 100)}%`
   return (
-    <span className="gi-step-pill" tabIndex={0} aria-label={tip} {...t.host}>
-      {rate}%{t.tip}
-    </span>
+    <div className="gi-fun" role="list">
+      {steps.map((s, i) => {
+        const prev = steps[i - 1]
+        const next = steps[i + 1]
+        const lost = prev && s.key !== 'converted' ? prev.count - s.count : 0
+        const isLeak = leakAt === s.key
+        const isOpen = open === s.key
+        const id = `gi-fun-${s.key}`
+        return (
+          <div key={s.key} role="listitem" className={`gi-fun-step gi-fun-${i + 1}${isOpen ? ' is-open' : ''}`}>
+            {prev && (
+              <div className={`gi-fun-neck${isLeak ? ' is-leak' : ''}`}>
+                <span
+                  className="gi-fun-neck-shape"
+                  style={{ '--from': width(prev.count), '--to': width(s.count) } as CSSProperties}
+                  aria-hidden
+                />
+                <span className="gi-fun-rate">
+                  {isLeak && <span className="gi-fun-drop">Biggest drop</span>}
+                  <span>
+                    <b>{s.rate}%</b> {STEP_VERB[s.key]}
+                    {lost > 0 && <> · {lost} didn’t</>}
+                  </span>
+                </span>
+              </div>
+            )}
+            <button
+              type="button"
+              className="gi-fun-row"
+              aria-expanded={isOpen}
+              aria-controls={id}
+              onClick={() => setOpen(isOpen ? null : s.key)}
+            >
+              <span className="gi-fun-label">
+                <span className="gi-fun-name">{s.label}</span>
+                {s.byLink && (
+                  <span className="gi-fun-split">
+                    <span>
+                      <i className="is-shared" aria-hidden />
+                      {s.byLink.shared} shared
+                    </span>
+                    <span>
+                      <i className="is-personal" aria-hidden />
+                      {s.byLink.personal} personal
+                    </span>
+                  </span>
+                )}
+              </span>
+              <span className="gi-fun-track" aria-hidden>
+                <span className="gi-fun-bar" style={{ width: width(s.count) }}>
+                  {s.byLink ? (
+                    <>
+                      <i className="is-shared" style={{ flexGrow: s.byLink.shared }} />
+                      <i className="is-personal" style={{ flexGrow: s.byLink.personal }} />
+                    </>
+                  ) : (
+                    <i className="is-shared" style={{ flexGrow: 1 }} />
+                  )}
+                </span>
+              </span>
+              <span className="gi-fun-num">
+                <CountUp to={s.count} />
+              </span>
+              <span className="gi-fun-chev" aria-hidden>
+                <ChevronDown />
+              </span>
+            </button>
+            {isOpen && <StepPeople id={id} step={s} next={next} />}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/* Who reached a step: name, the link that brought them, the day. Filtered by
+   link when the book tells them apart; whoever stopped here is tagged. */
+function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: FunnelStep }) {
+  const [only, setOnly] = useState<LinkKind | 'all'>('all')
+  const onlyInd = useSlideIndicator(only)
+  const went = new Set((next?.people ?? []).map((x) => x.email))
+  const tag = STOPPED[step.key]
+  const list = step.people.filter((x) => only === 'all' || x.link === only)
+  const unnamed = only === 'personal' ? 0 : step.unnamed
+  const kinds: (LinkKind | 'all')[] = ['all', 'shared', 'personal']
+  return (
+    <div className="gi-fun-people" id={id}>
+      {step.byLink && (
+        <div className="invite-tabs slide-nav gi-fun-filter" role="tablist" aria-label="Which link" ref={onlyInd.ref}>
+          {onlyInd.box && (
+            <span
+              className="slide-ind slide-ind-round"
+              style={{
+                transform: `translate(${onlyInd.box.left}px, ${onlyInd.box.top}px)`,
+                width: onlyInd.box.width,
+                height: onlyInd.box.height,
+              }}
+            />
+          )}
+          {kinds.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={only === k}
+              data-active={only === k}
+              className={`invite-tab${only === k ? ' is-on' : ''}`}
+              onClick={() => setOnly(k)}
+            >
+              {k === 'all' ? 'All' : k === 'shared' ? 'Shared' : 'Personal'} · {k === 'all' ? step.count : step.byLink![k]}
+            </button>
+          ))}
+        </div>
+      )}
+      {list.length > 0 && (
+        <div className="gi-fun-table" role="table" aria-label={`Who ${STEP_VERB[step.key]}`}>
+          <div className="gi-fun-tr is-head" role="row">
+            <span role="columnheader">Name</span>
+            <span role="columnheader">Link</span>
+            <span role="columnheader">{DATE_HEAD[step.key]}</span>
+          </div>
+          <div className="gi-fun-tbody">
+            {list.map((x) => (
+              <div className="gi-fun-tr" role="row" key={x.email}>
+                <span className="gi-fun-who" role="cell">
+                  <span>{x.name}</span>
+                  {tag && next && !went.has(x.email) && <span className="gi-fun-tag">{tag}</span>}
+                </span>
+                <span role="cell">
+                  <span className={`gi-link-chip is-${x.link}`}>
+                    <span>{x.link === 'shared' ? 'Shared' : 'Personal'}</span>
+                  </span>
+                </span>
+                <span className="gi-fun-date" role="cell">
+                  {x.on[step.key]}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {unnamed > 0 && (
+        <p className="gi-fun-unnamed">
+          + {unnamed} through the shared link who haven’t left an email yet, so no name.
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -254,11 +427,14 @@ export default function ProspectGroupInsights({
   onRewriteInvite,
   readyNow,
   nudge,
+  convertedEmails,
 }: {
   /** The tier the bar above is focused on: its people, its label. */
   focus: { tierId: 'tier1' | 'tier2' | 'tier3'; label: string } | null
   /** Prospects converted to clients this session, on top of the book's own. */
   convertedNow?: number
+  /** Who they are, so the funnel's Converted lists them. */
+  convertedEmails?: ReadonlySet<string>
   /** Another book (the adoption demo's, which changes step by step): its
       funnel and its readings from its own rows. The standing book's when
       not passed. */
@@ -277,9 +453,12 @@ export default function ProspectGroupInsights({
 }) {
   const book = rows ?? prospects
   const { steps, leak } = useMemo(
-    () => (rows ? bookFunnel(rows) : invitationFunnel(convertedNow)),
-    [rows, convertedNow],
+    () => (rows ? bookFunnel(rows) : invitationFunnel(convertedNow, convertedEmails)),
+    [rows, convertedNow, convertedEmails],
   )
+  /* What each link brought in the end: the legend's reading. */
+  const first = steps[0]?.byLink
+  const won = steps.find((x) => x.key === 'converted')?.byLink
   const tierId = focus?.tierId
   const scope = useMemo(() => (tierId ? book.filter((p) => p.tier === tierId) : book), [book, tierId])
   const group = useMemo(() => groupProfile(scope, tierId ? 'tier' : 'book'), [scope, tierId])
@@ -317,40 +496,32 @@ export default function ProspectGroupInsights({
       defaultOpen={(leakAction != null && leak != null) || (nudge != null && !nudge.sent)}
     >
       {/* 1 · The funnel. It always counts everyone: a tier only exists once
-          someone completes, so the bar above cannot narrow it. Each step's
-          pill is its share of the step before. Headed like the sections
-          under it: icon, title, and what it counts on the right. */}
+          someone completes, so the bar above cannot narrow it. Headed like
+          the sections under it: icon, title, and on the right the two links'
+          key, each with what share of its clicks became clients. */}
       <section className={`gi-sec${focus ? ' is-lensed' : ''}`}>
         <div className="gi-head">
           <h3 className="gi-title has-icon">
             <SendIcon color="var(--k-grape)" />
             <span>How your invitations are doing</span>
           </h3>
-          <span className="gi-sub">All time</span>
-        </div>
-        <ol className="gi-funnel">
-          {steps.map((s, i) => (
-            <li
-              key={s.key}
-              className={`gi-step gi-step-${i + 1}${leak?.at === s.key ? ' is-leak' : ''}${
-                s.key === 'converted' ? ' is-won' : ''
-              }`}
-            >
-              <span className="gi-step-label">{s.label}</span>
-              {/* The number and the biggest drop's pill share a row, the pill's
-                  foot on the digits' baseline. */}
-              <span className="gi-step-row">
-                <span className="gi-step-num">
-                  <CountUp to={s.count} />
+          {first && won ? (
+            <span className="gi-link-legend">
+              {(['shared', 'personal'] as LinkKind[]).map((k) => (
+                <span key={k}>
+                  <i className={`is-${k}`} aria-hidden />
+                  <b>{LINK_LABEL[k]}</b>
+                  <span>
+                    {first[k] ? Math.round((won[k] / first[k]) * 100) : 0}% became clients
+                  </span>
                 </span>
-                {leak?.at === s.key && <span className="gi-leak-tag">Biggest drop</span>}
-              </span>
-              {s.rate != null && i > 0 && (
-                <StepPill rate={s.rate} tip={`${s.count} of ${steps[i - 1].count} ${s.of}`} />
-              )}
-            </li>
-          ))}
-        </ol>
+              ))}
+            </span>
+          ) : (
+            <span className="gi-sub">All time</span>
+          )}
+        </div>
+        <InviteFunnel steps={steps} leakAt={leak?.at ?? null} />
         {/* The one person who needs the advisor today, under the funnel step
             they stopped at: the adoption demo's Day 2 banner. Nudge opens the
             resend email; once sent, it says so. */}

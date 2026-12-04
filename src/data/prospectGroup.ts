@@ -14,6 +14,7 @@
 // Anything a bar or a number already shows is not said again in a sentence.
 
 import { prospects, type Prospect } from './prospects'
+import { baseClients } from './clients'
 import { outcomes } from './analytics'
 import { evidence, evidenceMeta } from './evidence'
 import { posture, postureMean, purposeFamily, type Posture, type PurposeFamily } from './prospectSegments'
@@ -23,13 +24,38 @@ import { posture, postureMean, purposeFamily, type Posture, type PurposeFamily }
 
    Nobody has a row until they leave an email, so a click and a start are link
    counts, not rows: placeholders until the link's own tracking is live. Every
-   unfinished row in the table started, so `started` has to cover them.
-   Completed is everyone with a KQ still in the table plus everyone already
-   converted, and converted is the same 12 Prospect Analytics reports, plus
-   whoever the advisor converts this session. */
+   unfinished row in the table started (but a personal link's invitee who
+   hasn't, below), so `started` has to cover them. Completed is everyone with
+   a KQ still in the table plus everyone already converted, and converted is
+   the same 12 Prospect Analytics reports, plus whoever the advisor converts
+   this session. */
 export const linkActivity = { clicked: 68, started: 54 }
 
 export type StepKey = 'clicked' | 'started' | 'completed' | 'converted'
+
+/* ── Which link brought them ─────────────────────────────────────────────────
+   The Invite window's two links. The shared link is one for everyone: the
+   advisor posts it, emails it to a list, prints its QR on a flyer. It scales,
+   but anyone can open it, so its people have no name until they leave their
+   email: its clicks, and starts made before that, are counts only. The
+   personal link is made for one person, with their name and email, so it is
+   tracked from the first click, but one at a time: a small practice's tool,
+   not a firm's.
+
+   Which rows came by which link, and the dates of each step, are demo
+   placeholders drawn from each name, so they hold still; every count is the
+   funnel's own. */
+export type LinkKind = 'shared' | 'personal'
+
+export const LINK_LABEL: Record<LinkKind, string> = { shared: 'Shared link', personal: 'Personal link' }
+
+export interface FunnelPerson {
+  name: string
+  email: string
+  link: LinkKind
+  /** The day they reached each step they reached, MM/DD/YYYY. */
+  on: Partial<Record<StepKey, string>>
+}
 
 export interface FunnelStep {
   key: StepKey
@@ -40,6 +66,13 @@ export interface FunnelStep {
   /** Who the step before it was, for the pill's tip: "54 of 68 who
       clicked". */
   of?: string
+  /** The step's people by link, when the book knows which link brought
+      them (the standing book's). The shared link's count holds its unnamed. */
+  byLink?: Record<LinkKind, number>
+  /** Everyone named who reached the step, latest first. */
+  people: FunnelPerson[]
+  /** Reached it without a name: the shared link's, before an email. */
+  unnamed: number
 }
 
 export interface Leak {
@@ -52,23 +85,125 @@ export interface Leak {
 
 const pct = (k: number, n: number) => (n ? Math.round((k / n) * 100) : 0)
 
-export function invitationFunnel(convertedNow = 0): { steps: FunnelStep[]; leak: Leak | null } {
+/* A number from a name, the same every time: who came by which link, and how
+   many days lay between their steps. */
+function nameHash(seed: string) {
+  let h = 2166136261
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return (h ^ (h >>> 16)) >>> 0
+}
+
+const DAY = 86400000
+const asTime = (d: string) => {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d)
+  return m ? Date.UTC(+m[3], +m[1] - 1, +m[2]) : null
+}
+const asDay = (t: number) => {
+  const d = new Date(t)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${two(d.getUTCMonth() + 1)}/${two(d.getUTCDate())}/${d.getUTCFullYear()}`
+}
+/** A day some days after (or, negative, before) another; a date the book
+    wrote some other way is kept as it is. */
+const shift = (d: string, days: number) => {
+  const t = asTime(d)
+  return t === null ? d : asDay(t + days * DAY)
+}
+/** 0 to `most` days, from the name and the step. */
+const daysFor = (name: string, step: string, most: number) => nameHash(`${name}|${step}`) % (most + 1)
+
+/** The first `share` of a group, ranked by name, came by personal link. */
+function personalOf<T extends { name: string }>(group: T[], share: number): Set<string> {
+  const k = Math.round(group.length * share)
+  return new Set(
+    [...group]
+      .sort((a, b) => nameHash(`link|${a.name}`) - nameHash(`link|${b.name}`))
+      .slice(0, k)
+      .map((x) => x.name),
+  )
+}
+
+/* The standing book's people, step by step. A row's sign-up is the day it
+   started; it clicked up to two days before and, with a KQ, completed up to
+   three days after. "Last invited:" rows are a personal link's invitees who
+   opened it and never started. The converted are the Clients book's, picked
+   the new first, each converted on a day of spring 2025; this session's
+   conversions, today. */
+function bookCrowd(convertedEmails: ReadonlySet<string>): FunnelPerson[] {
+  const today = asDay(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()))
+  const scored = prospects.filter((p) => p.kq !== null)
+  const invitedOnly = prospects.filter((p) => p.kq === null && p.signUpLabel === 'Last invited:')
+  const unfinished = prospects.filter((p) => p.kq === null && p.signUpLabel !== 'Last invited:')
+  const inTable = new Set(prospects.map((p) => p.name))
+  const won = [...baseClients]
+    .filter((c) => c.status === 'complete' && !inTable.has(c.name))
+    .sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew) || nameHash(a.name) - nameHash(b.name))
+    .slice(0, outcomes.converted)
+
+  const personal = new Set([
+    ...personalOf(won, 0.5),
+    ...personalOf(scored, 0.2),
+    ...personalOf(unfinished, 0.5),
+    ...invitedOnly.map((p) => p.name),
+  ])
+  const link = (name: string): LinkKind => (personal.has(name) ? 'personal' : 'shared')
+
+  const fromRow = (p: Prospect): FunnelPerson => {
+    if (p.kq === null && p.signUpLabel === 'Last invited:') {
+      return { name: p.name, email: p.email, link: 'personal', on: { clicked: shift(p.signUp, daysFor(p.name, 'c', 4)) } }
+    }
+    const on: FunnelPerson['on'] = {
+      clicked: shift(p.signUp, -daysFor(p.name, 'c', 2)),
+      started: p.signUp,
+    }
+    if (p.kq !== null) on.completed = shift(p.signUp, daysFor(p.name, 'd', 3))
+    if (convertedEmails.has(p.email)) on.converted = today
+    return { name: p.name, email: p.email, link: link(p.name), on }
+  }
+
+  const spring = asTime('03/20/2025')!
+  const fromClient = (c: (typeof won)[number]): FunnelPerson => {
+    const converted = asDay(spring + (nameHash(`won|${c.name}`) % 77) * DAY)
+    const completed = shift(converted, -(5 + daysFor(c.name, 'w', 15)))
+    const started = shift(completed, -daysFor(c.name, 'd', 3))
+    return {
+      name: c.name,
+      email: c.email,
+      link: link(c.name),
+      on: { clicked: shift(started, -daysFor(c.name, 'c', 2)), started, completed, converted },
+    }
+  }
+  return [...prospects.map(fromRow), ...won.map(fromClient)]
+}
+
+export function invitationFunnel(
+  convertedNow = 0,
+  convertedEmails: ReadonlySet<string> = new Set(),
+): { steps: FunnelStep[]; leak: Leak | null } {
   const scored = prospects.filter((p) => p.kq !== null).length
-  const unfinished = prospects.filter((p) => p.kq === null).length
+  const unfinished = prospects.filter((p) => p.kq === null && p.signUpLabel !== 'Last invited:').length
   const converted = outcomes.converted + convertedNow
   const completed = scored + outcomes.converted
   const started = Math.max(linkActivity.started, completed + unfinished)
   const clicked = Math.max(linkActivity.clicked, started)
-  return funnelOf(clicked, started, completed, converted)
+  return funnelOf(clicked, started, completed, converted, bookCrowd(convertedEmails), true)
 }
 
 /** Another book's funnel, from its rows alone (the adoption demo's, which
     changes step by step): whoever has more than an invite clicked and
-    started, whoever has a KQ completed, nobody converted yet. */
+    started, whoever has a KQ completed, nobody converted yet. Its links
+    aren't told apart. */
 export function bookFunnel(rows: Prospect[]): { steps: FunnelStep[]; leak: Leak | null } {
-  const clicked = rows.filter((p) => p.kq !== null || p.signUpLabel !== 'Invited').length
+  const reached = rows.filter((p) => p.kq !== null || p.signUpLabel !== 'Invited')
+  const crowd: FunnelPerson[] = reached.map((p) => ({
+    name: p.name,
+    email: p.email,
+    link: 'shared',
+    on: { clicked: p.signUp, started: p.signUp, ...(p.kq !== null && { completed: p.signUp }) },
+  }))
   const completed = rows.filter((p) => p.kq !== null).length
-  return funnelOf(clicked, clicked, completed, 0)
+  return funnelOf(reached.length, reached.length, completed, 0, crowd, false)
 }
 
 function funnelOf(
@@ -76,12 +211,30 @@ function funnelOf(
   started: number,
   completed: number,
   converted: number,
+  crowd: FunnelPerson[],
+  split: boolean,
 ): { steps: FunnelStep[]; leak: Leak | null } {
+  /* Latest first; a date the book wrote some other way goes last. */
+  const named = (k: StepKey) =>
+    crowd.filter((x) => x.on[k]).sort((a, b) => (asTime(b.on[k]!) ?? 0) - (asTime(a.on[k]!) ?? 0))
+  const step = (key: StepKey, label: string, count: number, extra: Partial<FunnelStep> = {}): FunnelStep => {
+    const people = named(key)
+    const personal = people.filter((x) => x.link === 'personal').length
+    return {
+      key,
+      label,
+      count,
+      people,
+      unnamed: Math.max(0, count - people.length),
+      ...(split && { byLink: { shared: count - personal, personal } }),
+      ...extra,
+    }
+  }
   const steps: FunnelStep[] = [
-    { key: 'clicked', label: 'Clicked your link', count: clicked },
-    { key: 'started', label: 'Started Adventures', count: started, rate: pct(started, clicked), of: 'who clicked' },
-    { key: 'completed', label: 'Completed Adventures', count: completed, rate: pct(completed, started), of: 'who started' },
-    { key: 'converted', label: 'Converted to Client', count: converted, rate: pct(converted, completed), of: 'who completed' },
+    step('clicked', 'Clicked your link', clicked),
+    step('started', 'Started Adventures', started, { rate: pct(started, clicked), of: 'who clicked' }),
+    step('completed', 'Completed Adventures', completed, { rate: pct(completed, started), of: 'who started' }),
+    step('converted', 'Converted to Client', converted, { rate: pct(converted, completed), of: 'who completed' }),
   ]
 
   /* Only the two steps where people walk away can leak. Not converting yet is

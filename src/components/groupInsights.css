@@ -81,125 +81,304 @@
   color: var(--k-slate);
 }
 
-/* ── The funnel: four steps, each an arrow into the next ── */
-.gi-funnel {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-/* Three purples that lighten as the group narrows, then the client side's
-   teal for those who became clients. */
-.gi-step {
-  position: relative;
+/* ── The funnel: centred bars as wide as their people, a neck narrowing from
+   each bar to the next, each bar split by the link that brought them ── */
+.gi-fun {
+  --fun-cols: 200px minmax(0, 1fr) 52px 20px;
+  --fun-gap: 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px 14px 18px;
-  background: #dcc6ee;
 }
-.gi-step-2 {
-  background: var(--k-grape-light);
+/* Grape for the shared link, ocean for the personal one: two of the main
+   colours, far enough apart to tell at a glance. */
+.gi-fun-bar .is-shared,
+.gi-fun-split .is-shared,
+.gi-link-legend .is-shared,
+.gi-link-chip.is-shared::before {
+  background: var(--k-grape);
 }
-.gi-step-3 {
-  background: var(--k-adv-open);
+.gi-fun-bar .is-personal,
+.gi-fun-split .is-personal,
+.gi-link-legend .is-personal,
+.gi-link-chip.is-personal::before {
+  background: var(--k-ocean);
 }
-.gi-step.is-won {
-  background: var(--k-teal-light);
+/* A step is a button: the whole row opens its people. Pulled out by its own
+   padding, so its columns line up with the necks'. */
+.gi-fun-row {
+  display: grid;
+  grid-template-columns: var(--fun-cols);
+  align-items: center;
+  column-gap: var(--fun-gap);
+  position: relative;
+  width: calc(100% + 20px);
+  margin: 0 -10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
-.gi-step + .gi-step {
-  padding-left: 30px;
+.gi-fun-row:hover,
+.gi-fun-step.is-open .gi-fun-row {
+  background: var(--k-plum-050);
 }
-.gi-step:first-child {
-  border-radius: 10px 0 0 10px;
+.gi-fun-step.is-open .gi-fun-row {
+  border-radius: 12px 12px 0 0;
 }
-.gi-step:last-child {
-  border-radius: 0 10px 10px 0;
+.gi-fun-row:focus-visible {
+  outline: 2px solid var(--k-grape);
+  outline-offset: 1px;
 }
-/* Each step points into the next: its own colour as a 12px tip, over a white
-   seam 3px wider, so the arrow reads even where both steps share a colour. */
-.gi-step:not(:last-child)::before,
-.gi-step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
-.gi-step:not(:last-child)::before {
-  right: -15px;
-  width: 15px;
-  background: #fff;
-  clip-path: polygon(0 0, 3px 0, 100% 50%, 3px 100%, 0 100%);
-  z-index: 1;
-}
-.gi-step:not(:last-child)::after {
-  right: -12px;
-  width: 12px;
-  background: inherit;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  z-index: 2;
-}
-.gi-step-label {
-  padding-right: 52px;
-  font-size: 13px;
-  color: var(--k-body);
-}
-.gi-step-row {
+.gi-fun-label {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
-/* Line-height 1 leaves 0.15em of Poppins' descent under the digits; the
-   pill's margin lifts its foot by the same, onto their baseline. */
-.gi-step-num {
-  font-size: 40px;
+.gi-fun-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--plum);
+}
+.gi-fun-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--k-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gi-fun-split > span,
+.gi-link-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gi-fun-split i,
+.gi-link-legend i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.gi-fun-track {
+  display: flex;
+  justify-content: center;
+}
+.gi-fun-bar {
+  display: flex;
+  gap: 2px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  transform-origin: center;
+}
+.gi-fun-bar i {
+  min-width: 0;
+}
+.gi-fun-num {
+  font-size: 26px;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.3px;
+  text-align: right;
   color: var(--plum);
   font-variant-numeric: tabular-nums;
 }
-.gi-step.is-won .gi-step-num {
-  color: var(--k-ocean);
+.gi-fun-chev {
+  display: flex;
+  justify-content: center;
+  color: var(--k-muted);
+  transition: transform 0.2s ease;
 }
-/* The step's share of the one before it, top right; the biggest drop's own
-   pill sits at the right of the number's row. */
-.gi-step .gi-step-pill,
-.gi-step .gi-leak-tag {
-  padding: 2px 9px;
+.gi-fun-row:hover .gi-fun-chev {
+  color: var(--plum);
+}
+.gi-fun-step.is-open .gi-fun-chev {
+  transform: rotate(180deg);
+}
+/* The neck: from the bar above's width to the one below's, in the track's
+   column, under the rows' padding so it meets both bars. Its words sit on
+   its middle: the share that went on, and how many didn't. */
+.gi-fun-neck {
+  display: grid;
+  grid-template-columns: var(--fun-cols);
+  column-gap: var(--fun-gap);
+  height: 46px;
+  margin: -6px 0;
+}
+.gi-fun-neck-shape,
+.gi-fun-rate {
+  grid-column: 2;
+  grid-row: 1;
+}
+.gi-fun-neck-shape {
+  align-self: stretch;
+  background: var(--k-grape-light);
+  opacity: 0.6;
+  clip-path: polygon(
+    calc(50% - var(--from) / 2) 0,
+    calc(50% + var(--from) / 2) 0,
+    calc(50% + var(--to) / 2) 100%,
+    calc(50% - var(--to) / 2) 100%
+  );
+}
+.gi-fun-rate {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
   border-radius: 999px;
-  white-space: nowrap;
-}
-/* Its own layer, over the step's arrow. Its tip (the counts) floats above it
-   on <body> (useFloatTip). */
-.gi-step .gi-step-pill {
-  position: absolute;
-  z-index: 3;
-  top: 12px;
-  right: 14px;
   background: #fff;
-  color: var(--k-grape);
-  font-size: 12px;
-  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(36, 4, 70, 0.14);
+  font-size: 12.5px;
+  color: var(--k-body);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  transition: transform 0.18s ease;
 }
-.gi-step.is-won .gi-step-pill {
-  color: var(--k-ocean);
+.gi-fun-rate b {
+  font-weight: 700;
+  color: var(--plum);
 }
-.gi-step:hover .gi-step-pill {
-  transform: scale(1.08);
+/* The biggest drop: its neck dark, its words white on plum, a lime tag. */
+.gi-fun-neck.is-leak .gi-fun-neck-shape {
+  background: var(--k-plum);
+  opacity: 0.16;
 }
-.gi-step .gi-leak-tag {
-  margin-bottom: 6px;
+.gi-fun-neck.is-leak .gi-fun-rate {
   background: var(--k-plum);
   color: #fff;
+}
+.gi-fun-neck.is-leak .gi-fun-rate b {
+  color: #fff;
+}
+.gi-fun-drop {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--k-lime);
+  color: var(--k-plum);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+/* An opened step: its people, on the row's own wash, as one block with it. */
+.gi-fun-people {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -10px 8px;
+  padding: 6px 10px 14px;
+  border-radius: 0 0 12px 12px;
+  background: var(--k-plum-050);
+  animation: giRise 0.3s cubic-bezier(0.22, 0.81, 0.28, 1.02);
+}
+.gi-fun-filter.invite-tabs {
+  align-self: flex-start;
+  margin: 0 0 10px;
+  background: #fff;
+}
+.gi-fun-filter .invite-tab {
+  padding: 6px 14px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.gi-fun-table {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.gi-fun-tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 96px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--k-body);
+}
+.gi-fun-tr.is-head {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+  background: var(--pearl);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--k-muted);
+}
+.gi-fun-tbody {
+  max-height: 268px;
+  overflow-y: auto;
+}
+.gi-fun-tbody .gi-fun-tr + .gi-fun-tr {
+  border-top: 1px solid var(--line);
+}
+.gi-fun-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--plum);
+}
+.gi-fun-who > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gi-fun-tag {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--k-grape-light);
+  color: var(--k-grape);
+  font-size: 11px;
+  font-weight: 600;
+}
+.gi-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.gi-link-chip::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.gi-fun-date {
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+}
+.gi-fun-unnamed {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--k-muted);
+}
+/* The head's key: each link, and what share of its clicks became clients. */
+.gi-link-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 12.5px;
+  color: var(--k-muted);
+}
+.gi-link-legend b {
+  font-weight: 600;
+  color: var(--plum);
 }
 
 /* A section's one finding, in the reading the analytics pages end their
@@ -248,11 +427,11 @@
   margin-top: 0;
 }
 /* A tier is focused: the funnel cannot narrow with it, so it steps back. */
-.gi-funnel,
+.gi-fun,
 .gi-callout {
   transition: opacity 0.3s ease;
 }
-.gi-sec.is-lensed .gi-funnel,
+.gi-sec.is-lensed .gi-fun,
 .gi-sec.is-lensed .gi-callout:not(.gi-ready) {
   opacity: 0.5;
 }
@@ -430,27 +609,25 @@
     transform: scaleX(0);
   }
 }
-.gi-card .collapse.open .gi-step > :not(.gi-step-pill):not(.gi-leak-tag) {
-  animation: giRise 0.45s cubic-bezier(0.22, 0.81, 0.28, 1.02) backwards;
+/* The funnel pours in: each bar grows out of its middle, a step after the
+   one above, then the necks' words pop in. */
+.gi-card .collapse.open .gi-fun-bar {
+  animation: giGrow 0.6s cubic-bezier(0.22, 0.81, 0.28, 1.02) backwards;
 }
-.gi-card .collapse.open .gi-step .gi-step-pill,
-.gi-card .collapse.open .gi-step .gi-leak-tag {
-  animation: giPop 0.42s cubic-bezier(0.22, 0.81, 0.28, 1.02) backwards;
+.gi-card .collapse.open .gi-fun-2 .gi-fun-bar {
+  animation-delay: 0.08s;
 }
-.gi-card .collapse.open .gi-step-2 > * {
-  animation-delay: 0.07s;
+.gi-card .collapse.open .gi-fun-3 .gi-fun-bar {
+  animation-delay: 0.16s;
 }
-.gi-card .collapse.open .gi-step-3 > * {
-  animation-delay: 0.14s;
+.gi-card .collapse.open .gi-fun-4 .gi-fun-bar {
+  animation-delay: 0.24s;
 }
-.gi-card .collapse.open .gi-step-4 > * {
-  animation-delay: 0.21s;
+.gi-card .collapse.open .gi-fun-neck-shape {
+  animation: giRise 0.45s ease 0.3s backwards;
 }
-.gi-card .collapse.open .gi-step .gi-step-pill {
-  animation-delay: 0.35s;
-}
-.gi-card .collapse.open .gi-step .gi-leak-tag {
-  animation-delay: 0.55s;
+.gi-card .collapse.open .gi-fun-rate {
+  animation: giPop 0.42s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.45s backwards;
 }
 .gi-card .collapse.open .gi-callout {
   animation: giRise 0.45s ease 0.3s backwards;
@@ -487,18 +664,9 @@
 }
 
 @media (max-width: 760px) {
-  .gi-funnel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .gi-step,
-  .gi-step + .gi-step {
-    padding-left: 14px;
-    border-radius: 10px;
-  }
-  .gi-step:not(:last-child)::before,
-  .gi-step:not(:last-child)::after {
-    display: none;
+  .gi-fun {
+    --fun-cols: 160px minmax(0, 1fr) 44px 18px;
+    --fun-gap: 12px;
   }
   /* A banner's button goes under its words, lined up with them (past the
      18px mark and its 10px gap), so the words keep the width. */
@@ -518,6 +686,55 @@
 /* On a phone the pie and its legend don't fit side by side (168px each and
    a 30px gap): the legend goes under the pie, the card's full width. */
 @media (max-width: 560px) {
+  /* The funnel on a phone: each step's name and number on a line, its bar
+     the full width under them, the necks as wide as the bars. */
+  .gi-fun {
+    --fun-cols: minmax(0, 1fr) 40px 18px;
+  }
+  .gi-fun-row {
+    grid-template-areas: 'label num chev' 'track track track';
+    row-gap: 8px;
+  }
+  .gi-fun-label {
+    grid-area: label;
+  }
+  .gi-fun-num {
+    grid-area: num;
+    font-size: 22px;
+  }
+  .gi-fun-chev {
+    grid-area: chev;
+  }
+  .gi-fun-track {
+    grid-area: track;
+  }
+  .gi-fun-bar {
+    height: 28px;
+  }
+  .gi-fun-neck {
+    grid-template-columns: minmax(0, 1fr);
+    height: 40px;
+  }
+  .gi-fun-neck-shape,
+  .gi-fun-rate {
+    grid-column: 1;
+  }
+  .gi-fun-rate {
+    font-size: 12px;
+    padding: 3px 10px;
+  }
+  /* The link as its dot alone; the date keeps its column. */
+  .gi-fun-tr {
+    grid-template-columns: minmax(0, 1fr) 10px 84px;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .gi-fun-tr.is-head > :nth-child(2) {
+    visibility: hidden;
+  }
+  .gi-link-chip > span {
+    display: none;
+  }
   /* The toggle takes the card's width, its two answers in equal halves, each
      wrapping to two lines alike, so the sliding pill fits either. */
   .gi-mix-toggle.invite-tabs {
