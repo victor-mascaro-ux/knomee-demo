@@ -180,8 +180,9 @@ Each bar is split by the link that brought its people, using the Invite
 window's two links:
 
 - **Shared link** (grape): one link for everyone, posted or sent to a list.
-  It scales, and it is the large firms' tool. Its people have no name until
-  they leave an email.
+  It scales, and it is the large firms' tool. Its login comes only after the
+  Adventures, so its people have no name until they complete: at Clicked and
+  Started they are a count (user, 2026-12-04).
 - **Personal link** (ocean): made for one named person and their email. It is
   tracked from the first click, but one at a time: a small practice's tool.
 
@@ -190,19 +191,23 @@ shared and 35% for personal.
 
 Clicking a step opens who reached it: name, link and that step's date, latest
 first. It can be filtered All · Shared · Personal. Whoever stopped at the step
-is tagged "Didn't start" or "Didn't finish". The shared link's unnamed people
-are a count under the list.
+is tagged "Didn't start" or "Didn't finish", which can only be a personal
+link's people. The shared link's unnamed people are a count under the list:
+"+ 51 through the shared link: no names until they complete the Adventures
+and log in".
 
 Which rows came by which link, and every date, are placeholders drawn from
 each name (`bookCrowd` in prospectGroup.ts). The rules are:
 
 - Half the converted are personal.
 - A fifth of the completed rows are personal.
-- "Last invited:" rows are personal invitees who opened their link and never
-  started.
+- Every row without a KQ is personal, since a shared link's people have no
+  row before they complete. "Last invited:" rows opened their link and never
+  started; the rest started and stopped (Anna Abbot).
 - The converted are picked from the Clients book.
 
-The adoption demo's funnel does not split by link.
+The adoption demo's funnel does not split by link. Its people were invited by
+name, so they are named at every step, and its lists have no Link column.
 
 ## The Nudge banner (under the funnel)
 

@@ -68,7 +68,8 @@ function PencilIcon() {
    the biggest drop's neck is the dark one. A bar is split by the link that
    brought its people (shared, personal), its label counting each. Clicking a
    step opens who reached it, when, and by which link; the shared link's
-   people without a name are a count under the list. */
+   people have no name before they complete (its login comes after the
+   Adventures): at Clicked and Started they are a count under the list. */
 const STEP_VERB: Record<StepKey, string> = {
   clicked: 'clicked',
   started: 'started',
@@ -206,10 +207,14 @@ function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: F
         </div>
       )}
       {list.length > 0 && (
-        <div className="gi-fun-table" role="table" aria-label={`Who ${STEP_VERB[step.key]}`}>
+        <div
+          className={`gi-fun-table${step.byLink ? '' : ' no-link'}`}
+          role="table"
+          aria-label={`Who ${STEP_VERB[step.key]}`}
+        >
           <div className="gi-fun-tr is-head" role="row">
             <span role="columnheader">Name</span>
-            <span role="columnheader">Link</span>
+            {step.byLink && <span role="columnheader">Link</span>}
             <span role="columnheader">{DATE_HEAD[step.key]}</span>
           </div>
           <div className="gi-fun-tbody">
@@ -219,11 +224,13 @@ function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: F
                   <span>{x.name}</span>
                   {tag && next && !went.has(x.email) && <span className="gi-fun-tag">{tag}</span>}
                 </span>
-                <span role="cell">
-                  <span className={`gi-link-chip is-${x.link}`}>
-                    <span>{x.link === 'shared' ? 'Shared' : 'Personal'}</span>
+                {step.byLink && (
+                  <span role="cell">
+                    <span className={`gi-link-chip is-${x.link}`}>
+                      <span>{x.link === 'shared' ? 'Shared' : 'Personal'}</span>
+                    </span>
                   </span>
-                </span>
+                )}
                 <span className="gi-fun-date" role="cell">
                   {x.on[step.key]}
                 </span>
@@ -234,7 +241,7 @@ function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: F
       )}
       {unnamed > 0 && (
         <p className="gi-fun-unnamed">
-          + {unnamed} through the shared link who haven’t left an email yet, so no name.
+          + {unnamed} through the shared link: no names until they complete the Adventures and log in.
         </p>
       )}
     </div>
