@@ -85,6 +85,8 @@
    each bar to the next, each bar split by the link that brought them ── */
 .gi-fun {
   --fun-cols: 200px minmax(0, 1fr) 52px 20px;
+  /* A bar's corner radius; the necks start that far in from its ends. */
+  --fun-r: 8px;
   --fun-gap: 16px;
   display: flex;
   flex-direction: column;
@@ -174,12 +176,17 @@
   display: flex;
   gap: 2px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--fun-r);
   overflow: hidden;
   transform-origin: center;
 }
 .gi-fun-bar i {
   min-width: 0;
+  transition: filter 0.15s ease;
+}
+/* A part under the pointer lifts; its tip says its people. */
+.gi-fun-bar i:hover {
+  filter: brightness(1.18);
 }
 .gi-fun-num {
   font-size: 26px;
@@ -221,11 +228,13 @@
   align-self: stretch;
   background: var(--k-grape-light);
   opacity: 0.6;
+  /* Each side starts where the bar's straight edge does, its corner's radius
+     in from the end (never past the middle, on a sliver of a bar). */
   clip-path: polygon(
-    calc(50% - var(--from) / 2) 0,
-    calc(50% + var(--from) / 2) 0,
-    calc(50% + var(--to) / 2) 100%,
-    calc(50% - var(--to) / 2) 100%
+    calc(50% - max(0px, var(--from) / 2 - var(--fun-r))) 0,
+    calc(50% + max(0px, var(--from) / 2 - var(--fun-r))) 0,
+    calc(50% + max(0px, var(--to) / 2 - var(--fun-r))) 100%,
+    calc(50% - max(0px, var(--to) / 2 - var(--fun-r))) 100%
   );
 }
 .gi-fun-rate {
@@ -259,17 +268,19 @@
   outline: none;
 }
 /* The drop, by the numbers: a red arrow and its share, the people on hover;
-   its right edge on theirs. */
+   its right edge on theirs. The biggest one's tag sits to its left, over the
+   track's free edge. */
 .gi-fun-loss {
-  grid-column: 3;
+  grid-column: 2 / 4;
   grid-row: 1;
   align-self: center;
   justify-self: end;
   margin-right: -4px;
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 8px;
   padding: 2px 4px;
   border-radius: 6px;
   color: var(--k-crimson);
@@ -285,10 +296,16 @@
   transform: scale(1.08);
   outline: none;
 }
+.gi-fun-loss-n {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
 .gi-fun-loss svg {
   flex: none;
 }
-/* The biggest drop: its neck dark, its words white on plum, a lime tag. */
+/* The biggest drop: its neck dark, its words white on plum; its lime tag
+   sits by its red drop. */
 .gi-fun-neck.is-leak .gi-fun-neck-shape {
   background: var(--k-plum);
   opacity: 0.16;
@@ -766,9 +783,14 @@
     font-size: 12px;
     padding: 3px 10px;
   }
+  /* The tag over the red drop, so the neck's words keep the middle. */
   .gi-fun-loss {
     grid-column: 1;
     justify-self: end;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 0 4px;
     font-size: 12px;
   }
   /* The link as its dot alone; the date keeps its column. */
