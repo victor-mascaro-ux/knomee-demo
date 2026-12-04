@@ -363,10 +363,12 @@ function ProspectsMetrics({
 }
 
 // The prospects as a group: how the invitations are doing, and who they reach.
-// Each person's reading is the table's; nobody is named here.
+// Each person's reading is the table's; names show only in an opened funnel
+// step (who reached it, when, by which link).
 function ProspectInsights({
   tier,
   convertedNow,
+  convertedEmails,
   rows,
   leakAction,
   onRewriteInvite,
@@ -375,6 +377,7 @@ function ProspectInsights({
 }: {
   tier: TierKey | null
   convertedNow?: number
+  convertedEmails?: ReadonlySet<string>
   /** Another book's rows (the adoption demo's); the standing book's when not passed. */
   rows?: Prospect[]
   leakAction?: ReactNode
@@ -387,6 +390,7 @@ function ProspectInsights({
     <ProspectGroupInsights
       focus={meta && { tierId: meta.tierId, label: `${meta.key} · ${meta.name}` }}
       convertedNow={convertedNow}
+      convertedEmails={convertedEmails}
       rows={rows}
       leakAction={leakAction}
       onRewriteInvite={onRewriteInvite}
@@ -907,6 +911,7 @@ function ProspectsScreen({
         <ProspectInsights
           tier={tier}
           convertedNow={hidden?.size}
+          convertedEmails={hidden}
           rows={rows}
           leakAction={leakAction}
           onRewriteInvite={rows ? undefined : () => setWarmer(true)}

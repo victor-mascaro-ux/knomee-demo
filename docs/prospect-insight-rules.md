@@ -168,6 +168,42 @@ Three earlier versions were rejected:
 
 Each time, every phrase had to say plainly what it means (2026-12-02).
 
+## The funnel: shared and personal links (PR #762)
+
+How your invitations are doing is drawn as a funnel. There are four centred
+bars, each as wide as its people. A neck narrows from each bar to the next and
+says the share that went on and how many didn't, e.g. "79% started · 14
+didn't". Completed → Converted says only "24% became clients": not converting
+yet is no drop. The biggest drop's neck is plum, with a lime BIGGEST DROP tag.
+
+Each bar is split by the link that brought its people, using the Invite
+window's two links:
+
+- **Shared link** (grape): one link for everyone, posted or sent to a list.
+  It scales, and it is the large firms' tool. Its people have no name until
+  they leave an email.
+- **Personal link** (ocean): made for one named person and their email. It is
+  tracked from the first click, but one at a time: a small practice's tool.
+
+The heading's key gives each link's clicks-to-clients rate: today 12% for
+shared and 35% for personal.
+
+Clicking a step opens who reached it: name, link and that step's date, latest
+first. It can be filtered All · Shared · Personal. Whoever stopped at the step
+is tagged "Didn't start" or "Didn't finish". The shared link's unnamed people
+are a count under the list.
+
+Which rows came by which link, and every date, are placeholders drawn from
+each name (`bookCrowd` in prospectGroup.ts). The rules are:
+
+- Half the converted are personal.
+- A fifth of the completed rows are personal.
+- "Last invited:" rows are personal invitees who opened their link and never
+  started.
+- The converted are picked from the Clients book.
+
+The adoption demo's funnel does not split by link.
+
 ## The Nudge banner (under the funnel)
 
 This is the adoption demo's Day 2 banner, brought into the product. It names
