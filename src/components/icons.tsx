@@ -83,6 +83,39 @@ export function SendIcon({ color = 'currentColor' }: { color?: string }) {
   )
 }
 
+/* The Invite modal's three ways to invite, solid like the insights' section
+   heads, each its own silhouette: an envelope for the email, one person for
+   a link made for one person, three joined dots for the link shared with
+   anyone. The envelope's flap is cut from its body by a gap, not drawn on. */
+export function MailIcon({ color = 'currentColor' }: { color?: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path d="M2.5 4.4 9 9.3l6.5-4.9A1.6 1.6 0 0 0 14.4 3.4H3.6a1.6 1.6 0 0 0-1.1.4z" fill={color} />
+      <path d="M2 6.5v7.1a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6V6.5l-7 5.3z" fill={color} />
+    </svg>
+  )
+}
+
+export function PersonIcon({ color = 'currentColor' }: { color?: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <circle cx="9" cy="5.4" r="3.3" fill={color} />
+      <path d="M2.8 16.2a6.2 6.2 0 0 1 12.4 0z" fill={color} />
+    </svg>
+  )
+}
+
+export function ShareIcon({ color = 'currentColor' }: { color?: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path d="M13.2 4.2 4.8 9l8.4 4.8" stroke={color} strokeWidth="1.7" strokeLinejoin="round" />
+      <circle cx="13.4" cy="4" r="2.6" fill={color} />
+      <circle cx="4.6" cy="9" r="2.6" fill={color} />
+      <circle cx="13.4" cy="14" r="2.6" fill={color} />
+    </svg>
+  )
+}
+
 export function PeopleIcon({ color = 'currentColor' }: { color?: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
