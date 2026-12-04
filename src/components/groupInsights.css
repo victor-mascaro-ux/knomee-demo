@@ -306,6 +306,9 @@
   font-size: 13px;
   color: var(--k-body);
 }
+.gi-fun-table.no-link .gi-fun-tr {
+  grid-template-columns: minmax(0, 1fr) 96px;
+}
 .gi-fun-tr.is-head {
   padding-top: 7px;
   padding-bottom: 7px;

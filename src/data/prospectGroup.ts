@@ -36,11 +36,12 @@ export type StepKey = 'clicked' | 'started' | 'completed' | 'converted'
 /* ── Which link brought them ─────────────────────────────────────────────────
    The Invite window's two links. The shared link is one for everyone: the
    advisor posts it, emails it to a list, prints its QR on a flyer. It scales,
-   but anyone can open it, so its people have no name until they leave their
-   email: its clicks, and starts made before that, are counts only. The
-   personal link is made for one person, with their name and email, so it is
-   tracked from the first click, but one at a time: a small practice's tool,
-   not a firm's.
+   but anyone can open it, and it asks for a login only after the Adventures:
+   its people have no name until they complete, so its clicks and starts are
+   counts only. The personal link is made for one person, with their name and
+   email, so it is tracked from the first click, but one at a time: a small
+   practice's tool, not a firm's. A row that never completed is therefore a
+   personal link's.
 
    Which rows came by which link, and the dates of each step, are demo
    placeholders drawn from each name, so they hold still; every count is the
@@ -71,7 +72,8 @@ export interface FunnelStep {
   byLink?: Record<LinkKind, number>
   /** Everyone named who reached the step, latest first. */
   people: FunnelPerson[]
-  /** Reached it without a name: the shared link's, before an email. */
+  /** Reached it without a name: the shared link's, before they complete
+      and log in. */
   unnamed: number
 }
 
@@ -126,8 +128,9 @@ function personalOf<T extends { name: string }>(group: T[], share: number): Set<
 
 /* The standing book's people, step by step. A row's sign-up is the day it
    started; it clicked up to two days before and, with a KQ, completed up to
-   three days after. "Last invited:" rows are a personal link's invitees who
-   opened it and never started. The converted are the Clients book's, picked
+   three days after. A row without a KQ is a personal link's (a shared link's
+   has no row before it completes): "Last invited:" rows opened it and never
+   started, the rest started and stopped. The converted are the Clients book's, picked
    the new first, each converted on a day of spring 2025; this session's
    conversions, today. */
 function bookCrowd(convertedEmails: ReadonlySet<string>): FunnelPerson[] {
@@ -144,7 +147,7 @@ function bookCrowd(convertedEmails: ReadonlySet<string>): FunnelPerson[] {
   const personal = new Set([
     ...personalOf(won, 0.5),
     ...personalOf(scored, 0.2),
-    ...personalOf(unfinished, 0.5),
+    ...unfinished.map((p) => p.name),
     ...invitedOnly.map((p) => p.name),
   ])
   const link = (name: string): LinkKind => (personal.has(name) ? 'personal' : 'shared')
@@ -193,13 +196,14 @@ export function invitationFunnel(
 /** Another book's funnel, from its rows alone (the adoption demo's, which
     changes step by step): whoever has more than an invite clicked and
     started, whoever has a KQ completed, nobody converted yet. Its links
-    aren't told apart. */
+    aren't told apart: everyone in it was invited by name, as a personal
+    link's people are, so they are named at every step. */
 export function bookFunnel(rows: Prospect[]): { steps: FunnelStep[]; leak: Leak | null } {
   const reached = rows.filter((p) => p.kq !== null || p.signUpLabel !== 'Invited')
   const crowd: FunnelPerson[] = reached.map((p) => ({
     name: p.name,
     email: p.email,
-    link: 'shared',
+    link: 'personal',
     on: { clicked: p.signUp, started: p.signUp, ...(p.kq !== null && { completed: p.signUp }) },
   }))
   const completed = rows.filter((p) => p.kq !== null).length
@@ -214,12 +218,17 @@ function funnelOf(
   crowd: FunnelPerson[],
   split: boolean,
 ): { steps: FunnelStep[]; leak: Leak | null } {
-  /* Latest first; a date the book wrote some other way goes last. */
+  /* Who reached a step, and who of them has a name there: a personal link's
+     people at every step, a shared link's only from Completed on, once they
+     log in. Latest first; a date the book wrote some other way goes last. */
+  const reached = (k: StepKey) => crowd.filter((x) => x.on[k])
   const named = (k: StepKey) =>
-    crowd.filter((x) => x.on[k]).sort((a, b) => (asTime(b.on[k]!) ?? 0) - (asTime(a.on[k]!) ?? 0))
+    reached(k)
+      .filter((x) => x.link === 'personal' || k === 'completed' || k === 'converted')
+      .sort((a, b) => (asTime(b.on[k]!) ?? 0) - (asTime(a.on[k]!) ?? 0))
   const step = (key: StepKey, label: string, count: number, extra: Partial<FunnelStep> = {}): FunnelStep => {
     const people = named(key)
-    const personal = people.filter((x) => x.link === 'personal').length
+    const personal = reached(key).filter((x) => x.link === 'personal').length
     return {
       key,
       label,
