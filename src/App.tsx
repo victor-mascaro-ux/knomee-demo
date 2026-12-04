@@ -88,6 +88,9 @@ import {
   BriefcaseIcon,
   LensIcon,
   PeopleIcon,
+  MailIcon,
+  PersonIcon,
+  ShareIcon,
 } from './components/icons'
 import SegmentationScreen from './screens/SegmentationScreen'
 import ProspectProfileScreen from './screens/ProspectProfileScreen'
@@ -3548,7 +3551,10 @@ function InviteEmailSend({
   return (
     <div className="invite-email-send" ref={boxRef}>
       <div className="invite-sec-head">
-        <h3 className="invite-sec-title">Send Invite Email</h3>
+        <h3 className="invite-sec-title">
+          <MailIcon color="var(--k-grape)" />
+          <span>Send Invite Email</span>
+        </h3>
         <button
           type="button"
           className={`invite-preview-toggle${open ? ' is-open' : ''}`}
@@ -3735,7 +3741,8 @@ function PersonalLinkMaker({ label }: { label: string }) {
 /* The Invite window, as the product has it today: who is invited (Prospect
    or Client) heads it, then three ways to invite, one under the other: an
    email, a personal link for one person, and the shared link and its QR code
-   for anyone. */
+   for anyone. Each is headed by its icon and title; space, not lines, keeps
+   them apart. */
 function InviteModal({
   initialKind,
   onClose,
@@ -3858,7 +3865,10 @@ function InviteModal({
 
             <section className="invite-sec">
               <div className="invite-sec-head">
-                <h3 className="invite-sec-title">Create Personal Link</h3>
+                <h3 className="invite-sec-title">
+                  <PersonIcon color="var(--k-grape)" />
+                  <span>Create Personal Link</span>
+                </h3>
               </div>
               <p className="invite-sec-lede">
                 One link for one {kind}, no sign up needed. They appear on your dashboard now and their results fill in
@@ -3869,7 +3879,10 @@ function InviteModal({
 
             <section className="invite-sec" ref={shareRef}>
               <div className="invite-sec-head">
-                <h3 className="invite-sec-title">Share {label} Link</h3>
+                <h3 className="invite-sec-title">
+                  <ShareIcon color="var(--k-grape)" />
+                  <span>Share {label} Link</span>
+                </h3>
               </div>
               {/* Shown, not a field: the link is the invite's own and isn't
                   typed into. Copy is the modal's pill. */}

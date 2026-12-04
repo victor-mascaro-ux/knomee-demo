@@ -5357,33 +5357,39 @@ button.name-link-btn:hover .name-text {
   align-self: center;
   background: var(--pearl);
   border-radius: 999px;
-  /* 24px to the first section under it, with the body's 6. */
-  margin-bottom: 18px;
+  /* 28px to the first section under it, with the body's 6. */
+  margin-bottom: 22px;
 }
-/* The three ways to invite, one under the other, a hairline between: each
-   a title (Preview at its right, for the email), then its fields. */
+/* The three ways to invite, one under the other. No lines between: each is
+   headed by its icon and a title a step above the field labels, and the
+   space between two sections is twice the space inside one. */
 .invite-secs {
   display: flex;
   flex-direction: column;
   animation: invitePanelIn 0.26s cubic-bezier(0.22, 0.81, 0.28, 1.05);
 }
 .invite-sec + .invite-sec {
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
+  margin-top: 34px;
 }
 .invite-sec-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
+/* One line, so the icon sits on the text's middle. */
 .invite-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--text-strong, #240446);
+  color: var(--plum);
+}
+.invite-sec-title svg {
+  flex: none;
 }
 .invite-sec-head .invite-preview-toggle {
   padding: 0;
