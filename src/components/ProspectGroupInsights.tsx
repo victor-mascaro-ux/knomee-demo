@@ -71,7 +71,8 @@ function PencilIcon() {
    says the share that went on ("79% started"), its people on hover ("54 of
    68 who clicked started; 14 didn't start"), and, by the numbers, a red
    arrow says the share that dropped ("21%", "14 of 68 who clicked didn't
-   start" on hover). Clicking a
+   start" on hover), the biggest one's tagged. A bar's parts give their
+   people on hover too ("Shared link: 51 of 68 who clicked (75%)"). Clicking a
    step opens who reached it, when, and by which link; the shared link's
    people have no name before they complete (its login comes after the
    Adventures): at Clicked and Started they are a count under the list. */
@@ -86,11 +87,10 @@ const STEP_VERB: Record<StepKey, string> = {
 const STOPPED: Partial<Record<StepKey, string>> = { clicked: 'Didn’t start', started: 'Didn’t finish' }
 /* A neck's words: the share that went on. Its tip says the people: "54 of
    68 who clicked started; 14 didn't start". */
-function NeckRate({ leak, children, tip }: { leak: boolean; children: ReactNode; tip: string }) {
+function NeckRate({ children, tip }: { children: ReactNode; tip: string }) {
   const t = useFloatTip(tip)
   return (
     <span className="gi-fun-rate" tabIndex={0} aria-label={tip} {...t.host}>
-      {leak && <span className="gi-fun-drop">Biggest drop</span>}
       <span>{children}</span>
       {t.tip}
     </span>
@@ -98,16 +98,39 @@ function NeckRate({ leak, children, tip }: { leak: boolean; children: ReactNode;
 }
 
 /* A neck's drop, by the numbers: a red arrow and the share that didn't go
-   on; its tip says the people. */
-function NeckLoss({ pct, tip }: { pct: number; tip: string }) {
+   on, the biggest one tagged beside it; its tip says the people. */
+function NeckLoss({ pct, tip, leak }: { pct: number; tip: string; leak: boolean }) {
   const t = useFloatTip(tip)
   return (
-    <span className="gi-fun-loss" tabIndex={0} aria-label={tip} {...t.host}>
-      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
-        <path d="M6 1.5v8.5M2.2 6.4 6 10.2l3.8-3.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      {pct}%{t.tip}
+    <span
+      className="gi-fun-loss"
+      tabIndex={0}
+      aria-label={leak ? `Biggest drop: ${tip}` : tip}
+      {...t.host}
+    >
+      {leak && <span className="gi-fun-drop">Biggest drop</span>}
+      <span className="gi-fun-loss-n">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+          <path d="M6 1.5v8.5M2.2 6.4 6 10.2l3.8-3.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {pct}%
+      </span>
+      {t.tip}
     </span>
+  )
+}
+
+/* A bar's part, one link's people, who they are on hover: "Shared link: 51
+   of 68 who clicked (75%)". A bar not split by link says its count. */
+function BarPart({ kind, n, of, verb }: { kind: LinkKind | null; n: number; of: number; verb: string }) {
+  const tip = kind
+    ? `${kind === 'shared' ? 'Shared' : 'Personal'} link: ${n} of ${of} who ${verb} (${Math.round((n / Math.max(1, of)) * 100)}%)`
+    : `${n} ${verb}`
+  const t = useFloatTip(tip)
+  return (
+    <i className={`is-${kind ?? 'shared'}`} style={{ flexGrow: n }} {...t.host}>
+      {t.tip}
+    </i>
   )
 }
 
@@ -143,13 +166,13 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
                   aria-hidden
                 />
                 <NeckRate
-                  leak={isLeak}
                   tip={`${s.count} of ${prev.count} ${s.of} ${STEP_VERB[s.key]}${lost > 0 ? `; ${lost} ${dropped}` : ''}`}
                 >
                   <b>{s.rate}%</b> {STEP_VERB[s.key]}
                 </NeckRate>
                 {lost > 0 && (
                   <NeckLoss
+                    leak={isLeak}
                     pct={Math.round((lost / Math.max(1, prev.count)) * 100)}
                     tip={`${lost} of ${prev.count} ${s.of} ${dropped}`}
                   />
@@ -182,11 +205,11 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
                 <span className="gi-fun-bar" style={{ width: width(s.count) }}>
                   {s.byLink ? (
                     <>
-                      <i className="is-shared" style={{ flexGrow: s.byLink.shared }} />
-                      <i className="is-personal" style={{ flexGrow: s.byLink.personal }} />
+                      <BarPart kind="shared" n={s.byLink.shared} of={s.count} verb={STEP_VERB[s.key]} />
+                      <BarPart kind="personal" n={s.byLink.personal} of={s.count} verb={STEP_VERB[s.key]} />
                     </>
                   ) : (
-                    <i className="is-shared" style={{ flexGrow: 1 }} />
+                    <BarPart kind={null} n={s.count} of={s.count} verb={STEP_VERB[s.key]} />
                   )}
                 </span>
               </span>

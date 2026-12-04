@@ -177,7 +177,10 @@ says the share that went on, e.g. "79% started", with the people on hover:
 Converted says "24% became clients", its tip with no drop: not converting yet
 is no drop. Beside each drop, in the numbers' column, a red down arrow says the
 share that dropped ("21%"), its people on hover ("14 of 68 who clicked didn't
-start"); Completed → Converted has none. The biggest drop's neck is plum, with a lime BIGGEST DROP tag.
+start"); Completed → Converted has none. The biggest drop's neck is plum, and
+a lime BIGGEST DROP tag sits beside its red drop (on a phone, over it) (PR
+#765). Hovering a bar's shared or personal part gives its people: "Shared
+link: 51 of 68 who clicked (75%)".
 
 Each bar is split by the link that brought its people, using the Invite
 window's two links:
