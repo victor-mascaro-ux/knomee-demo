@@ -178,8 +178,8 @@ Converted says "24% became clients", its tip with no drop: not converting yet
 is no drop. Beside each drop, in the numbers' column, a red down arrow says the
 share that dropped ("21%"), its people on hover ("14 of 68 who clicked didn't
 start"); Completed → Converted has none. The biggest drop's neck is plum, and
-a lime BIGGEST DROP tag sits beside its red drop (on a phone, over it) (PR
-#765). Hovering a bar's shared or personal part gives its people: "Shared
+a red BIGGEST DROP tag sits beside its red drop (on a phone, over it) (PRs
+#765, #766). Hovering a bar's shared or personal part gives its people: "Shared
 link: 51 of 68 who clicked (75%)".
 
 Each bar is split by the link that brought its people, using the Invite
@@ -216,27 +216,29 @@ each name (`bookCrowd` in prospectGroup.ts). The rules are:
 The adoption demo's funnel does not split by link. Its people were invited by
 name, so they are named at every step, and its lists have no Link column.
 
-## The Nudge banner (under the funnel)
+## The best next action (under the funnel, PR #766)
 
-This is the adoption demo's Day 2 banner, brought into the product. It names
-one prospect from the standing book who started and stopped halfway (an
-Incomplete Profile marked `Started`; today that is Anna Abbot):
+Under the funnel there is one banner: the best next action, about the biggest
+drop, with the button that does it (the user's call, 2026-12-04: "must be THE
+BEST NEXT ACTION"). It is headed BEST NEXT ACTION. The Nudge banner and the
+Ready Now banner that used to sit beside it are gone.
 
-> **Anna Abbot stopped halfway.** Nudge Anna to finish while it's fresh.
+- Drop at Started (people opened the link and never started): a warmer
+  invite, with **Rewrite Invite** (below).
+- Drop at Completed (people stopped part-way): the standing book's one who
+  stopped halfway, with **Nudge**, which opens Resend Invite Link for them:
 
-- **Nudge** opens Resend Invite Link for them.
-- Once it is sent, the banner reads *nudged today* and the button goes.
-- When the banner has a Nudge, the card opens on it.
-- The banner sits right under the funnel, 12px apart, like the leak callout
-  under it.
-- The person's row in the table then reads *Nudged today* in Top Action.
-- The adoption demo keeps its own banners; this one shows for the standing
-  book only.
+  > **3 stopped part-way through.** Start with Anna Abbot, who stopped
+  > halfway: nudge Anna while it's fresh. · **Nudge**
+
+  Once it is sent, the banner says they were nudged today and the button goes.
+- The adoption demo passes its own button (its Nudge).
+- When the banner has a button, the card opens on it.
 
 ## Rewrite Invite (the leak banner's button)
 
-The leak banner under the funnel has an action when people opened the link
-but never started:
+The best next action has this button when the biggest drop is people who
+opened the link but never started:
 
 > **14 opened your link but never started.** Make the invite warmer: say what
 > they get at the end, their own Financial ID, and that it takes a few
@@ -252,20 +254,9 @@ but never started:
 - Standing book only; the adoption demo passes its own leak action.
 - On a phone a banner's button goes under its words.
 
-## The Ready Now banner (the last step)
+## Completed → Converted
 
 Completed → Converted has the widest gap, but it is not tagged Biggest drop:
-the people in it are still prospects in the table, not lost. It gets its own
-banner, last under the funnel:
-
-> **39 completed but haven't become clients.** Start with your 13 Ready Now.
-> · **Show Ready Now**
-
-- 39 is Completed minus Converted; 13 is Tier 1 in the table.
-- **Show Ready Now** focuses Tier 1 in the tier bar, which narrows the table
-  to the Ready Now group (and the charts to them), and scrolls to the table.
-  The button then reads **Show Everyone**; the toolbar says "Ready Now only ·
-  Clear Filter ✕". The banner keeps full strength while the funnel dims.
-- Since this change any tier focused in the tier bar narrows the table too.
-- Biggest drop stays on the invite step, and the "14 opened your link"
-  banner keeps its Rewrite Invite (the user's call, 2026-12-02).
+the people in it are still prospects in the table, not lost. Since PR #766 it
+has no banner (the Ready Now banner was removed with the move to one best next
+action); a tier focused in the tier bar still narrows the table.

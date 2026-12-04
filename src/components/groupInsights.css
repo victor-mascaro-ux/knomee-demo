@@ -304,7 +304,7 @@
 .gi-fun-loss svg {
   flex: none;
 }
-/* The biggest drop: its neck dark, its words white on plum; its lime tag
+/* The biggest drop: its neck dark, its words white on plum; its red tag
    sits by its red drop. */
 .gi-fun-neck.is-leak .gi-fun-neck-shape {
   background: var(--k-plum);
@@ -320,8 +320,8 @@
 .gi-fun-drop {
   padding: 1px 8px;
   border-radius: 999px;
-  background: var(--k-lime);
-  color: var(--k-plum);
+  background: var(--k-crimson);
+  color: #fff;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -482,6 +482,16 @@
   flex: none;
   display: flex;
 }
+/* The best next action's eyebrow, over its words. */
+.gi-best-tag {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--k-grape);
+}
 .gi-callout-act svg {
   margin-top: 0;
 }
@@ -491,7 +501,7 @@
   transition: opacity 0.3s ease;
 }
 .gi-sec.is-lensed .gi-fun,
-.gi-sec.is-lensed .gi-callout:not(.gi-ready) {
+.gi-sec.is-lensed .gi-callout {
   opacity: 0.5;
 }
 .gi-note {
