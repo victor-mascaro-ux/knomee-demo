@@ -23,6 +23,7 @@ import PieChart from './PieChart'
 import { BoltIcon, ChartIcon, ChevronDown, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon, SendIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import { useSlideIndicator } from '../useSlideIndicator'
+import useFloatTip from './useFloatTip'
 import { prospects, type Prospect } from '../data/prospects'
 import { confidenceSegments } from '../data/clients'
 import moodWorried from '../assets/moods/worried.svg'
@@ -66,7 +67,11 @@ function PencilIcon() {
    neck that narrows from one to the next: it reads as a funnel before a word
    of it is read. Each neck says what share went on and how many didn't, and
    the biggest drop's neck is the dark one. A bar is split by the link that
-   brought its people (shared, personal), its label counting each. Clicking a
+   brought its people (shared, personal), its label counting each. A neck
+   says the share that went on ("79% started"), its people on hover ("54 of
+   68 who clicked started; 14 didn't start"), and, by the numbers, a red
+   arrow says the share that dropped ("21%", "14 of 68 who clicked didn't
+   start" on hover). Clicking a
    step opens who reached it, when, and by which link; the shared link's
    people have no name before they complete (its login comes after the
    Adventures): at Clicked and Started they are a count under the list. */
@@ -79,6 +84,33 @@ const STEP_VERB: Record<StepKey, string> = {
 /* Who reached the step and not the next, tagged in its list. Completed and
    not converted is no drop: they are still prospects. */
 const STOPPED: Partial<Record<StepKey, string>> = { clicked: 'Didn’t start', started: 'Didn’t finish' }
+/* A neck's words: the share that went on. Its tip says the people: "54 of
+   68 who clicked started; 14 didn't start". */
+function NeckRate({ leak, children, tip }: { leak: boolean; children: ReactNode; tip: string }) {
+  const t = useFloatTip(tip)
+  return (
+    <span className="gi-fun-rate" tabIndex={0} aria-label={tip} {...t.host}>
+      {leak && <span className="gi-fun-drop">Biggest drop</span>}
+      <span>{children}</span>
+      {t.tip}
+    </span>
+  )
+}
+
+/* A neck's drop, by the numbers: a red arrow and the share that didn't go
+   on; its tip says the people. */
+function NeckLoss({ pct, tip }: { pct: number; tip: string }) {
+  const t = useFloatTip(tip)
+  return (
+    <span className="gi-fun-loss" tabIndex={0} aria-label={tip} {...t.host}>
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+        <path d="M6 1.5v8.5M2.2 6.4 6 10.2l3.8-3.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {pct}%{t.tip}
+    </span>
+  )
+}
+
 const DATE_HEAD: Record<StepKey, string> = {
   clicked: 'Clicked',
   started: 'Started',
@@ -97,6 +129,7 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
         const prev = steps[i - 1]
         const next = steps[i + 1]
         const lost = prev && s.key !== 'converted' ? prev.count - s.count : 0
+        const dropped = prev ? (STOPPED[prev.key] ?? '').toLowerCase() : ''
         const isLeak = leakAt === s.key
         const isOpen = open === s.key
         const id = `gi-fun-${s.key}`
@@ -109,13 +142,18 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
                   style={{ '--from': width(prev.count), '--to': width(s.count) } as CSSProperties}
                   aria-hidden
                 />
-                <span className="gi-fun-rate">
-                  {isLeak && <span className="gi-fun-drop">Biggest drop</span>}
-                  <span>
-                    <b>{s.rate}%</b> {STEP_VERB[s.key]}
-                    {lost > 0 && <> · {lost} didn’t</>}
-                  </span>
-                </span>
+                <NeckRate
+                  leak={isLeak}
+                  tip={`${s.count} of ${prev.count} ${s.of} ${STEP_VERB[s.key]}${lost > 0 ? `; ${lost} ${dropped}` : ''}`}
+                >
+                  <b>{s.rate}%</b> {STEP_VERB[s.key]}
+                </NeckRate>
+                {lost > 0 && (
+                  <NeckLoss
+                    pct={Math.round((lost / Math.max(1, prev.count)) * 100)}
+                    tip={`${lost} of ${prev.count} ${s.of} ${dropped}`}
+                  />
+                )}
               </div>
             )}
             <button
@@ -167,8 +205,9 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
   )
 }
 
-/* Who reached a step: name, the link that brought them, the day. Filtered by
-   link when the book tells them apart; whoever stopped here is tagged. */
+/* Who reached a step: name, the link that brought them, the day. All, or
+   only the personal link's (no Shared tab: at Clicked and Started its people
+   have no names); whoever stopped here is tagged. */
 function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: FunnelStep }) {
   const [only, setOnly] = useState<LinkKind | 'all'>('all')
   const onlyInd = useSlideIndicator(only)
@@ -176,7 +215,7 @@ function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: F
   const tag = STOPPED[step.key]
   const list = step.people.filter((x) => only === 'all' || x.link === only)
   const unnamed = only === 'personal' ? 0 : step.unnamed
-  const kinds: (LinkKind | 'all')[] = ['all', 'shared', 'personal']
+  const kinds: (LinkKind | 'all')[] = ['all', 'personal']
   return (
     <div className="gi-fun-people" id={id}>
       {step.byLink && (
