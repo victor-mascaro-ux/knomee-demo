@@ -170,7 +170,8 @@ Each time, every phrase had to say plainly what it means (2026-12-02).
 
 ## The funnel: shared and personal links (PR #762)
 
-How your invitations are doing is drawn as a funnel. There are four centred
+How your invitations are doing is drawn as a funnel, in a card like the
+sections below it, its best next action the card's foot (PR #768). There are four centred
 bars, each as wide as its people. A neck narrows from each bar to the next and
 says the share that went on, e.g. "79% started", with the people on hover:
 "54 of 68 who clicked started; 14 didn't start" (PR #764). Completed →

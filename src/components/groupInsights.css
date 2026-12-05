@@ -473,6 +473,15 @@
   flex: none;
   display: flex;
 }
+/* The funnel's card, like the sections' below: the best next action is its
+   foot, edge to edge, as their insight lines are. */
+.gi-fun-card {
+  gap: 0;
+}
+.gi-fun-card > .gi-callout {
+  margin: 16px -18px -16px;
+  border-radius: 0 0 11px 11px;
+}
 /* The best next action's eyebrow, over its words. */
 .gi-best-tag {
   display: block;
@@ -793,6 +802,12 @@
     gap: 2px;
     padding: 0 4px;
     font-size: 12px;
+  }
+  /* A size down, so it clears the neck's words in the funnel's card. */
+  .gi-fun-loss .gi-fun-drop {
+    padding: 1px 6px;
+    font-size: 9px;
+    letter-spacing: 0.03em;
   }
   /* The link as its dot alone; the date keeps its column. */
   .gi-fun-tr {
