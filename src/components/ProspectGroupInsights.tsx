@@ -579,22 +579,27 @@ export default function ProspectGroupInsights({
             <span className="gi-sub">All time</span>
           )}
         </div>
-        <InviteFunnel steps={steps} leakAt={leak?.at ?? null} />
-        {/* The best next action: one banner, the biggest drop's, its button at
-            its end. The mark and the words are one group, the mark on the
-            first line; the group and the button are centred on each other. */}
-        {best && (
-          <p className={`gi-callout gi-best${best.control ? ' has-action' : ''}`}>
-            <span className="gi-callout-msg">
-              <KnomeeMark size={18} color="var(--k-grape)" />
-              <span>
-                <span className="gi-best-tag">Best next action</span>
-                <b>{best.headline}</b> {best.action}
+        {/* The funnel in a card like the sections' below (the user's call,
+            2026-12-04), its best next action the card's foot, as their
+            insight lines are. */}
+        <div className="gi-thread gi-fun-card">
+          <InviteFunnel steps={steps} leakAt={leak?.at ?? null} />
+          {/* The best next action: one banner, the biggest drop's, its button
+              at its end. The mark and the words are one group, the mark on the
+              first line; the group and the button are centred on each other. */}
+          {best && (
+            <p className={`gi-callout gi-best${best.control ? ' has-action' : ''}`}>
+              <span className="gi-callout-msg">
+                <KnomeeMark size={18} color="var(--k-grape)" />
+                <span>
+                  <span className="gi-best-tag">Best next action</span>
+                  <b>{best.headline}</b> {best.action}
+                </span>
               </span>
-            </span>
-            {best.control && <span className="gi-callout-act">{best.control}</span>}
-          </p>
-        )}
+              {best.control && <span className="gi-callout-act">{best.control}</span>}
+            </p>
+          )}
+        </div>
         {focus && <p className="gi-note">Not filtered by tier.</p>}
       </section>
 
