@@ -227,46 +227,17 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
   )
 }
 
-/* Who reached a step: name, the link that brought them, the day. All, or
-   only the personal link's (no Shared tab: at Clicked and Started its people
-   have no names); whoever stopped here is tagged. */
+/* Who reached a step: name, the link that brought them, the day; whoever
+   stopped here is tagged. No filter by link (the user's call, 2026-12-04):
+   the Link column says it, and the shared link's unnamed people are a count
+   under the list. */
 function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: FunnelStep }) {
-  const [only, setOnly] = useState<LinkKind | 'all'>('all')
-  const onlyInd = useSlideIndicator(only)
   const went = new Set((next?.people ?? []).map((x) => x.email))
   const tag = STOPPED[step.key]
-  const list = step.people.filter((x) => only === 'all' || x.link === only)
-  const unnamed = only === 'personal' ? 0 : step.unnamed
-  const kinds: (LinkKind | 'all')[] = ['all', 'personal']
+  const list = step.people
+  const unnamed = step.unnamed
   return (
     <div className="gi-fun-people" id={id}>
-      {step.byLink && (
-        <div className="invite-tabs slide-nav gi-fun-filter" role="tablist" aria-label="Which link" ref={onlyInd.ref}>
-          {onlyInd.box && (
-            <span
-              className="slide-ind slide-ind-round"
-              style={{
-                transform: `translate(${onlyInd.box.left}px, ${onlyInd.box.top}px)`,
-                width: onlyInd.box.width,
-                height: onlyInd.box.height,
-              }}
-            />
-          )}
-          {kinds.map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={only === k}
-              data-active={only === k}
-              className={`invite-tab${only === k ? ' is-on' : ''}`}
-              onClick={() => setOnly(k)}
-            >
-              {k === 'all' ? 'All' : k === 'shared' ? 'Shared' : 'Personal'} · {k === 'all' ? step.count : step.byLink![k]}
-            </button>
-          ))}
-        </div>
-      )}
       {list.length > 0 && (
         <div
           className={`gi-fun-table${step.byLink ? '' : ' no-link'}`}

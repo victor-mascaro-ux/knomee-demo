@@ -5,16 +5,16 @@
 .gi-body {
   gap: 0;
 }
+/* Sections apart by space alone, no line between them (the user's call,
+   2026-12-04). */
 .gi-sec + .gi-sec,
 .gi-sec + .gi-pair-box {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  margin-top: 36px;
 }
 /* Who you're reaching and You vs. everyone on Knomee: two sections side by
    side while the card fits both (each needs ~480px for the pie and its
    legend), their cards the same height. Narrower, one under the other, the
-   usual line between them. */
+   usual space between them. */
 .gi-pair-box {
   container-type: inline-size;
 }
@@ -38,8 +38,6 @@
   }
   .gi-pair.is-two > .gi-sec + .gi-sec {
     margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
   }
 }
 .gi-head {
@@ -64,6 +62,9 @@
 }
 .gi-title.has-icon svg {
   flex: none;
+  /* The glyph's own inset (about 1.5 of its 18), taken back: its ink sits on
+     the line the section's content starts on, nothing left of it. */
+  margin-left: -1.5px;
 }
 .gi-title-tier {
   color: var(--k-grape);
@@ -332,20 +333,10 @@
   display: flex;
   flex-direction: column;
   margin: 0 -10px 8px;
-  padding: 6px 10px 14px;
+  padding: 10px 10px 14px;
   border-radius: 0 0 12px 12px;
   background: var(--k-plum-050);
   animation: giRise 0.3s cubic-bezier(0.22, 0.81, 0.28, 1.02);
-}
-.gi-fun-filter.invite-tabs {
-  align-self: flex-start;
-  margin: 0 0 10px;
-  background: #fff;
-}
-.gi-fun-filter .invite-tab {
-  padding: 6px 14px;
-  font-size: 12.5px;
-  white-space: nowrap;
 }
 .gi-fun-table {
   border: 1px solid var(--line);

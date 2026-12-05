@@ -196,8 +196,8 @@ The heading's key gives each link's clicks-to-clients rate: today 12% for
 shared and 35% for personal.
 
 Clicking a step opens who reached it: name, link and that step's date, latest
-first. It can be filtered All · Personal; there is no Shared tab (the user
-removed it). Whoever stopped at the step
+first. It has no filter by link (the user removed it, PR #767): the Link
+column says it. Whoever stopped at the step
 is tagged "Didn't start" or "Didn't finish", which can only be a personal
 link's people. The shared link's unnamed people are a count under the list:
 "+ 51 through the shared link: no names until they complete the Adventures
