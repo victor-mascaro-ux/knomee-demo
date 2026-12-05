@@ -85,7 +85,7 @@
 /* ── The funnel: centred bars as wide as their people, a neck narrowing from
    each bar to the next, each bar split by the link that brought them ── */
 .gi-fun {
-  --fun-cols: 200px minmax(0, 1fr) 52px 20px;
+  --fun-cols: minmax(0, 1fr) 52px 20px;
   /* A bar's corner radius; the necks start that far in from its ends. */
   --fun-r: 8px;
   --fun-gap: 16px;
@@ -95,13 +95,11 @@
 /* Grape for the shared link, ocean for the personal one: two of the main
    colours, far enough apart to tell at a glance. */
 .gi-fun-bar .is-shared,
-.gi-fun-split .is-shared,
 .gi-link-legend .is-shared,
 .gi-link-chip.is-shared::before {
   background: var(--k-grape);
 }
 .gi-fun-bar .is-personal,
-.gi-fun-split .is-personal,
 .gi-link-legend .is-personal,
 .gi-link-chip.is-personal::before {
   background: var(--k-ocean);
@@ -137,32 +135,11 @@
   outline: 2px solid var(--k-grape);
   outline-offset: 1px;
 }
-.gi-fun-label {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.gi-fun-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--plum);
-}
-.gi-fun-split {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  font-size: 12px;
-  color: var(--k-muted);
-  font-variant-numeric: tabular-nums;
-}
-.gi-fun-split > span,
 .gi-link-legend > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.gi-fun-split i,
 .gi-link-legend i {
   flex: none;
   width: 8px;
@@ -170,8 +147,38 @@
   border-radius: 50%;
 }
 .gi-fun-track {
+  position: relative;
   display: flex;
   justify-content: center;
+}
+/* The step's name on its bar, centred, white; the pointer goes through it to
+   the bar's tip. Beside the bar, on its right, when the bar can't hold it. */
+.gi-fun-name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.gi-fun-name.is-wrap {
+  white-space: normal;
+  text-align: center;
+}
+.gi-fun-name.is-beside {
+  right: auto;
+  justify-content: flex-start;
+  color: var(--plum);
+  white-space: normal;
+}
+/* A tip of lines, one per link. */
+.float-tip .gi-tip-line {
+  display: block;
 }
 .gi-fun-bar {
   display: flex;
@@ -185,9 +192,9 @@
   min-width: 0;
   transition: filter 0.15s ease;
 }
-/* A part under the pointer lifts; its tip says its people. */
-.gi-fun-bar i:hover {
-  filter: brightness(1.18);
+/* A bar under the pointer lifts; its tip says its people by link. */
+.gi-fun-bar:hover i {
+  filter: brightness(1.12);
 }
 .gi-fun-num {
   font-size: 26px;
@@ -222,7 +229,7 @@
 }
 .gi-fun-neck-shape,
 .gi-fun-rate {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
 }
 .gi-fun-neck-shape {
@@ -272,7 +279,7 @@
    its right edge on theirs. The biggest one's tag sits to its left, over the
    track's free edge. */
 .gi-fun-loss {
-  grid-column: 2 / 4;
+  grid-column: 1 / 3;
   grid-row: 1;
   align-self: center;
   justify-self: end;
@@ -683,6 +690,15 @@
 .gi-card .collapse.open .gi-fun-bar {
   animation: giGrow 0.6s cubic-bezier(0.22, 0.81, 0.28, 1.02) backwards;
 }
+/* The names come once their bars have grown. */
+.gi-card .collapse.open .gi-fun-name {
+  animation: giFade 0.3s ease 0.5s backwards;
+}
+@keyframes giFade {
+  from {
+    opacity: 0;
+  }
+}
 .gi-card .collapse.open .gi-fun-2 .gi-fun-bar {
   animation-delay: 0.08s;
 }
@@ -735,7 +751,7 @@
 
 @media (max-width: 760px) {
   .gi-fun {
-    --fun-cols: 160px minmax(0, 1fr) 44px 18px;
+    --fun-cols: minmax(0, 1fr) 44px 18px;
     --fun-gap: 12px;
   }
   /* A banner's button goes under its words, lined up with them (past the
@@ -756,38 +772,22 @@
 /* On a phone the pie and its legend don't fit side by side (168px each and
    a 30px gap): the legend goes under the pie, the card's full width. */
 @media (max-width: 560px) {
-  /* The funnel on a phone: each step's name and number on a line, its bar
-     the full width under them, the necks as wide as the bars. */
+  /* The funnel on a phone: a size down, the same rows. */
   .gi-fun {
     --fun-cols: minmax(0, 1fr) 40px 18px;
-  }
-  .gi-fun-row {
-    grid-template-areas: 'label num chev' 'track track track';
-    row-gap: 8px;
-  }
-  .gi-fun-label {
-    grid-area: label;
+    --fun-gap: 10px;
   }
   .gi-fun-num {
-    grid-area: num;
     font-size: 22px;
   }
-  .gi-fun-chev {
-    grid-area: chev;
-  }
-  .gi-fun-track {
-    grid-area: track;
-  }
   .gi-fun-bar {
-    height: 28px;
+    height: 32px;
+  }
+  .gi-fun-name {
+    font-size: 11px;
   }
   .gi-fun-neck {
-    grid-template-columns: minmax(0, 1fr);
     height: 40px;
-  }
-  .gi-fun-neck-shape,
-  .gi-fun-rate {
-    grid-column: 1;
   }
   .gi-fun-rate {
     font-size: 12px;
@@ -795,8 +795,6 @@
   }
   /* The tag over the red drop, so the neck's words keep the middle. */
   .gi-fun-loss {
-    grid-column: 1;
-    justify-self: end;
     flex-direction: column;
     align-items: flex-end;
     gap: 2px;
