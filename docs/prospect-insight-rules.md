@@ -173,15 +173,20 @@ Each time, every phrase had to say plainly what it means (2026-12-02).
 How your invitations are doing is drawn as a funnel, in a card like the
 sections below it, its best next action the card's foot (PR #768). There are four centred
 bars, each as wide as its people. A neck narrows from each bar to the next and
-says the share that went on, e.g. "79% started", with the people on hover:
-"54 of 68 who clicked started; 14 didn't start" (PR #764). Completed →
-Converted says "24% became clients", its tip with no drop: not converting yet
-is no drop. Beside each drop, in the numbers' column, a red down arrow says the
-share that dropped ("21%"), its people on hover ("14 of 68 who clicked didn't
-start"); Completed → Converted has none. The biggest drop's neck is plum, and
+says the share that went on, e.g. "79% started", with the people on hover, a
+line each (the user's words, PR #769): "54/68 who clicked your link started the
+Adventures" and "14/68 who clicked your link didn't start the Adventures".
+Started → Completed says "51/54 who started the Adventures completed them" and
+"3/54 … didn't finish them". Completed → Converted says "24% became clients",
+its tip one line ("12/51 who completed the Adventures became clients"): not
+converting yet is no drop. Beside each drop, in the numbers' column, a red
+down arrow says the share that dropped ("21%"), its tip the drop's line;
+Completed → Converted has none. The biggest drop's neck is plum, and
 a red BIGGEST DROP tag sits beside its red drop (on a phone, over it) (PRs
-#765, #766). Hovering a bar's shared or personal part gives its people: "Shared
-link: 51 of 68 who clicked (75%)".
+#765, #766). Each bar carries its step's name, centred on it in white
+(beside it, on its right, when the bar is too narrow); hovering the bar gives
+its people by link, a line each: "51 shared links (75%)" over "17 personal
+links (25%)" (PR #769). The counts no longer sit under a name on the left.
 
 Each bar is split by the link that brought its people, using the Invite
 window's two links:

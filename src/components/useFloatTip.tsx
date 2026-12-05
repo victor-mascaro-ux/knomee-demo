@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 /* A tip that floats above its host, on <body>: for a host inside a box that
    clips (the table's rounded wrap, a folding card), so the bubble sits above
    it and never over what's under it. It goes when the page scrolls. Its look
    is .float-tip in index.css. */
-export default function useFloatTip(text: string) {
+export default function useFloatTip(text: ReactNode) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null)
   useEffect(() => {
     if (!at) return

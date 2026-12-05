@@ -14,7 +14,7 @@
 
    My Clients and My Candidates keep the shared ActionableInsights card. */
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
@@ -66,12 +66,14 @@ function PencilIcon() {
    neck that narrows from one to the next: it reads as a funnel before a word
    of it is read. Each neck says what share went on and how many didn't, and
    the biggest drop's neck is the dark one. A bar is split by the link that
-   brought its people (shared, personal), its label counting each. A neck
-   says the share that went on ("79% started"), its people on hover ("54 of
-   68 who clicked started; 14 didn't start"), and, by the numbers, a red
-   arrow says the share that dropped ("21%", "14 of 68 who clicked didn't
-   start" on hover), the biggest one's tagged. A bar's parts give their
-   people on hover too ("Shared link: 51 of 68 who clicked (75%)"). Clicking a
+   brought its people (shared, personal), its step's name on it. A neck
+   says the share that went on ("79% started"), its people on hover, a line
+   each ("54/68 who clicked your link started the Adventures", "14/68 who
+   clicked your link didn't start the Adventures"), and, by the numbers, a
+   red arrow says the share that dropped ("21%", its tip the second line),
+   the biggest one's tagged. A bar gives its people by
+   link on hover ("51 shared links (75%)", "17 personal links (25%)").
+   Clicking a
    step opens who reached it, when, and by which link; the shared link's
    people have no name before they complete (its login comes after the
    Adventures): at Clicked and Started they are a count under the list. */
@@ -84,12 +86,40 @@ const STEP_VERB: Record<StepKey, string> = {
 /* Who reached the step and not the next, tagged in its list. Completed and
    not converted is no drop: they are still prospects. */
 const STOPPED: Partial<Record<StepKey, string>> = { clicked: 'Didn’t start', started: 'Didn’t finish' }
-/* A neck's words: the share that went on. Its tip says the people: "54 of
-   68 who clicked started; 14 didn't start". */
-function NeckRate({ children, tip }: { children: ReactNode; tip: string }) {
-  const t = useFloatTip(tip)
+/* A neck's words: the share that went on. Its tip says the people, a line
+   each (the user's words, 2026-12-04): "54/68 who clicked your link started
+   the Adventures", "14/68 who clicked your link didn't start the
+   Adventures". */
+const NECK_WHO: Record<StepKey, string> = {
+  clicked: 'who clicked your link',
+  started: 'who started the Adventures',
+  completed: 'who completed the Adventures',
+  converted: 'who became clients',
+}
+/* What reaching a step means, and not reaching it, said of the step above's
+   people. */
+const NECK_WENT: Record<StepKey, string> = {
+  clicked: 'clicked your link',
+  started: 'started the Adventures',
+  completed: 'completed them',
+  converted: 'became clients',
+}
+const NECK_LEFT: Partial<Record<StepKey, string>> = {
+  started: 'didn’t start the Adventures',
+  completed: 'didn’t finish them',
+}
+function NeckRate({ children, tip }: { children: ReactNode; tip: string[] }) {
+  const t = useFloatTip(
+    <>
+      {tip.map((l) => (
+        <span className="gi-tip-line" key={l}>
+          {l}
+        </span>
+      ))}
+    </>,
+  )
   return (
-    <span className="gi-fun-rate" tabIndex={0} aria-label={tip} {...t.host}>
+    <span className="gi-fun-rate" tabIndex={0} aria-label={tip.join('; ')} {...t.host}>
       <span>{children}</span>
       {t.tip}
     </span>
@@ -119,17 +149,104 @@ function NeckLoss({ pct, tip, leak }: { pct: number; tip: string; leak: boolean 
   )
 }
 
-/* A bar's part, one link's people, who they are on hover: "Shared link: 51
-   of 68 who clicked (75%)". A bar not split by link says its count. */
-function BarPart({ kind, n, of, verb }: { kind: LinkKind | null; n: number; of: number; verb: string }) {
-  const tip = kind
-    ? `${kind === 'shared' ? 'Shared' : 'Personal'} link: ${n} of ${of} who ${verb} (${Math.round((n / Math.max(1, of)) * 100)}%)`
-    : `${n} ${verb}`
-  const t = useFloatTip(tip)
+/* One step's bar: its parts by link, its step's name on it, centred (the
+   user's call, 2026-12-04), and on hover its people by link, a line each:
+   "51 shared links (75%)", "17 personal links (25%)". A name too long for
+   one line on its bar takes two; a bar too narrow for its longest word has
+   it beside, to its right, wrapping into the room there. A bar not split by
+   link says its count. */
+const measure = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null
+function FunBar({ step, width }: { step: FunnelStep; width: string }) {
+  const track = useRef<HTMLSpanElement>(null)
+  const bar = useRef<HTMLSpanElement>(null)
+  const name = useRef<HTMLSpanElement>(null)
+  /* Where the name goes: on the bar in a line, on it in two (inset from the
+     track's ends to the bar's, less 6px), or beside it (from the track's
+     left, with the room it has there). */
+  type Place = { on: 'line' } | { on: 'wrap'; inset: number } | { on: 'beside'; left: number; room: number }
+  const [place, setPlace] = useState<Place>({ on: 'line' })
+  useLayoutEffect(() => {
+    const t = track.current
+    const b = bar.current
+    const n = name.current
+    if (!t || !b || !n) return
+    const check = () => {
+      const cs = getComputedStyle(n)
+      const text = step.label
+      const w = (x: string) => {
+        if (!measure) return x.length * 7
+        measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+        return measure.measureText(x).width
+      }
+      const tw = t.clientWidth
+      const bw = b.offsetWidth
+      const word = Math.max(...text.split(' ').map(w))
+      /* On the bar, 6px clear of its ends: in a line if it fits, else in two
+         if its longest word does; else beside it, in the room on its right
+         (the bar is centred, so half of what it doesn't use). */
+      let next: Place
+      if (w(text) + 12 <= bw) next = { on: 'line' }
+      else if (word + 12 <= bw) next = { on: 'wrap', inset: Math.round((tw - bw) / 2 + 6) }
+      else {
+        const left = Math.round((tw + bw) / 2 + 8)
+        next = { on: 'beside', left, room: Math.max(0, tw - left) }
+      }
+      setPlace((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+    }
+    check()
+    /* Again once the web font is in: measured in the fallback, a name reads
+       wider than it is. */
+    let live = true
+    document.fonts?.ready.then(() => live && check())
+    const ro = new ResizeObserver(check)
+    ro.observe(t)
+    return () => {
+      live = false
+      ro.disconnect()
+    }
+  }, [width, step.label])
+  const pct = (n: number) => Math.round((n / Math.max(1, step.count)) * 100)
+  const lines = step.byLink
+    ? (['shared', 'personal'] as LinkKind[]).map(
+        (k) => `${step.byLink![k]} ${k} link${step.byLink![k] === 1 ? '' : 's'} (${pct(step.byLink![k])}%)`,
+      )
+    : [`${step.count} ${STEP_VERB[step.key]}`]
+  const t = useFloatTip(
+    <>
+      {lines.map((l) => (
+        <span className="gi-tip-line" key={l}>
+          {l}
+        </span>
+      ))}
+    </>,
+  )
   return (
-    <i className={`is-${kind ?? 'shared'}`} style={{ flexGrow: n }} {...t.host}>
+    <span className="gi-fun-track" ref={track} aria-hidden>
+      <span className="gi-fun-bar" ref={bar} style={{ width }} {...t.host}>
+        {step.byLink ? (
+          <>
+            <i className="is-shared" style={{ flexGrow: step.byLink.shared }} />
+            <i className="is-personal" style={{ flexGrow: step.byLink.personal }} />
+          </>
+        ) : (
+          <i className="is-shared" style={{ flexGrow: 1 }} />
+        )}
+      </span>
+      <span
+        className={`gi-fun-name${place.on === 'line' ? '' : ` is-${place.on}`}`}
+        ref={name}
+        style={
+          place.on === 'beside'
+            ? { left: place.left, maxWidth: place.room }
+            : place.on === 'wrap'
+              ? { left: place.inset, right: place.inset }
+              : undefined
+        }
+      >
+        {step.label}
+      </span>
       {t.tip}
-    </i>
+    </span>
   )
 }
 
@@ -151,7 +268,10 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
         const prev = steps[i - 1]
         const next = steps[i + 1]
         const lost = prev && s.key !== 'converted' ? prev.count - s.count : 0
-        const dropped = prev ? (STOPPED[prev.key] ?? '').toLowerCase() : ''
+        /* "54/68 who clicked your link started the Adventures", and the
+           drop's "14/68 who clicked your link didn't start the Adventures". */
+        const wentLine = prev ? `${s.count}/${prev.count} ${NECK_WHO[prev.key]} ${NECK_WENT[s.key]}` : ''
+        const leftLine = prev ? `${lost}/${prev.count} ${NECK_WHO[prev.key]} ${NECK_LEFT[s.key] ?? ''}` : ''
         const isLeak = leakAt === s.key
         const isOpen = open === s.key
         const id = `gi-fun-${s.key}`
@@ -164,16 +284,14 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
                   style={{ '--from': width(prev.count), '--to': width(s.count) } as CSSProperties}
                   aria-hidden
                 />
-                <NeckRate
-                  tip={`${s.count} of ${prev.count} ${s.of} ${STEP_VERB[s.key]}${lost > 0 ? `; ${lost} ${dropped}` : ''}`}
-                >
+                <NeckRate tip={lost > 0 ? [wentLine, leftLine] : [wentLine]}>
                   <b>{s.rate}%</b> {STEP_VERB[s.key]}
                 </NeckRate>
                 {lost > 0 && (
                   <NeckLoss
                     leak={isLeak}
                     pct={Math.round((lost / Math.max(1, prev.count)) * 100)}
-                    tip={`${lost} of ${prev.count} ${s.of} ${dropped}`}
+                    tip={leftLine}
                   />
                 )}
               </div>
@@ -183,35 +301,12 @@ function InviteFunnel({ steps, leakAt }: { steps: FunnelStep[]; leakAt: StepKey 
               className="gi-fun-row"
               aria-expanded={isOpen}
               aria-controls={id}
+              aria-label={`${s.label}: ${s.count}${
+                s.byLink ? `, ${s.byLink.shared} shared, ${s.byLink.personal} personal` : ''
+              }`}
               onClick={() => setOpen(isOpen ? null : s.key)}
             >
-              <span className="gi-fun-label">
-                <span className="gi-fun-name">{s.label}</span>
-                {s.byLink && (
-                  <span className="gi-fun-split">
-                    <span>
-                      <i className="is-shared" aria-hidden />
-                      {s.byLink.shared} shared
-                    </span>
-                    <span>
-                      <i className="is-personal" aria-hidden />
-                      {s.byLink.personal} personal
-                    </span>
-                  </span>
-                )}
-              </span>
-              <span className="gi-fun-track" aria-hidden>
-                <span className="gi-fun-bar" style={{ width: width(s.count) }}>
-                  {s.byLink ? (
-                    <>
-                      <BarPart kind="shared" n={s.byLink.shared} of={s.count} verb={STEP_VERB[s.key]} />
-                      <BarPart kind="personal" n={s.byLink.personal} of={s.count} verb={STEP_VERB[s.key]} />
-                    </>
-                  ) : (
-                    <BarPart kind={null} n={s.count} of={s.count} verb={STEP_VERB[s.key]} />
-                  )}
-                </span>
-              </span>
+              <FunBar step={s} width={width(s.count)} />
               <span className="gi-fun-num">
                 <CountUp to={s.count} />
               </span>
