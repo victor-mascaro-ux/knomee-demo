@@ -485,9 +485,14 @@
 .gi-fun-card {
   gap: 0;
 }
-.gi-fun-card > .gi-callout {
-  margin: 16px -18px -16px;
+/* Every card ends on its best next action, edge to edge, at the card's
+   foot; the funnel's sits 16px under its last row. */
+.gi-thread > .gi-best {
+  margin: auto -18px -16px;
   border-radius: 0 0 11px 11px;
+}
+.gi-fun-card > .gi-best {
+  margin-top: 16px;
 }
 /* The best next action's eyebrow, over its words. */
 .gi-best-tag {
@@ -557,6 +562,120 @@
   border: 1px solid var(--line);
   border-radius: 12px;
 }
+
+/* ── Time to convert ── */
+.gi-ttc-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--plum);
+}
+.gi-ttc-title span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--k-muted);
+}
+/* The plot takes the card's spare height (it is drawn to the box, so it
+   never pushes the box), at least 200px. */
+.gi-ttc {
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+  margin: 10px 0 14px;
+}
+.gi-ttc svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.gi-ttc-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.gi-ttc-grid.is-base {
+  stroke: #d9d3df;
+}
+.gi-ttc-tick {
+  font-size: 11px;
+  fill: var(--k-muted);
+}
+.gi-ttc-tick.is-on {
+  fill: var(--k-plum-ink);
+  font-weight: 600;
+}
+.gi-ttc-cross {
+  stroke: var(--k-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  shape-rendering: crispEdges;
+}
+.gi-ttc-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gi-ttc-line.is-you,
+.gi-ttc-dot.is-you {
+  stroke: var(--k-grape);
+}
+.gi-ttc-line.is-all,
+.gi-ttc-dot.is-all {
+  stroke: var(--k-ash);
+}
+/* A ring of the card's white keeps a dot off the line under it. */
+.gi-ttc-dot {
+  fill: #fff;
+  stroke-width: 2.5;
+}
+.gi-ttc-end {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--k-plum-ink);
+}
+.gi-ttc-end.is-all {
+  font-weight: 400;
+  fill: var(--k-muted);
+}
+.gi-ttc-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+.float-tip .gi-tip-head {
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+.float-tip .gi-tip-key {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+.float-tip .gi-tip-key.is-you {
+  background: var(--k-orchid);
+}
+.float-tip .gi-tip-key.is-all {
+  background: var(--k-ash);
+}
+.gi-card .collapse.open .gi-ttc-line {
+  stroke-dasharray: 1;
+  animation: giDraw 0.9s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.35s backwards;
+}
+.gi-card .collapse.open .gi-ttc-line.is-you {
+  animation-delay: 0.45s;
+}
+@keyframes giDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
 .gi-thread-head {
   font-size: 16px;
   font-weight: 600;
@@ -606,6 +725,20 @@
 }
 .gi-legend i + * {
   margin-right: 6px;
+}
+/* A line chart's key is a piece of its line. Centred on the words, which
+   keep the head's baseline (an empty key would set it at its own foot). */
+.gi-legend.is-lines {
+  align-items: baseline;
+}
+.gi-legend.is-lines i {
+  align-self: center;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+}
+.gi-legend.is-lines i.is-all {
+  background: var(--k-ash);
 }
 .gi-legend i.is-you,
 .gi-cmp-bar.is-you i {

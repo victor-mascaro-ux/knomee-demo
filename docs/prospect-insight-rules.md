@@ -92,9 +92,11 @@ good news), but none is shown.
 
 ## The insight line (under each pie)
 
-The line under each pie is the card's own action, led by the knomee mark: what
-to do, concretely, and a short why. It never cross-references other answers
-("those who are uneasy also…") and never states counts; the pie has them.
+Since 2026-12-08 the pie card ends on a **best next action** like the funnel's
+(see "Every card ends on its best next action" below): the leading answer's
+headline in bold, the card's own action (what to do, concretely, and a short
+why), then how Knomee helps and where to get it. It never cross-references
+other answers ("those who are uneasy also…").
 
 ## Not included, and why
 
@@ -240,6 +242,51 @@ Ready Now banner that used to sit beside it are gone.
   Once it is sent, the banner says they were nudged today and the button goes.
 - The adoption demo passes its own button (its Nudge).
 - When the banner has a button, the card opens on it.
+
+## Every card ends on its best next action (2026-12-08)
+
+The user's call: "for all 3 actionable insights, give the advisor the best
+next action showing them how knomee can help them improve their metrics (and
+how they can access it)". Each card's foot is the same banner (BestAction):
+BEST NEXT ACTION, the finding in bold, what to do, how Knomee helps, and a
+button that opens it.
+
+- **Funnel:** Started drop → "Knomee wrote you a warmer invite: it promises
+  their own Financial ID and says it takes a few minutes." · **Rewrite
+  Invite**. Completed drop → "Start with Anna Abbot, who stopped halfway:
+  Nudge resends Anna's link, and it opens right where Anna stopped." ·
+  **Nudge**.
+- **Who you're reaching** (follows the pie's toggle): the leading answer's
+  action, then the API Store product that puts it in the advisor's CRM
+  (Knomee feeds the CRM). Confidence with money → **Goals** ("which you
+  already have", puts each one's goals and readiness in your CRM) · **Open
+  Goals**. Help from advisor → **KnomeeProfile** ("in the API Store", puts
+  each one's Financial ID in your CRM) · **Open KnomeeProfile**. The buttons
+  open `#/api-store/<id>`; standing book only.
+- **You vs. everyone on Knomee** (time to convert): "Yours take 34 days to
+  become clients; on Knomee, 27. Meet your 13 Ready Now first: Knomee's KQ
+  picks out who's ready from their answers." · **Show Ready Now** (the tier
+  bar's Ready Now focus, the table scrolled into view; pressed, **Show
+  Everyone**).
+
+## Time to convert (You vs. everyone on Knomee, 2026-12-08)
+
+The user's call: a line chart of "time to convert prospects across the
+months", one line for the advisor, one for everyone on Knomee. Time to convert
+= days **from sending the link to becoming a client** (the user's
+definition), by the month they became one; the last six full months.
+
+- Demo figures (`timeToConvert` in prospectGroup.ts): You 46 → 34, Knomee
+  31 → 27.
+- One axis, days from 0 (ticks 0/25/50); 2px lines, You in grape, Knomee in
+  ash; each line's last value at its end; legend keys are pieces of line.
+- Hover: a crosshair and one tip for the month, values first
+  ("45 days · You", "30 days · Knomee").
+- The plot takes the card's spare height (at least 200px), so the card stays
+  as tall as the pie's beside it.
+- It replaces the two answers' bars on the standing book; the adoption demo
+  keeps the bars (with their foot as a best next action). Not filtered by
+  tier.
 
 ## Rewrite Invite (the leak banner's button)
 

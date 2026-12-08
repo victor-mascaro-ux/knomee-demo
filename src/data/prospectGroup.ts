@@ -7,8 +7,9 @@
 // table column (KQ, Intent, Clarity, Receptivity, Top Action). Every number is
 // computed from the prospect rows and their own answers, never typed, so the
 // sentences stay true when the rows change. The only typed figures are the two
-// link counts below, which Knomee cannot read off a row; the Knomee-wide
-// figures are read from evidence.ts and analytics.ts, never retyped.
+// link counts below, which Knomee cannot read off a row, and the months of
+// Time to convert at the end; the Knomee-wide figures are read from
+// evidence.ts and analytics.ts, never retyped.
 //
 // Copy is kept short on purpose: a bold finding and a few words of action.
 // Anything a bar or a number already shows is not said again in a sentence.
@@ -1039,4 +1040,30 @@ export function reachingVsKnomee(rows: Prospect[], scope: Scope = 'book'): VsKno
     action: widest ? lines[widest.topic][widest.gap < 0 ? 'lower' : 'higher'] : lines.same,
     basis: `Average answer, of 5. Everyone on Knomee: ${card.n} Confidence respondents, anonymized, ${evidenceMeta.period}. Confidence with money is set beside their overall confidence.`,
   }
+}
+
+/* ── Time to convert ─────────────────────────────────────────────────────────
+   Days from sending a prospect the link to their becoming a client, by the
+   month they became one: this advisor's, and everyone's on Knomee
+   (anonymized). Demo figures, the last six full months. */
+export interface ConvertTime {
+  /** Each month, short for the axis and full for the tip ("Jun", "June 2026"). */
+  months: { short: string; full: string }[]
+  you: number[]
+  knomee: number[]
+}
+const TTC_YOU = [46, 44, 45, 40, 37, 34]
+const TTC_KNOMEE = [31, 30, 30, 29, 28, 27]
+export const TTC_BASIS =
+  'Days from sending the link to becoming a client, by the month they became one. Everyone on Knomee: every advisor’s prospects, anonymized.'
+
+export function timeToConvert(today = new Date()): ConvertTime {
+  const months = TTC_YOU.map((_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth() - TTC_YOU.length + i, 1)
+    return {
+      short: d.toLocaleString('en-US', { month: 'short' }),
+      full: d.toLocaleString('en-US', { month: 'long', year: 'numeric' }),
+    }
+  })
+  return { months, you: TTC_YOU, knomee: TTC_KNOMEE }
 }
