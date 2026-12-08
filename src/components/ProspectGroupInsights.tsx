@@ -19,12 +19,13 @@ import { createPortal } from 'react-dom'
 import { useViewportBand } from '../useViewportBand'
 import CollapsibleCard from './CollapsibleCard'
 import PieChart from './PieChart'
-import { BoltIcon, ChartIcon, ChevronDown, CloseIcon, KnomeeMark, PeopleIcon, SendIcon } from './icons'
+import { BoltIcon, ChartIcon, ChevronDown, CloseIcon, FunnelIcon, KnomeeMark, PeopleIcon, PersonIcon, SendIcon, TargetIcon } from './icons'
 import { BellIcon } from '../adoption/icons'
 import { useSlideIndicator } from '../useSlideIndicator'
 import useFloatTip from './useFloatTip'
 import { prospects, type Prospect } from '../data/prospects'
 import { confidenceSegments } from '../data/clients'
+import { apiProducts } from '../data/apiStore'
 import moodWorried from '../assets/moods/worried.svg'
 import moodNeutral from '../assets/moods/neutral.svg'
 import moodGreat from '../assets/moods/great.svg'
@@ -34,7 +35,10 @@ import {
   invitationFunnel,
   LINK_LABEL,
   reachingVsKnomee,
+  timeToConvert,
   TOPIC_TITLE,
+  TTC_BASIS,
+  type ConvertTime,
   type FunnelStep,
   type Level,
   type LinkKind,
@@ -461,8 +465,166 @@ const SHADES: Record<Level, Record<Level, string>> = {
   5: { 5: '#a0f040', 3: '#b6f479', 1: '#cbf8a3' },
 }
 
+/* A card's best next action, its foot: what to do, how Knomee helps with it
+   and where to find that, and the button that opens it (the user's call,
+   2026-12-08: every insight ends on one). The mark and the words are one
+   group, the mark on the first line; the group and the button are centred on
+   each other. */
+function BestAction({ headline, children, control }: { headline?: ReactNode; children: ReactNode; control?: ReactNode }) {
+  return (
+    <p className={`gi-callout gi-best${control ? ' has-action' : ''}`}>
+      <span className="gi-callout-msg">
+        <KnomeeMark size={18} color="var(--k-grape)" />
+        <span>
+          <span className="gi-best-tag">Best next action</span>
+          {headline && (
+            <>
+              <b>{headline}</b>{' '}
+            </>
+          )}
+          {children}
+        </span>
+      </span>
+      {control && <span className="gi-callout-act">{control}</span>}
+    </p>
+  )
+}
+
+/* Where Knomee helps with what the pie's leading answer asks for: the API
+   Store product that puts it on each one's record in the advisor's CRM
+   (Knomee feeds the CRM, never stands in for it). */
+const LEAD_HELP: Record<Lead, { product: string; does: string; icon: ReactNode }> = {
+  posture: {
+    product: 'goals',
+    does: 'puts each one’s goals and readiness in your CRM, so you know where to start.',
+    icon: <TargetIcon />,
+  },
+  advisor: {
+    product: 'profile',
+    does: 'puts each one’s Financial ID in your CRM, so the finding to send is a click away.',
+    icon: <PersonIcon />,
+  },
+}
+
+/* Time to convert, month by month: days from sending the link to becoming a
+   client, the advisor's beside everyone's on Knomee. One axis (days, from
+   0), a 2px line each, the last value at each line's end; pointing at a month
+   shows a crosshair and one tip for both lines. The plot takes what the card
+   leaves it, so the card stays as tall as the pie's beside it. */
+function TimeToConvert({ data }: { data: ConvertTime }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const read = () => setSize({ w: el.clientWidth, h: el.clientHeight })
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const [at, setAt] = useState<number | null>(null)
+  const tip = useFloatTip(
+    at === null ? null : (
+      <>
+        <span className="gi-tip-line gi-tip-head">{data.months[at].full}</span>
+        <span className="gi-tip-line">
+          <i className="gi-tip-key is-you" aria-hidden />
+          {data.you[at]} days · You
+        </span>
+        <span className="gi-tip-line">
+          <i className="gi-tip-key is-all" aria-hidden />
+          {data.knomee[at]} days · Knomee
+        </span>
+      </>
+    ),
+  )
+  const { w, h } = size
+  const n = data.months.length
+  const last = n - 1
+  const padL = 26
+  const padR = 30
+  const padT = 8
+  const padB = 24
+  const max = Math.ceil(Math.max(...data.you, ...data.knomee) / 25) * 25
+  const ticks = [0, max / 2, max]
+  const step = (w - padL - padR) / (n - 1)
+  const x = (i: number) => padL + i * step
+  const y = (v: number) => padT + (1 - v / max) * (h - padT - padB)
+  const path = (vs: number[]) => vs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+  /* The end labels, at least 13px apart. */
+  let endYou = y(data.you[last])
+  let endAll = y(data.knomee[last])
+  if (Math.abs(endYou - endAll) < 13) {
+    const mid = (endYou + endAll) / 2
+    const up = endYou <= endAll ? -1 : 1
+    endYou = mid + up * 6.5
+    endAll = mid - up * 6.5
+  }
+  const series = [
+    { k: 'all', vs: data.knomee },
+    { k: 'you', vs: data.you },
+  ]
+  const label = `Time to convert prospects, in days, ${data.months[0].full} to ${data.months[last].full}: yours went from ${data.you[0]} to ${data.you[last]}, everyone on Knomee’s from ${data.knomee[0]} to ${data.knomee[last]}.`
+  return (
+    <div className="gi-ttc" ref={box}>
+      {w > 0 && h > 0 && (
+        <svg width={w} height={h} role="img" aria-label={label} onMouseLeave={() => setAt(null)}>
+          {ticks.map((t) => (
+            <g key={t}>
+              <line className={`gi-ttc-grid${t === 0 ? ' is-base' : ''}`} x1={padL} x2={w - padR} y1={y(t)} y2={y(t)} />
+              <text className="gi-ttc-tick" x={padL - 8} y={y(t) + 3.5} textAnchor="end">
+                {t}
+              </text>
+            </g>
+          ))}
+          {data.months.map((m, i) => (
+            <text key={m.full} className={`gi-ttc-tick${at === i ? ' is-on' : ''}`} x={x(i)} y={h - 6} textAnchor="middle">
+              {m.short}
+            </text>
+          ))}
+          {at !== null && <line className="gi-ttc-cross" x1={x(at)} x2={x(at)} y1={padT} y2={h - padB} />}
+          {series.map(({ k, vs }) => (
+            <path key={k} className={`gi-ttc-line is-${k}`} d={path(vs)} pathLength={1} />
+          ))}
+          {series.map(({ k, vs }) =>
+            (at === null || at === last ? [last] : [at, last]).map((i) => (
+              <circle key={`${k}${i}`} className={`gi-ttc-dot is-${k}`} cx={x(i)} cy={y(vs[i])} r={4} />
+            )),
+          )}
+          <text className="gi-ttc-end is-you" x={x(last) + 9} y={endYou + 4}>
+            {data.you[last]}
+          </text>
+          <text className="gi-ttc-end is-all" x={x(last) + 9} y={endAll + 4}>
+            {data.knomee[last]}
+          </text>
+          {/* A column per month, the whole plot's height, wider than the
+              points: the hover's targets. */}
+          {data.months.map((m, i) => (
+            <rect
+              key={m.full}
+              className="gi-ttc-hit"
+              x={x(i) - step / 2}
+              y={padT}
+              width={step}
+              height={h - padT - padB}
+              onMouseEnter={(e) => {
+                setAt(i)
+                tip.host.onMouseEnter(e)
+              }}
+              onMouseLeave={tip.host.onMouseLeave}
+            />
+          ))}
+        </svg>
+      )}
+      {tip.tip}
+    </div>
+  )
+}
+
 /* The pie's two answers, the advisor's people over everyone on Knomee, each
-   an average of 5, then what to do about the widest gap. */
+   an average of 5, then what to do about the widest gap. The adoption demo's
+   (the standing book shows Time to convert in its place). */
 function VsBars({ vs }: { vs: VsKnomee }) {
   return (
     <div className="gi-thread gi-vs">
@@ -481,10 +643,7 @@ function VsBars({ vs }: { vs: VsKnomee }) {
         </div>
       ))}
       </div>
-      <p className="gi-thread-insight">
-        <KnomeeMark size={18} color="var(--k-grape)" />
-        <span>{vs.action}</span>
-      </p>
+      <BestAction>{vs.action}</BestAction>
     </div>
   )
 }
@@ -561,6 +720,7 @@ export default function ProspectGroupInsights({
   onRewriteInvite,
   nudge,
   convertedEmails,
+  readyNow,
 }: {
   /** The tier the bar above is focused on: its people, its label. */
   focus: { tierId: 'tier1' | 'tier2' | 'tier3'; label: string } | null
@@ -580,6 +740,9 @@ export default function ProspectGroupInsights({
   /** Someone who stopped halfway: the best next action, with its Nudge,
       when the biggest drop is people stopping part-way. */
   nudge?: { name: string; sent: boolean; onNudge: () => void }
+  /** The Ready Now prospects (Tier 1): how many, whether the page shows only
+      them, and the toggle. Time to convert's best next action. */
+  readyNow?: { count: number; on: boolean; onToggle: () => void }
 }) {
   const book = rows ?? prospects
   const { steps, leak } = useMemo(
@@ -611,7 +774,7 @@ export default function ProspectGroupInsights({
     if (leak.at === 'started' && onRewriteInvite)
       return {
         headline: leak.headline,
-        action: leak.action,
+        action: 'Knomee wrote you a warmer invite: it promises their own Financial ID and says it takes a few minutes.',
         control: (
           <button className="gi-nudge-btn" type="button" onClick={onRewriteInvite}>
             <PencilIcon />
@@ -625,7 +788,7 @@ export default function ProspectGroupInsights({
         ? { headline: leak.headline, action: `${nudge.name} nudged today: you’ll see when ${firstName} finishes.`, control: null }
         : {
             headline: leak.headline,
-            action: `Start with ${nudge.name}, who stopped halfway: nudge ${firstName} while it’s fresh.`,
+            action: `Start with ${nudge.name}, who stopped halfway: Nudge resends ${firstName}’s link, and it opens right where ${firstName} stopped.`,
             control: (
               <button className="gi-nudge-btn" type="button" onClick={nudge.onNudge}>
                 <BellIcon />
@@ -636,6 +799,15 @@ export default function ProspectGroupInsights({
     }
     return { headline: leak.headline, action: leak.action, control: null }
   })()
+  /* The pie's best next action: what its leading answer asks for, and the
+     Knomee product that helps, opened in the API Store (the standing book
+     only: the adoption demo stays on its page). */
+  const help = LEAD_HELP[lead]
+  const product = apiProducts.find((x) => x.id === help.product)
+  /* Time to convert: the standing book's, in the place of the bars. */
+  const ttc = useMemo(() => (rows ? null : timeToConvert()), [rows])
+  const ttcYou = ttc?.you[ttc.you.length - 1]
+  const ttcAll = ttc?.knomee[ttc.knomee.length - 1]
 
   return (
     <CollapsibleCard
@@ -680,19 +852,11 @@ export default function ProspectGroupInsights({
         <div className="gi-thread gi-fun-card">
           <InviteFunnel steps={steps} leakAt={leak?.at ?? null} />
           {/* The best next action: one banner, the biggest drop's, its button
-              at its end. The mark and the words are one group, the mark on the
-              first line; the group and the button are centred on each other. */}
+              at its end. */}
           {best && (
-            <p className={`gi-callout gi-best${best.control ? ' has-action' : ''}`}>
-              <span className="gi-callout-msg">
-                <KnomeeMark size={18} color="var(--k-grape)" />
-                <span>
-                  <span className="gi-best-tag">Best next action</span>
-                  <b>{best.headline}</b> {best.action}
-                </span>
-              </span>
-              {best.control && <span className="gi-callout-act">{best.control}</span>}
-            </p>
+            <BestAction headline={best.headline} control={best.control}>
+              {best.action}
+            </BestAction>
           )}
         </div>
         {focus && <p className="gi-note">Not filtered by tier.</p>}
@@ -701,9 +865,9 @@ export default function ProspectGroupInsights({
       {/* 2 and 3, side by side while the card is wide enough: who they are,
           and how that compares with everyone on Knomee. Each its own section;
           narrower, the comparison goes under. */}
-      {(group.threads.length > 0 || vs) && (
+      {(group.threads.length > 0 || vs || ttc) && (
       <div className="gi-pair-box">
-      <div className={`gi-pair${group.threads.length > 0 && vs ? ' is-two' : ''}`}>
+      <div className={`gi-pair${group.threads.length > 0 && (vs || ttc) ? ' is-two' : ''}`}>
       {/* 2 · Who they are, from their own answers. Keyed by tier, so the
           cards arrive again when the tier bar changes them. A book too small
           for any reading has no section. */}
@@ -796,12 +960,31 @@ export default function ProspectGroupInsights({
                   }
                 })}
               />
-              {/* The insight line: what to do about the answer that leads. */}
+              {/* The best next action: what to do about the answer that leads,
+                  and the Knomee product that helps, a click away. */}
               {leadThread && (
-                <p className="gi-thread-insight">
-                  <KnomeeMark size={18} color="var(--k-grape)" />
-                  <span>{leadThread.action}</span>
-                </p>
+                <BestAction
+                  headline={`${leadThread.headline}.`}
+                  control={
+                    !rows &&
+                    product && (
+                      <button
+                        className="gi-nudge-btn"
+                        type="button"
+                        onClick={() => {
+                          window.location.hash = `#/api-store/${product.id}`
+                        }}
+                      >
+                        {help.icon}
+                        Open {product.name}
+                      </button>
+                    )
+                  }
+                >
+                  {leadThread.action}{' '}
+                  {product &&
+                    `${product.name}, ${product.subscribed ? 'which you already have' : 'in the API Store'}, ${help.does}`}
+                </BestAction>
               )}
             </div>
           )}
@@ -809,9 +992,47 @@ export default function ProspectGroupInsights({
       </section>
       )}
 
-      {/* 3 · The same two answers beside everyone who took the Confidence
-          Adventure. It follows the tier bar with the pie. */}
-      {vs && (
+      {/* 3 · Time to convert, the advisor's beside everyone's on Knomee (the
+          user's call, 2026-12-08), from sending the link to becoming a client.
+          The adoption demo keeps the two answers' bars. */}
+      {ttc && ttcYou != null && ttcAll != null && (
+        <section className="gi-sec">
+          <div className="gi-head">
+            <h3 className="gi-title has-icon">
+              <ChartIcon color="var(--k-grape)" />
+              <span>You vs. everyone on Knomee</span>
+              <HelpTip text={TTC_BASIS} />
+            </h3>
+            <span className="gi-legend is-lines" aria-hidden>
+              <i className="is-you" /> You <i className="is-all" /> Knomee
+            </span>
+          </div>
+          <div className="gi-thread gi-ttc-card">
+            <p className="gi-ttc-title">
+              Time to convert prospects
+              <span>Days from sending the link to becoming a client</span>
+            </p>
+            <TimeToConvert data={ttc} />
+            <BestAction
+              headline={`Yours take ${ttcYou} days to become clients; on Knomee, ${ttcAll}.`}
+              control={
+                readyNow &&
+                readyNow.count > 0 && (
+                  <button className="gi-nudge-btn" type="button" aria-pressed={readyNow.on} onClick={readyNow.onToggle}>
+                    <FunnelIcon />
+                    {readyNow.on ? 'Show Everyone' : 'Show Ready Now'}
+                  </button>
+                )
+              }
+            >
+              {readyNow && readyNow.count > 0
+                ? `Meet your ${readyNow.count} Ready Now first: Knomee’s KQ picks out who’s ready from their answers.`
+                : 'Meet the Ready Now first: Knomee’s KQ picks out who’s ready from their answers.'}
+            </BestAction>
+          </div>
+        </section>
+      )}
+      {!ttc && vs && (
         <section className="gi-sec">
           <div className="gi-head">
             <h3 className="gi-title has-icon">

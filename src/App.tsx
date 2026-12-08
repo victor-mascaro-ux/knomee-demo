@@ -373,6 +373,7 @@ function ProspectInsights({
   leakAction,
   onRewriteInvite,
   nudge,
+  readyNow,
 }: {
   tier: TierKey | null
   convertedNow?: number
@@ -382,6 +383,7 @@ function ProspectInsights({
   leakAction?: ReactNode
   onRewriteInvite?: () => void
   nudge?: { name: string; sent: boolean; onNudge: () => void }
+  readyNow?: { count: number; on: boolean; onToggle: () => void }
 }) {
   const meta = tier ? TIER_META.find((m) => m.key === tier)! : null
   return (
@@ -393,6 +395,7 @@ function ProspectInsights({
       leakAction={leakAction}
       onRewriteInvite={onRewriteInvite}
       nudge={nudge}
+      readyNow={readyNow}
     />
   )
 }
@@ -882,6 +885,19 @@ function ProspectsScreen({
   /* The insights' Rewrite Invite: a warmer invite to share with the link. */
   const [warmer, setWarmer] = useState(false)
   const focused = tier ? TIER_META.find((m) => m.key === tier)! : null
+  /* Time to convert's best next action: the Ready Now prospects, shown on
+     their own (the tier bar's focus), the table brought into view. Pressed
+     again, everyone. */
+  const readyCount = (rows ?? prospects).filter((p) => p.tier === 'tier1' && !hidden?.has(p.email)).length
+  const showReady = () => {
+    const on = tier === 'Tier 1'
+    setTier(on ? null : 'Tier 1')
+    if (on) return
+    window.requestAnimationFrame(() => {
+      const bar = document.querySelector<HTMLElement>('.toolbar')
+      if (bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' })
+    })
+  }
   return (
     <>
       <h1 className="page-title">My Prospects</h1>
@@ -900,6 +916,7 @@ function ProspectsScreen({
           rows={rows}
           leakAction={leakAction}
           onRewriteInvite={rows ? undefined : () => setWarmer(true)}
+          readyNow={rows ? undefined : { count: readyCount, on: tier === 'Tier 1', onToggle: showReady }}
           nudge={
             stalled && {
               name: stalled.name,

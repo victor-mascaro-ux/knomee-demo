@@ -1063,6 +1063,13 @@ html.cx-desktop .cx-page.is-bare:has(.cx-tabbar, .jf-foot, .af-foot) ~ .powered-
 .prospects-cols .col-signup {
   width: 108px;
 }
+/* KQ Score's header is its label and the sort caret: 67px of text, 5px gap,
+   10px caret and the 12px gutters, 106px. A module column (6.8%) gave it 95px
+   at a 1500px window and clipped it to "KQ Sc…" (the user, 2026-12-08: "get
+   space from Top Action"). Fixed like Sign Up; Top Action absorbs it. */
+.prospects-cols .col-kq {
+  width: 110px;
+}
 .prospects-cols .col-action {
   width: auto; /* the remainder */
 }
