@@ -185,7 +185,8 @@ export interface LifeEvents {
   /** Clients in view, and how many of them logged anything. */
   n: number
   logged: number
-  /** By kind, most logged first: the top six. */
+  /** By kind, most logged first: every kind logged. The pie shows the book's
+      top five and folds the rest into Other. */
   counts: EventCount[]
   /** The kind with the most clients not yet reached, the best next action's. */
   gap: EventCount | null
@@ -234,7 +235,6 @@ export function lifeEvents(rows: Client[]): LifeEvents {
       people: [...people].sort((a, b) => Number(a.reached) - Number(b.reached) || a.name.localeCompare(b.name)),
     }))
     .sort((a, b) => b.total - a.total || a.kind.localeCompare(b.kind))
-    .slice(0, 6)
   const gap =
     [...counts]
       .filter((e) => e.total - e.reached >= 2)

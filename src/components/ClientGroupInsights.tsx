@@ -6,8 +6,10 @@
        beside today's, as a flow. The slips are the dark bands; the biggest is
        the best next action, a check-in Knomee sends.
    2 · What's changing in their lives: the life events the clients logged,
-       by kind, each split by whether the advisor has reached out. The kind
-       most left unanswered is the best next action: one play for all of them.
+       a pie by kind, like the prospects' pie: a slice pointed at splits into
+       whether the advisor has reached out (full) or not yet (pale), and a
+       slice clicked lists who. The kind most left unanswered is the best next
+       action: one play for all of them.
    3 · You vs. everyone on Knomee: each KR dimension's average beside
        Knomee's. The widest gap is the best next action.
 
@@ -19,6 +21,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import CollapsibleCard from './CollapsibleCard'
+import PieChart from './PieChart'
 import useFloatTip from './useFloatTip'
 import { BestAction, HelpTip } from './ProspectGroupInsights'
 import { BoltIcon, ChartIcon, PersonIcon, TargetIcon } from './icons'
@@ -55,7 +58,13 @@ function FlowIcon({ color = 'currentColor' }: { color?: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
       <path d="M2 4.5h4.2c3.6 0 2.4 9 6 9H16" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M2 13.5h4.2c1.6 0 2.2-1.8 2.8-4.5M16 4.5h-3.8c-.9 0-1.5.6-2 1.6" stroke={color} strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+      <path
+        d="M2 13.5h4.2c1.6 0 2.2-1.8 2.8-4.5M16 4.5h-3.8c-.9 0-1.5.6-2 1.6"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
       <path d="m13.6 11.2 2.4 2.3-2.4 2.3" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
@@ -132,7 +141,10 @@ function TierFlow({
   const labelW = w < 520 ? 104 : 150
   const left = THEN_ORDER.filter((k) => then[k] > 0)
   const right = SCORED.filter((k) => now[k] > 0)
-  const total = Math.max(1, right.reduce((a, k) => a + now[k], 0))
+  const total = Math.max(
+    1,
+    right.reduce((a, k) => a + now[k], 0),
+  )
   const scale = (H - gap * (Math.max(left.length, right.length) - 1)) / total
   /* Each column's nodes, top to bottom, the column centred in the height. */
   const column = <K extends string>(keys: K[], count: (k: K) => number) => {
@@ -175,8 +187,7 @@ function TierFlow({
   const delta = (k: ScoredTier) => now[k] - (then[k] ?? 0)
   /* More Engaged is good and more Reconnect bad; Attention's change says
      nothing on its own (fewer can mean they slipped on), so it stays plain. */
-  const deltaTone = (k: ScoredTier, d: number) =>
-    k === 'attention' ? '' : (k === 'engaged') === d > 0 ? 'is-good' : 'is-bad'
+  const deltaTone = (k: ScoredTier, d: number) => (k === 'attention' ? '' : (k === 'engaged') === d > 0 ? 'is-good' : 'is-bad')
   const label = `Clients by tier, 90 days ago and today. ${flows.map(flowLine).join('. ')}.`
 
   return (
@@ -234,12 +245,7 @@ function TierFlow({
                   <rect className={`gi-node is-${k}`} x={x1} y={R[k].y} width={nodeW} height={Math.max(2, R[k].h)} rx={3} />
                   <text className="gi-node-label" x={x1 + nodeW + 10} y={R[k].y + R[k].h / 2 + 4}>
                     <tspan className="gi-node-n">{now[k]}</tspan> {TIER_NAME[k]}
-                    {dd !== 0 && (
-                      <tspan className={`gi-node-delta ${deltaTone(k, dd)}`}>
-                        {' '}
-                        {dd > 0 ? `+${dd}` : `−${-dd}`}
-                      </tspan>
-                    )}
+                    {dd !== 0 && <tspan className={`gi-node-delta ${deltaTone(k, dd)}`}> {dd > 0 ? `+${dd}` : `−${-dd}`}</tspan>}
                   </text>
                 </g>
               )
@@ -300,42 +306,133 @@ function MovePeople({ flow }: { flow: Flow }) {
 }
 
 /* ── 2 · What's changing in their lives ──────────────────────────────────────
-   A row per kind of life event: its artwork, its name, a bar as long as the
-   clients who logged it, split by whether you've reached out (solid) or not
-   yet (pale). A row says its split on hover and lists who on click. */
-function EventRow({ e, max, open, onOpen }: { e: EventCount; max: number; open: boolean; onOpen: () => void }) {
-  const notYet = e.total - e.reached
-  const line = `${e.total} logged ${EVENT_NOUN[e.kind] ?? e.kind.toLowerCase()}: you’ve reached out to ${e.reached}, ${notYet} not yet`
-  const t = useFloatTip(line)
+   The prospects' pie (PieChart), a slice per kind of life event. Its colour
+   follows the kind, not its rank: the whole book's five most logged kinds
+   keep theirs whichever tier is in view, and every other kind is Other, in
+   grey. Five hues from the house tokens, checked for colour-blind separation
+   on every pair (the dataviz validator); the legend names each slice, the
+   kind's picture in a ring of its colour. Pointed at, a slice splits into
+   reached out (its colour) and not yet (paler), the split said under its
+   label; clicked, it stays out and lists who. */
+const EVENT_HUES = ['#009966', '#7639a1', '#ff9525', '#2563eb', '#c77dff']
+const OTHER_HUE = '#afafaf'
+const TOP_KINDS = EVENT_HUES.length
+const OTHER = 'Other'
+/** A colour taken `t` of the way to white. */
+function tint(hex: string, t: number) {
+  const n = parseInt(hex.slice(1), 16)
+  const mix = (c: number) => Math.round(c + (255 - c) * t)
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(mix)
+  return `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`
+}
+interface EventSlice extends EventCount {
+  color: string
+  /** Other's people say which kind each logged. */
+  kinds?: Record<string, string>
+}
+function eventSlices(scope: EventCount[], book: EventCount[]): EventSlice[] {
+  const top = book.slice(0, TOP_KINDS).map((e) => e.kind)
+  const shown: EventSlice[] = top.flatMap((kind, i) => {
+    const e = scope.find((x) => x.kind === kind)
+    return e ? [{ ...e, color: EVENT_HUES[i] }] : []
+  })
+  const rest = scope.filter((e) => !top.includes(e.kind))
+  /* One kind outside the book's top five keeps its name in the grey: a
+     tier's gap can be a kind the book rarely logs, and the action names it. */
+  if (rest.length === 1) shown.push({ ...rest[0], color: OTHER_HUE })
+  else if (rest.length) {
+    const kinds: Record<string, string> = {}
+    const people = rest.flatMap((e) =>
+      e.people.map((p) => {
+        kinds[`${p.name}|${e.kind}`] = e.kind
+        return { ...p, name: `${p.name}|${e.kind}` }
+      }),
+    )
+    shown.push({
+      kind: OTHER,
+      total: rest.reduce((a, e) => a + e.total, 0),
+      reached: rest.reduce((a, e) => a + e.reached, 0),
+      people: people.sort((a, b) => Number(a.reached) - Number(b.reached) || a.name.localeCompare(b.name)),
+      color: OTHER_HUE,
+      kinds,
+    })
+  }
+  return shown
+}
+
+function EventPie({ slices }: { slices: EventSlice[] }) {
+  const [picked, setPicked] = useState<number | null>(null)
+  const open = picked !== null ? slices[picked] : null
   return (
-    <div className={`gi-ev${open ? ' is-open' : ''}`}>
-      <button type="button" className="gi-ev-row" aria-expanded={open} aria-label={`${line}. Show who.`} onClick={onOpen}>
-        <span className="gi-ev-ic" aria-hidden>
-          <img src={lifeEventArt(e.kind, e.kind)} alt="" />
-        </span>
-        <span className="gi-ev-label">{e.kind}</span>
-        <span className="gi-ev-track" aria-hidden {...t.host}>
-          <span className="gi-ev-bar" style={{ width: `${(e.total / max) * 100}%` }}>
-            {e.reached > 0 && <i className="is-reached" style={{ flexGrow: e.reached }} />}
-            {notYet > 0 && <i className="is-not" style={{ flexGrow: notYet }} />}
-          </span>
-        </span>
-        <span className="gi-ev-n">{e.total}</span>
-      </button>
-      {t.tip}
-      {open && (
-        <ul className="gi-ev-people">
-          {e.people.map((p) => (
-            <li key={p.name}>
-              <span>{p.name}</span>
-              <span className={`gi-ev-state${p.reached ? ' is-reached' : ''}`}>
-                {p.reached ? 'Reached out' : 'Not yet'}
+    <>
+      <PieChart
+        counts
+        label="Life events logged, by kind; each kind split by whether you’ve reached out"
+        picked={picked}
+        onPick={(i) => setPicked(picked === i ? null : i)}
+        slices={slices.map((e) => {
+          const pale = tint(e.color, 0.6)
+          const notYet = e.total - e.reached
+          return {
+            label: e.kind === OTHER ? 'Other life events' : e.kind,
+            value: e.total,
+            color: e.color,
+            icon: (
+              <span className="pie-face gi-ev-face" style={{ borderColor: e.color }} aria-hidden>
+                {e.kind === OTHER ? <i style={{ background: e.color }} /> : <img src={lifeEventArt(e.kind, e.kind)} alt="" />}
               </span>
-            </li>
-          ))}
-        </ul>
+            ),
+            parts: [
+              { value: e.reached, color: e.color },
+              { value: notYet, color: pale },
+            ],
+            sub: (
+              <>
+                <span className="pie-sub-q">Reached out?</span>
+                {e.reached > 0 && (
+                  <span>
+                    <i className="pie-swatch" style={{ background: e.color }} aria-hidden />
+                    {e.reached} yes
+                  </span>
+                )}
+                {notYet > 0 && (
+                  <span>
+                    <i className="pie-swatch" style={{ background: pale }} aria-hidden />
+                    {notYet} not yet
+                  </span>
+                )}
+              </>
+            ),
+          }
+        })}
+      />
+      {open ? (
+        <div className="gi-ev-open">
+          <p className="gi-mv-title">
+            {open.kind === OTHER
+              ? `${open.total} other life events`
+              : `${open.total} logged ${EVENT_NOUN[open.kind] ?? open.kind.toLowerCase()}`}
+          </p>
+          <ul className="gi-ev-people">
+            {open.people.map((p) => {
+              const [name] = p.name.split('|')
+              const kind = open.kinds?.[p.name]
+              return (
+                <li key={p.name}>
+                  <span>
+                    {name}
+                    {kind && <span className="gi-ev-kind"> · {kind}</span>}
+                  </span>
+                  <span className={`gi-ev-state${p.reached ? ' is-reached' : ''}`}>{p.reached ? 'Reached out' : 'Not yet'}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : (
+        <p className="gi-flow-hint">Point at a slice to see how many you’ve reached out to; click it to see who.</p>
       )}
-    </div>
+    </>
   )
 }
 
@@ -407,13 +504,13 @@ export default function ClientGroupInsights({
   const moves = useMemo(() => tierMoves(clients), [clients])
   const scope = useMemo(() => (tierId ? clients.filter((c) => c.tier === tierId) : clients), [clients, tierId])
   const events = useMemo(() => lifeEvents(scope), [scope])
+  const bookEvents = useMemo(() => lifeEvents(clients), [clients])
+  const pieSlices = useMemo(() => eventSlices(events.counts, bookEvents.counts), [events, bookEvents])
   const drivers = useMemo(() => krDrivers(scope), [scope])
   const [openFlow, setOpenFlow] = useState<string | null>(null)
-  const [openEvent, setOpenEvent] = useState<string | null>(null)
   /* Who has been sent a check-in this session, so the banner says so. */
   const [checkedIn, setCheckedIn] = useState<string | null>(null)
   const flowOpen = moves.flows.find((f) => flowKey(f) === openFlow) ?? null
-  const max = Math.max(1, ...events.counts.map((e) => e.total))
 
   /* 1's best next action: the biggest slip, and the check-in that answers it. */
   const slip = moves.slip
@@ -529,32 +626,26 @@ export default function ClientGroupInsights({
                       What’s changing in their lives
                       {focus && (
                         <>
-                          {' '}in <span className="gi-title-tier">{focus.label}</span>
+                          {' '}
+                          in <span className="gi-title-tier">{focus.label}</span>
                         </>
                       )}
                     </span>
-                    <HelpTip text="Life events your clients logged on Knomee in the last 12 months, by kind. Solid: you’ve reached out about it. Pale: not yet." />
+                    <HelpTip text="Life events your clients logged on Knomee in the last 12 months, by kind. Point at a slice: its full colour is those you’ve reached out to, the paler part those you haven’t yet." />
                   </h3>
-                  <span className="gi-legend">
-                    <i className="is-reached" /> Reached out <i className="is-not" /> Not yet
+                  <span className="gi-sub">
+                    {events.logged} of {events.n} logged one
                   </span>
                 </div>
                 <div className="gi-thread gi-ev-card" key={tierId ?? 'all'}>
                   <p className="gi-ttc-title">
-                    {events.logged} of {events.n} logged a life event
-                    <span>Last 12 months · click a row to see who</span>
+                    Life events, by kind
+                    <span>
+                      Logged in the last 12 months · you’ve reached out about {events.counts.reduce((a, e) => a + e.reached, 0)}{' '}
+                      of {events.counts.reduce((a, e) => a + e.total, 0)}
+                    </span>
                   </p>
-                  <div className="gi-ev-list">
-                    {events.counts.map((e) => (
-                      <EventRow
-                        key={e.kind}
-                        e={e}
-                        max={max}
-                        open={openEvent === e.kind}
-                        onOpen={() => setOpenEvent(openEvent === e.kind ? null : e.kind)}
-                      />
-                    ))}
-                  </div>
+                  <EventPie slices={pieSlices} />
                   {gap ? (
                     <BestAction
                       headline={`${gapNot} of ${gap.total} who logged ${EVENT_NOUN[gap.kind] ?? gap.kind.toLowerCase()} haven’t heard from you about it.`}
@@ -581,7 +672,14 @@ export default function ClientGroupInsights({
                     <HelpTip text={DIMS_BASIS} />
                   </h3>
                   <span className="gi-legend">
-                    <i className="is-you" /> You <i className="is-all" /> Knomee
+                    <span className="gi-key">
+                      <i className="is-you" />
+                      You
+                    </span>
+                    <span className="gi-key">
+                      <i className="is-all" />
+                      Knomee
+                    </span>
                   </span>
                 </div>
                 <div className="gi-thread gi-drv-card" key={tierId ?? 'all'}>

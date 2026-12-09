@@ -1005,7 +1005,14 @@ export default function ProspectGroupInsights({
               <HelpTip text={TTC_BASIS} />
             </h3>
             <span className="gi-legend is-lines" aria-hidden>
-              <i className="is-you" /> You <i className="is-all" /> Knomee
+              <span className="gi-key">
+                <i className="is-you" />
+                You
+              </span>
+              <span className="gi-key">
+                <i className="is-all" />
+                Knomee
+              </span>
             </span>
           </div>
           <div className="gi-thread gi-ttc-card">
@@ -1042,7 +1049,14 @@ export default function ProspectGroupInsights({
               <HelpTip text={vs.basis} />
             </h3>
             <span className="gi-legend" aria-hidden>
-              <i className="is-you" /> You <i className="is-all" /> Knomee
+              <span className="gi-key">
+                <i className="is-you" />
+                You
+              </span>
+              <span className="gi-key">
+                <i className="is-all" />
+                Knomee
+              </span>
             </span>
           </div>
           <VsBars vs={vs} key={tierId ?? 'all'} />

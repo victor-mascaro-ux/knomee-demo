@@ -54,11 +54,18 @@
   font-weight: 600;
   color: var(--plum);
 }
-/* A title led by its icon: one line, so the icon sits on the text's middle. */
+/* A title led by its icon: one line, so the icon sits on the text's middle.
+   The words set the title's baseline, which the head's legend or count
+   meets: an icon has no text, and would set it at its own foot, dropping
+   whatever sits beside the title. */
 .gi-title.has-icon {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
+}
+.gi-title.has-icon > svg,
+.gi-title.has-icon > .help-tip {
+  align-self: center;
 }
 .gi-title.has-icon svg {
   flex: none;
@@ -711,26 +718,30 @@
 }
 
 /* ── Beside everyone on Knomee ── */
+/* A key per series: swatch and word close (6px), keys apart (14px), so each
+   swatch reads with its own word. Words keep the head's baseline, so the
+   key lines up with the title; the swatch centres on its word (an empty
+   swatch would set the baseline at its own foot and drop the key). */
 .gi-legend {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  gap: 14px;
   font-size: 12px;
   color: var(--k-muted);
 }
+.gi-key {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
 .gi-legend i {
+  flex: none;
+  align-self: center;
   width: 10px;
   height: 10px;
   border-radius: 3px;
 }
-.gi-legend i + * {
-  margin-right: 6px;
-}
-/* A line chart's key is a piece of its line. Centred on the words, which
-   keep the head's baseline (an empty key would set it at its own foot). */
-.gi-legend.is-lines {
-  align-items: baseline;
-}
+/* A line chart's key is a piece of its line. */
 .gi-legend.is-lines i {
   align-self: center;
   width: 14px;
@@ -1055,7 +1066,6 @@
    bars. Its own charts: the tier flow, the life events, the KR drivers. */
 .gi-card.is-client {
   --gi-accent: var(--client-ink);
-  --gi-pale: #b9dce2;
 }
 .gi-card.is-client .gi-callout {
   background: rgba(8, 99, 117, 0.06);
@@ -1261,103 +1271,48 @@
   background: var(--k-grape);
 }
 
-/* ── 2 · Life events ── */
-.gi-legend i.is-reached,
-.gi-ev-bar .is-reached {
-  background: var(--client-2);
-}
-.gi-legend i.is-not,
-.gi-ev-bar .is-not {
-  background: var(--gi-pale);
-}
-/* The rows take the card's spare height, centred, so the card can match
-   the drivers' beside it. */
-.gi-ev-list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  margin: 10px -8px 14px;
-}
-.gi-ev-row {
+/* ── 2 · Life events: the prospects' pie, at its measure, centred. ── */
+.gi-ev-card .pie-chart {
   width: 100%;
-  display: grid;
-  grid-template-columns: 26px minmax(92px, 136px) minmax(0, 1fr) 24px;
+  max-width: 620px;
+  margin: 16px auto 6px;
+}
+/* A kind's picture in a ring of its slice's colour: the ring says which
+   slice, the picture which event. Other has a dot of its grey. */
+/* Doubled class: index.css's .pie-face sets display: block. */
+.pie-face.gi-ev-face {
+  box-sizing: border-box;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.gi-ev-row:hover,
-.gi-ev.is-open .gi-ev-row {
-  background: var(--k-cloud-cool);
-}
-.gi-ev-row:focus-visible {
-  outline: 2px solid var(--client-ink);
-  outline-offset: 1px;
-}
-.gi-ev-ic {
-  width: 26px;
-  height: 26px;
+  justify-content: center;
+  border: 2px solid;
   border-radius: 50%;
   background: #fff;
-  border: 1px solid var(--line);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
 }
-.gi-ev-ic img {
-  width: 16px;
-  height: 16px;
+.gi-ev-face img {
+  width: 13px;
+  height: 13px;
   object-fit: contain;
+}
+.gi-ev-face i {
   display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }
-.gi-ev-label {
-  overflow: hidden;
-  font-size: 13px;
-  color: var(--k-body);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.gi-ev-track {
-  display: block;
-  padding: 4px 0;
-}
-.gi-ev-bar {
-  display: flex;
-  gap: 2px;
-  height: 12px;
-  border-radius: 999px;
-  overflow: hidden;
-  transform-origin: left center;
-}
-.gi-ev-bar i {
-  display: block;
-  min-width: 4px;
-}
-.gi-ev-n {
-  font-size: 13px;
-  font-weight: 600;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: var(--plum);
+/* A clicked slice: who logged it, and whether you've reached out. */
+.gi-ev-open {
+  margin: 10px 0 16px;
+  animation: giRise 0.3s cubic-bezier(0.22, 0.81, 0.28, 1.02);
 }
 .gi-ev-people {
   list-style: none;
-  margin: 4px 8px 8px 44px;
+  margin: 0;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
-  animation: giRise 0.3s cubic-bezier(0.22, 0.81, 0.28, 1.02);
 }
 .gi-ev-people li {
   display: flex;
@@ -1370,7 +1325,11 @@
 .gi-ev-people li + li {
   border-top: 1px solid var(--line);
 }
+.gi-ev-kind {
+  color: var(--k-muted);
+}
 .gi-ev-state {
+  flex: none;
   font-size: 12px;
   font-weight: 600;
   color: var(--k-crimson);
@@ -1379,13 +1338,18 @@
   font-weight: 500;
   color: var(--k-muted);
 }
+.gi-ev-card .gi-flow-hint {
+  margin: 4px 0 14px;
+}
 
 /* ── 3 · KR drivers ── */
+/* Bars sit under their title, as the pie does beside them; when the other
+   card is taller, the room falls above the action, never inside the chart. */
 .gi-drv {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
   margin: 12px 0 14px;
 }
@@ -1407,8 +1371,8 @@
   color: var(--k-muted);
 }
 
-/* Motion: the bands wipe in left to right once the card opens; the life
-   events' bars grow, as the drivers' do. */
+/* Motion: the bands wipe in left to right once the card opens; the pie
+   turns in as the prospects' does. */
 @keyframes giWipe {
   from {
     clip-path: inset(0 100% 0 0);
@@ -1424,9 +1388,6 @@
 .gi-card .collapse.open .gi-flow-tag {
   animation: giPop 0.42s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.9s backwards;
 }
-.gi-card .collapse.open .gi-ev-bar {
-  animation: giGrow 0.65s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.35s backwards;
-}
 
 @media (max-width: 560px) {
   .gi-mv-tr {
@@ -1434,10 +1395,6 @@
   }
   .gi-mv-tr > :nth-child(4) {
     display: none;
-  }
-  .gi-ev-row {
-    grid-template-columns: 26px minmax(80px, 110px) minmax(0, 1fr) 22px;
-    gap: 8px;
   }
   .gi-cmp-q {
     display: none;
