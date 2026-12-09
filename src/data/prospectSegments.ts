@@ -114,7 +114,7 @@ const median = (xs: number[]) => {
 }
 
 /** Anyone with a Clarity and an Intent reading: a prospect's row, or a
-    client's (clientSegments.ts). */
+    client's. */
 type Readings = Pick<Prospect, 'kq' | 'clarity' | 'intent'>
 
 export function quadrantCuts(rows: Readings[]): QuadrantCuts {

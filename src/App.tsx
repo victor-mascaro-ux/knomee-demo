@@ -4,7 +4,6 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -17,7 +16,6 @@ import { hasProfile } from './data/memberProfiles'
 import type { HouseholdMember } from './data/clientProfile'
 import { financialId } from './data/financialId'
 import { prospects, prospectStats, tierGroups, type Prospect, type Tier } from './data/prospects'
-import { clientReadings } from './data/clientSegments'
 import {
   modelClusters,
   CLUSTER_KEYS,
@@ -124,10 +122,9 @@ import { firmFeeRate, revenueFrom } from './data/activation'
 import ApiStoreScreen from './screens/ApiStoreScreen'
 import TierLegend from './components/TierLegend'
 import CollapsibleCard from './components/CollapsibleCard'
-import ActionableInsights from './components/ActionableInsights'
 import ProspectGroupInsights from './components/ProspectGroupInsights'
+import ClientGroupInsights from './components/ClientGroupInsights'
 import { useViewportBand } from './useViewportBand'
-import { segmentTip } from './data/prospectSegments'
 import RowMenu from './components/RowMenu'
 import TabMenu from './components/TabMenu'
 import FeedbackButton, { useFlash } from './components/FeedbackButton'
@@ -1398,41 +1395,22 @@ function ClientsMetrics({
   )
 }
 
+// The clients as a group: how the relationships are moving, what is changing
+// in their lives, and what drives their KR beside everyone on Knomee. Each
+// client's reading is the table's; names show only in an opened band or row.
 function ClientInsights({
   clients,
   tier,
-  onOpenProfile,
 }: {
   clients: Client[]
   /** The tier bar's focus, from the Top Line Metrics card above. */
   tier: ClientTier | null
-  onOpenProfile: (c: Client) => void
 }) {
-  const { reach, talk, insights } = useMemo(() => clientReadings(clients), [clients])
   const meta = CLIENT_TIER_META.find((m) => m.tierId === tier)
   return (
-    <ActionableInsights
-      tone="client"
-      icon={<BoltIcon />}
-      hint="Who you’re serving, who to talk to this week, and the reasoning behind it."
-      reach={{
-        label: 'Who you’re serving',
-        tip: 'Purpose × Posture crossed with Vision × Readiness, read from each client’s own answers.',
-        chips: reach,
-      }}
-      noun="clients"
-      scoreLabel="KR"
-      talk={(meta ? talk.filter((t) => t.tierId === meta.tierId) : talk).map((t) => ({ ...t, score: t.kr }))}
-      focus={meta ? { label: meta.label, name: meta.name } : null}
-      insights={insights}
-      tierInsight={meta ? insights.find((i) => i.tier === meta.tierId) : undefined}
-      empty="None flagged in this tier this week — keep up the regular check-ins."
-      explain={segmentTip}
-      opens={hasProfile}
-      onOpen={(name) => {
-        const c = clients.find((x) => x.name === name)
-        if (c) onOpenProfile(c)
-      }}
+    <ClientGroupInsights
+      clients={clients}
+      focus={meta ? { tierId: meta.tierId, label: meta.label } : null}
     />
   )
 }
@@ -1528,7 +1506,7 @@ function ClientsScreen({
         sentimentFilter={sentimentFilter}
         onPickSentiment={pickSentiment}
       />
-      <ClientInsights clients={clients} tier={tierFilter} onOpenProfile={onOpenProfile} />
+      <ClientInsights clients={clients} tier={tierFilter} />
       <Toolbar
         className="toolbar-clients"
         downloadActive={selected.size > 0}

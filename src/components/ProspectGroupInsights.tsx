@@ -379,7 +379,7 @@ function StepPeople({ id, step, next }: { id: string; step: FunnelStep; next?: F
   )
 }
 
-function HelpTip({ text }: { text: string }) {
+export function HelpTip({ text }: { text: string }) {
   return (
     <span className="help-tip tt help-tip-right" data-tip={text} tabIndex={0} role="img" aria-label={text}>
       ?
@@ -469,12 +469,13 @@ const SHADES: Record<Level, Record<Level, string>> = {
    and where to find that, and the button that opens it (the user's call,
    2026-12-08: every insight ends on one). The mark and the words are one
    group, the mark on the first line; the group and the button are centred on
-   each other. */
-function BestAction({ headline, children, control }: { headline?: ReactNode; children: ReactNode; control?: ReactNode }) {
+   each other. My Clients' card uses it too (ClientGroupInsights), in its own
+   accent: --gi-accent. */
+export function BestAction({ headline, children, control }: { headline?: ReactNode; children: ReactNode; control?: ReactNode }) {
   return (
     <p className={`gi-callout gi-best${control ? ' has-action' : ''}`}>
       <span className="gi-callout-msg">
-        <KnomeeMark size={18} color="var(--k-grape)" />
+        <KnomeeMark size={18} color="var(--gi-accent, var(--k-grape))" />
         <span>
           <span className="gi-best-tag">Best next action</span>
           {headline && (

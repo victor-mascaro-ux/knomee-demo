@@ -449,7 +449,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-md);
   background: var(--k-plum-050);
-  border-left: 3px solid var(--k-grape);
+  border-left: 3px solid var(--gi-accent, var(--k-grape));
   font-size: 13px;
   line-height: 1.55;
   color: var(--k-plum-ink);
@@ -502,7 +502,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--k-grape);
+  color: var(--gi-accent, var(--k-grape));
 }
 .gi-callout-act svg {
   margin-top: 0;
@@ -1047,4 +1047,399 @@
 .gi-nudge-btn svg {
   width: 14px;
   height: 14px;
+}
+
+/* ── My Clients' card (ClientGroupInsights) ──────────────────────────────────
+   The same sections and banners as the prospects', in the client side's teal
+   (--client-ink): the banners' edge and eyebrow, the titles' icons, the "You"
+   bars. Its own charts: the tier flow, the life events, the KR drivers. */
+.gi-card.is-client {
+  --gi-accent: var(--client-ink);
+  --gi-pale: #b9dce2;
+}
+.gi-card.is-client .gi-callout {
+  background: rgba(8, 99, 117, 0.06);
+}
+.gi-card.is-client .gi-title-tier {
+  color: var(--client-ink);
+}
+.gi-card.is-client .gi-legend i.is-you,
+.gi-card.is-client .gi-cmp-bar.is-you i {
+  background: var(--client-ink);
+}
+.gi-card.is-client .gi-cmp-bar b {
+  color: var(--client-ink);
+}
+.gi-card.is-client .gi-fun-people {
+  background: rgba(8, 99, 117, 0.05);
+}
+
+/* The head's key: moved up, slipped, new, each with its count. */
+.gi-move-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12.5px;
+  color: var(--k-muted);
+}
+.gi-move-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gi-move-legend b {
+  font-weight: 600;
+  color: var(--plum);
+}
+.gi-move-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.gi-move-legend i.is-up {
+  background: var(--k-green);
+}
+.gi-move-legend i.is-down {
+  background: var(--k-crimson);
+}
+.gi-move-legend i.is-new {
+  background: var(--k-grape);
+}
+
+/* ── 1 · The tier flow ── */
+.gi-flow-cols {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--k-slate);
+}
+.gi-flow {
+  position: relative;
+  height: 232px;
+}
+.gi-flow svg {
+  display: block;
+  overflow: visible;
+}
+.gi-band {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.18s ease;
+}
+.gi-band.is-held {
+  fill: var(--client-3);
+  opacity: 0.22;
+}
+.gi-band.is-held.is-engaged {
+  fill: var(--client-1);
+}
+.gi-band.is-held.is-attention {
+  fill: var(--client-2);
+}
+.gi-band.is-up {
+  fill: var(--k-green);
+  opacity: 0.42;
+}
+.gi-band.is-down {
+  fill: var(--k-crimson);
+  opacity: 0.26;
+}
+.gi-band.is-down.is-slip {
+  opacity: 0.55;
+}
+.gi-band.is-new {
+  fill: var(--k-grape);
+  opacity: 0.4;
+}
+.gi-band:hover,
+.gi-band:focus-visible,
+.gi-band.is-open {
+  opacity: 0.85;
+}
+.gi-band.is-quiet {
+  opacity: 0.12;
+}
+.gi-band.is-dim {
+  opacity: 0.07;
+}
+.gi-band:focus-visible {
+  stroke: var(--plum);
+  stroke-width: 1.5;
+}
+.gi-node.is-engaged {
+  fill: var(--client-1);
+}
+.gi-node.is-attention {
+  fill: var(--client-2);
+}
+.gi-node.is-reconnect {
+  fill: var(--client-3);
+}
+.gi-node.is-new {
+  fill: var(--k-grape);
+}
+.gi-flow g.is-dim {
+  opacity: 0.35;
+}
+.gi-node-label {
+  font-size: 13px;
+  fill: var(--k-body);
+}
+.gi-node-n {
+  font-weight: 700;
+  fill: var(--plum);
+}
+.gi-node-delta {
+  font-size: 12px;
+  font-weight: 600;
+}
+.gi-node-delta.is-good {
+  fill: var(--k-green);
+}
+.gi-node-delta.is-bad {
+  fill: var(--k-crimson);
+}
+/* The biggest slip's tag, on its band's middle; the band keeps its hover. */
+.gi-flow-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px #fff;
+  transition: opacity 0.18s ease;
+}
+.gi-flow-tag.is-dim {
+  opacity: 0.3;
+}
+.gi-flow-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--k-muted);
+}
+.gi-flow-card > .gi-best {
+  margin-top: 16px;
+}
+/* An opened band: who made the move. */
+.gi-mv-people {
+  margin: 12px 0 0;
+  border-radius: 12px;
+}
+.gi-mv-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--plum);
+}
+.gi-mv-tr {
+  grid-template-columns: minmax(0, 1fr) 112px 112px 96px;
+}
+.gi-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.gi-tier-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--client-3);
+}
+.gi-tier-chip.is-engaged::before {
+  background: var(--client-1);
+}
+.gi-tier-chip.is-attention::before {
+  background: var(--client-2);
+}
+.gi-tier-chip.is-new::before {
+  background: var(--k-grape);
+}
+
+/* ── 2 · Life events ── */
+.gi-legend i.is-reached,
+.gi-ev-bar .is-reached {
+  background: var(--client-2);
+}
+.gi-legend i.is-not,
+.gi-ev-bar .is-not {
+  background: var(--gi-pale);
+}
+/* The rows take the card's spare height, centred, so the card can match
+   the drivers' beside it. */
+.gi-ev-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  margin: 10px -8px 14px;
+}
+.gi-ev-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 26px minmax(92px, 136px) minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.gi-ev-row:hover,
+.gi-ev.is-open .gi-ev-row {
+  background: var(--k-cloud-cool);
+}
+.gi-ev-row:focus-visible {
+  outline: 2px solid var(--client-ink);
+  outline-offset: 1px;
+}
+.gi-ev-ic {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.gi-ev-ic img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+}
+.gi-ev-label {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--k-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gi-ev-track {
+  display: block;
+  padding: 4px 0;
+}
+.gi-ev-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  transform-origin: left center;
+}
+.gi-ev-bar i {
+  display: block;
+  min-width: 4px;
+}
+.gi-ev-n {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--plum);
+}
+.gi-ev-people {
+  list-style: none;
+  margin: 4px 8px 8px 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  animation: giRise 0.3s cubic-bezier(0.22, 0.81, 0.28, 1.02);
+}
+.gi-ev-people li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--k-body);
+}
+.gi-ev-people li + li {
+  border-top: 1px solid var(--line);
+}
+.gi-ev-state {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--k-crimson);
+}
+.gi-ev-state.is-reached {
+  font-weight: 500;
+  color: var(--k-muted);
+}
+
+/* ── 3 · KR drivers ── */
+.gi-drv {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 14px;
+}
+.gi-drv .gi-cmp-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.gi-drv .gi-cmp-label b {
+  font-weight: 600;
+  color: var(--plum);
+}
+.gi-drv .gi-cmp-label .gi-fun-drop {
+  align-self: center;
+}
+.gi-cmp-q {
+  font-size: 12px;
+  color: var(--k-muted);
+}
+
+/* Motion: the bands wipe in left to right once the card opens; the life
+   events' bars grow, as the drivers' do. */
+@keyframes giWipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.gi-card .collapse.open .gi-flow-bands {
+  animation: giWipe 0.9s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.2s backwards;
+}
+.gi-card .collapse.open .gi-node,
+.gi-card .collapse.open .gi-node-label {
+  animation: giFade 0.35s ease 0.1s backwards;
+}
+.gi-card .collapse.open .gi-flow-tag {
+  animation: giPop 0.42s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.9s backwards;
+}
+.gi-card .collapse.open .gi-ev-bar {
+  animation: giGrow 0.65s cubic-bezier(0.22, 0.81, 0.28, 1.02) 0.35s backwards;
+}
+
+@media (max-width: 560px) {
+  .gi-mv-tr {
+    grid-template-columns: minmax(0, 1fr) 92px 92px;
+  }
+  .gi-mv-tr > :nth-child(4) {
+    display: none;
+  }
+  .gi-ev-row {
+    grid-template-columns: 26px minmax(80px, 110px) minmax(0, 1fr) 22px;
+    gap: 8px;
+  }
+  .gi-cmp-q {
+    display: none;
+  }
 }
